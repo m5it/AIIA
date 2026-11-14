@@ -179,6 +179,13 @@ def _session_commands(self):
 			"usage"      :"!UPDATE HANDLE",
 			"func"       :self.CMD_UPDATE_HANDLE,
 		},
+		"PWD":{
+			"name"       :"Print Working Directory",
+			"description":"Print current working directory (and project/framework dirs).",
+			"regex"      :r"^!PWD$",
+			"usage"      :"!PWD",
+			"func"       :self.CMD_PWD,
+		},
 		"QUIT":{
 			"name"       :"Quit",
 			"description":"Quit the program.",

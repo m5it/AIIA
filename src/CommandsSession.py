@@ -1059,6 +1059,21 @@ class CommandsSession():
 		self.handle.Response('user', {'content': _REHEAT_MSG})
 		return 0
 	#
+	def CMD_PWD(self, inp=""):
+		"""!PWD — print working directory info."""
+		import os
+		cwd = os.getcwd()
+		wd = self.handle.Options.get('working_dir')
+		fw = self.handle.Options.get('path', '').rstrip('/')
+		print("CWD: {}".format(cwd))
+		if wd:
+			print("working_dir: {}".format(wd))
+		if fw:
+			print("framework_dir: {}".format(fw))
+		if wd and fw and wd != fw:
+			print("(project mode: CWD != framework_dir)")
+		return 2
+
 	def CMD_QUIT(self, inp):
 		self.handle.Options['AI_LIVE']=False
 		return 3 # as break
