@@ -414,8 +414,13 @@ def test_context_insert_summary():
 	obj.Options = {'AI_SESS_ID': 's1', 'AI_ROW_ID': 5}
 	msgs = [{'role': 'system', 'content': 'S1'}, {'role': 'user', 'content': 'u'}]
 	new = obj._insert_summary(msgs, {0, 1}, 'SUM')
-	assert new[1]['role'] == 'system' and new[1]['content'] == '[Context summary: SUM]'
+	# Summary is now appended to the first system prompt (index 0 stays, no separate row).
+	assert new[0]['role'] == 'system'
+	assert new[0]['content'].startswith('S1')
+	assert '[Context summary: SUM]' in new[0]['content']
+	assert new[1]['role'] == 'user' and new[1]['content'] == 'u'
 	# rowIds are renumbered after summarization so no duplicates remain
+	assert new[0]['rowId'] == 0
 	assert new[1]['rowId'] == 1
 
 def test_context_request_summary_truncates():

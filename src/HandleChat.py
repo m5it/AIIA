@@ -45,23 +45,32 @@ def _prune_mode_instructions(msgs, current_text, other_text, cur_prefix, other_p
 	for m in msgs:
 		if isinstance(m, dict) and m.get('role') == 'system':
 			c = m.get('content', '') or ''
-			is_exact_current = (c == current_text)
-			is_current_tip = (cur_prefix and c.startswith(cur_prefix))
+			# Use base content without embedded summary appendix for comparisons,
+			# so a system prompt with an appended ``[Context summary: ...]`` still
+			# counts as the standing instructions and is not duplicated.
+			base_c, inner_c, block_c = _split_system_summary(c)
+			effective = base_c if inner_c is not None else c
+			is_exact_current = (effective == current_text)
+			is_current_tip = (cur_prefix and effective.startswith(cur_prefix))
 			is_other = (
-				c == other_text
-				or (other_prefix and c.startswith(other_prefix))
-				or (other_tool_prefix and c.startswith(other_tool_prefix))
-				or (other_workflow_prefix and c.startswith(other_workflow_prefix))
+				effective == other_text
+				or (other_prefix and effective.startswith(other_prefix))
+				or (other_tool_prefix and effective.startswith(other_tool_prefix))
+				or (other_workflow_prefix and effective.startswith(other_workflow_prefix))
 			)
 			# Drop the other mode's instructions. If the short prompt is shared
 			# between modes (AI_INSTRUCT_OPTION=2), keep it via is_exact_current.
 			if is_other and not is_exact_current:
 				continue
-			# Keep the first exact-text current instruction and normalize it.
+			# Keep the first exact-text current instruction and normalize it,
+			# preserving any embedded summary appendix.
 			if is_exact_current:
 				if has_current_text:
 					continue
-				m['content'] = current_text
+				if inner_c is not None:
+					m['content'] = current_text.rstrip() + "\n\n" + block_c
+				else:
+					m['content'] = current_text
 				has_current_text = True
 			# Keep the first current-mode tip entry (e.g. [BUILD MODE INSTRUCTIONS])
 			# and deduplicate later occurrences, but don't let it satisfy the
@@ -92,6 +101,60 @@ def _is_aux_system_message(content):
 		if content.startswith(marker):
 			return True
 	return False
+
+
+# ---- System-summary appendix helpers ----
+_SUMMARY_MARKER = "[Context summary:"
+
+def _split_system_summary(content):
+	"""Detect an embedded context summary appendix at the tail of a system prompt.
+
+	If ``content`` ends with ``[Context summary: ...]`` appended by _insert_summary,
+	return (base, inner, block) where base is the original system prompt without
+	the appendix, inner is the unwrapped summary text, and block is the full
+	``[Context summary: ...]`` wrapper. If no appendix is found, returns
+	(content, None, None).
+
+	Recognition requires:
+	- the last occurrence of ``[Context summary:`` extends to the final ``]``
+	- the marker is separated from the base by at least a newline
+	- base is non-empty (otherwise the message is a standalone summary, not an appendix)
+	"""
+	if not isinstance(content, str) or not content:
+		return content, None, None
+	marker = _SUMMARY_MARKER
+	idx = content.rfind(marker)
+	if idx == -1:
+		return content, None, None
+	tail = content[idx:].strip()
+	if not tail.startswith(marker):
+		return content, None, None
+	if not tail.endswith("]"):
+		return content, None, None
+	# base must be non-empty; otherwise this is a standalone summary message,
+	# not an embedded appendix (handled by startswith check elsewhere).
+	base = content[:idx].rstrip()
+	if not base:
+		return content, None, None
+	# Require newline separation between base and appendix to avoid false positives
+	# on content that merely mentions the marker inline.
+	prefix_slice = content[max(0, idx-2):idx]
+	if "\n" not in prefix_slice:
+		return content, None, None
+	inner = tail[len(marker):-1].strip()
+	block = tail
+	return base, inner, block
+
+
+def _standalone_summary_inner(content):
+	"""Return inner text of a standalone ``[Context summary: ...]`` system message,
+	or None if not a standalone summary."""
+	if not isinstance(content, str):
+		return None
+	c = content.strip()
+	if c.startswith("[Context summary:") and c.endswith("]"):
+		return c[len("[Context summary:"):-1].strip()
+	return None
 
 
 def _merge_summary_content(existing, new_summary, cap=5000):
@@ -961,17 +1024,31 @@ class HandleChat():
 		the last non-auxiliary system message — rather than blindly overwriting
 		whichever system message is last, so a trailing `[Context summary:]` or
 		tool-result-as-system row is never clobbered. If no mode-instructions
-		row exists, appends a new system message."""
+		row exists, appends a new system message.
+
+		When the existing prompt already carries an appended context summary
+		(``[Context summary: ...]`` via _insert_summary), the summary is
+		preserved and re-attached to the new text so summarize history is not
+		lost on mode switches."""
 		mode = self.Options.get('MODE', 'plan')
 		cur_prefix = '[{} MODE INSTRUCTIONS]'.format(mode.upper())
+
+		def _preserve_appendix(old_content, new_text):
+			base, inner, block = _split_system_summary(old_content)
+			if block is not None:
+				return new_text.rstrip() + "\n\n" + block
+			return new_text
+
 		# 1) Prefer an explicit current-mode instructions marker.
 		for i in range(len(self.hHM.msgs) - 1, -1, -1):
 			m = self.hHM.msgs[i]
 			if not (isinstance(m, dict) and m.get('role') == 'system'):
 				continue
 			c = m.get('content', '') or ''
-			if c.startswith(cur_prefix):
-				m['content'] = text
+			base, inner, block = _split_system_summary(c)
+			effective = base if inner is not None else c
+			if effective.startswith(cur_prefix):
+				m['content'] = _preserve_appendix(c, text)
 				return
 		# 2) Prefer the short 'Your role:' prompt (AI_INSTRUCT_OPTION=2).
 		for i in range(len(self.hHM.msgs) - 1, -1, -1):
@@ -979,8 +1056,10 @@ class HandleChat():
 			if not (isinstance(m, dict) and m.get('role') == 'system'):
 				continue
 			c = m.get('content', '') or ''
-			if c.startswith('Your role:'):
-				m['content'] = text
+			base, inner, block = _split_system_summary(c)
+			effective = base if inner is not None else c
+			if effective.startswith('Your role:'):
+				m['content'] = _preserve_appendix(c, text)
 				return
 		# 3) Fall back to the last non-auxiliary system message (option 1,
 		#    where the standing prompt is the raw persona text).
@@ -990,7 +1069,7 @@ class HandleChat():
 				continue
 			if _is_aux_system_message(m.get('content', '') or ''):
 				continue
-			m['content'] = text
+			m['content'] = _preserve_appendix(m.get('content', '') or '', text)
 			return
 		self.Response('system', {'content': text})
 

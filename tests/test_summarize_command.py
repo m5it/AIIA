@@ -235,10 +235,14 @@ def test_insert_summary_keeps_plan_out_of_summary(tmp_path):
 		{'role': 'assistant', 'content': 'ok', 'name': ''},
 	]
 	new = stub._insert_summary(msgs, {0, 1}, 'the summary')
-	summary_msgs = [m for m in new if m['content'].startswith('[Context summary:')]
-	assert len(summary_msgs) == 1
-	assert '[ACTIVE PLAN]' not in summary_msgs[0]['content']
-	assert 'Deploy Fix' not in summary_msgs[0]['content']
+	# Summary is now appended to the first system prompt rather than a separate row.
+	assert new[0]['role'] == 'system'
+	assert new[0]['content'].startswith('MODE: BUILD')
+	assert '[Context summary:' in new[0]['content']
+	assert 'the summary' in new[0]['content']
+	assert '[ACTIVE PLAN]' not in new[0]['content']
+	assert 'Deploy Fix' not in new[0]['content']
+	assert not any(m['content'].startswith('[Context summary:') for m in new[1:])
 
 
 def test_insert_summary_concats_into_single_row_and_places_after_standing_block(tmp_path):
@@ -251,23 +255,27 @@ def test_insert_summary_concats_into_single_row_and_places_after_standing_block(
 		{'role': 'user', 'content': 'u2', 'name': ''},
 		{'role': 'assistant', 'content': 'a2', 'name': ''},
 	]
-	# keep all system + last user exchange
+	# keep all system + last user exchange → summary appended to first system prompt
 	new = stub._insert_summary(msgs, {0, 1, 4, 5}, 'first summary')
-	summary_msgs = [m for m in new if m['content'].startswith('[Context summary:')]
-	assert len(summary_msgs) == 1
-	assert 'first summary' in summary_msgs[0]['content']
-	# placed after the standing system block, before the recent exchanges
-	assert new[2]['role'] == 'system' and new[2]['content'].startswith('[Context summary:')
-	assert new[3]['role'] == 'user' and new[3]['content'] == 'u2'
-	assert new[4]['role'] == 'assistant' and new[4]['content'] == 'a2'
+	assert new[0]['role'] == 'system'
+	assert new[0]['content'].startswith('MODE: BUILD')
+	assert '[Context summary:' in new[0]['content']
+	assert 'first summary' in new[0]['content']
+	# first system stays at index 0, second system instruction preserved, then tail
+	assert new[1]['role'] == 'system' and new[1]['content'] == '## Project Instructions'
+	assert new[2]['role'] == 'user' and new[2]['content'] == 'u2'
+	assert new[3]['role'] == 'assistant' and new[3]['content'] == 'a2'
+	assert len(new) == 4
 	# rowIds are renumbered after summarization so no duplicates remain
 	assert [m.get('rowId', i) for i, m in enumerate(new)] == list(range(len(new)))
-	# second summarize merges into the same row instead of adding a new one
-	new2 = stub._insert_summary(new, {0, 1, 2, 3, 4}, 'second summary')
-	summary_msgs2 = [m for m in new2 if m['content'].startswith('[Context summary:')]
-	assert len(summary_msgs2) == 1
-	assert 'second summary' in summary_msgs2[0]['content']
-	assert 'first summary' in summary_msgs2[0]['content']
+	# second summarize merges into the same appendix instead of adding a new row
+	new2 = stub._insert_summary(new, {0, 1, 2, 3}, 'second summary')
+	assert new2[0]['content'].startswith('MODE: BUILD')
+	assert '[Context summary:' in new2[0]['content']
+	assert 'second summary' in new2[0]['content']
+	assert 'first summary' in new2[0]['content']
+	assert len(new2) == 4
+	assert not any(m['content'].startswith('[Context summary:') for m in new2[1:])
 
 
 def test_insert_summary_collapses_legacy_summary_pile(tmp_path):
@@ -279,16 +287,16 @@ def test_insert_summary_collapses_legacy_summary_pile(tmp_path):
 		{'role': 'user', 'content': 'u2', 'name': ''},
 	]
 	new = stub._insert_summary(msgs, {0, 1, 2, 3}, 'fresh')
-	summary_msgs = [m for m in new if m['content'].startswith('[Context summary:')]
-	assert len(summary_msgs) == 1
-	assert 'fresh' in summary_msgs[0]['content']
-	assert 'old one' in summary_msgs[0]['content']
-	assert 'older two' in summary_msgs[0]['content']
-	assert [m['content'] for m in new] == [
-		'MODE: BUILD',
-		summary_msgs[0]['content'],
-		'u2',
-	]
+	# Legacy standalone summaries are migrated into the first prompt's appendix.
+	assert len(new) == 2
+	assert new[0]['role'] == 'system'
+	assert new[0]['content'].startswith('MODE: BUILD')
+	assert '[Context summary:' in new[0]['content']
+	assert 'fresh' in new[0]['content']
+	assert 'old one' in new[0]['content']
+	assert 'older two' in new[0]['content']
+	assert new[1]['content'] == 'u2'
+	assert not any(m['content'].startswith('[Context summary:') for m in new[1:])
 
 
 def test_merge_summary_content_respects_cap():
@@ -313,15 +321,15 @@ def test_insert_summary_collapses_transient_state_messages(tmp_path):
 		{'role': 'assistant', 'content': 'Let me check this section:', 'name': ''},
 	]
 	new = stub._insert_summary(msgs, {0, 1, 2, 3, 4}, 'the summary')
-	# Only the initial standing system message remains at the head.
-	assert new[0]['content'] == 'Your role: AIIA coding agent.'
+	# First system prompt stays at index 0 with transient state folded into its appendix.
 	assert new[0]['role'] == 'system'
-	# The latest transient state is captured inside the summary.
-	summary = [m for m in new if m['content'].startswith('[Context summary:')]
-	assert len(summary) == 1
-	assert 'current task' in summary[0]['content']
-	assert 'Task 1/7' not in summary[0]['content']
-	# The old standalone mode/plan messages are gone.
+	assert new[0]['content'].startswith('Your role: AIIA coding agent.')
+	assert '[Context summary:' in new[0]['content']
+	assert 'current task' in new[0]['content']
+	assert 'the summary' in new[0]['content']
+	assert 'Task 1/7' not in new[0]['content']
+	assert len(new) == 3  # first system + user + assistant (transients gone)
+	assert new[1]['content'] == 'Continue task 1/5...'
 
 
 def test_collect_drop_indices_default_keeps_system_and_last_five_exchanges():
@@ -377,7 +385,8 @@ def test_collect_drop_indices_leave_n_keeps_last_n_rows():
 	]
 	cleaned, idx = stub._collect_drop_indices(msgs)
 	keep = set(range(len(cleaned))) - set(idx)
-	assert keep == {3, 4, 5}  # last 3 rows
+	# System prompt always stays at first place, so leave-N keeps it plus the last N rows.
+	assert keep == {0, 3, 4, 5}
 
 
 def test_collect_drop_indices_leave_n_larger_than_history_keeps_all():
@@ -407,15 +416,16 @@ def test_insert_summary_places_summary_before_kept_tail(tmp_path):
 		{'role': 'user', 'content': 'u2'},
 		{'role': 'assistant', 'content': 'a2'},
 	]
-	# Keep sys1, a1, u2, a2; summarize away u1.
+	# Keep sys1, a1, u2, a2; summarize away u1 — summary appended to sys1.
 	new = stub._insert_summary(msgs, {0, 2, 3, 4}, 'summary')
-	# Standing system block stays first, then summary, then the kept tail.
-	assert new[0]['role'] == 'system' and new[0]['content'] == 'sys1'
-	assert new[1]['role'] == 'system'
-	assert new[1]['content'].startswith('[Context summary:')
-	assert new[2]['role'] == 'assistant' and new[2]['content'] == 'a1'
-	assert new[3]['role'] == 'user' and new[3]['content'] == 'u2'
-	assert new[4]['role'] == 'assistant' and new[4]['content'] == 'a2'
+	assert new[0]['role'] == 'system'
+	assert new[0]['content'].startswith('sys1')
+	assert '[Context summary:' in new[0]['content']
+	assert 'summary' in new[0]['content']
+	assert new[1]['role'] == 'assistant' and new[1]['content'] == 'a1'
+	assert new[2]['role'] == 'user' and new[2]['content'] == 'u2'
+	assert new[3]['role'] == 'assistant' and new[3]['content'] == 'a2'
+	assert len(new) == 4
 
 
 def test_summarize_with_leave_greater_than_zero_keeps_last_rows():
