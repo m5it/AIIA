@@ -150,6 +150,22 @@ class CommandsSession():
 		if proj_dir and proj_dir != framework_dir:
 			proj_history = os.path.join(proj_dir, 'HISTORY.md')
 			PlanSaver.rebuild_history(proj_history, msgs)
+		# Clear caches used for existence/dedup checks so next ReadFile is not
+		# considered duplicate of removed rows (user request: !RH x y should
+		# clear the cache we use for checking if content already exists).
+		try:
+			self.handle.hTM.clear_all_caches()
+		except Exception:
+			pass
+		try:
+			if hasattr(self.handle, 'file_buffer_cache'):
+				self.handle.file_buffer_cache.clear()
+		except Exception:
+			pass
+		try:
+			self.handle._last_response_hash = None
+		except Exception:
+			pass
 		return 2
 	#
 	def CMD_MOVE_HISTORY(self, inp=""):
