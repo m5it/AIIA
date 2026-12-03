@@ -3,7 +3,7 @@ class AIIACoderRole():
 	description = "AIIA coding agent — role-only prompt, minimal"
 	category = "aiia"
 	tool_training = False
-	mode = "plan"
+	mode = "build"
 	build_thinking_disabled = False
 	max_iterations = 10
 	blocks = {
@@ -120,6 +120,8 @@ Parameters:
 
 # Tips
 
-Use `<GetTip>` to retrieve a stored tip, and `<ReinsertTip>` to bring it back into context.
-Available tips include: github_popularity_tracker, instruct_aiiacodercompact, tool_reference_build, and others listed in the session metadata.
+Try not think too much!
+Leave testing to admin!
+Better use one Replace per request...
+Creating multiple file sources to split tokens cache work!
 """
