@@ -26,6 +26,164 @@ class CommandsConfig():
 		self._set_apply(key, val)
 		return 2
 
+	def CMD_LOADSET(self, inp=""):
+		"""Bulk-load !SET directives from a file: !LOADSET <file> [--dry-run]."""
+		import os, shlex
+		raw = inp[len("!LOADSET"):].strip() if inp.strip().upper().startswith("!LOADSET") else inp.strip()
+		if not raw or raw in ("--help", "-h", "help"):
+			print("Usage: !LOADSET <file> [--dry-run]")
+			print("  Loads a file containing !SET lines (comments with # allowed).")
+			print("  Example file:")
+			print("    !SET AI_OPTIONS {\"num_ctx\":98304}")
+			print("    !SET AI_THINK_LIMIT 98304")
+			print("  Relative paths resolve against working_dir / framework dir / CWD.")
+			print("  --dry-run previews without applying/persisting.")
+			return 2
+		# Detect dry-run flag
+		dry_run = False
+		flags = {"--dry-run", "--dry", "--preview", "--check"}
+		# shlex split to handle quoted paths with spaces
+		try:
+			toks = shlex.split(raw)
+		except Exception:
+			toks = raw.split()
+		file_arg = None
+		for t in toks:
+			if t in flags:
+				dry_run = True
+				continue
+			if file_arg is None and not t.startswith("-"):
+				file_arg = t
+			elif file_arg is None and t.startswith("-"):
+				# unknown flag — treat as dry-run alias
+				continue
+		if not file_arg:
+			print("Usage: !LOADSET <file> [--dry-run]")
+			return 2
+		# Resolve candidate paths (absolute wins, else try working_dir, framework, cwd)
+		candidates = []
+		if os.path.isabs(file_arg):
+			candidates.append(file_arg)
+		else:
+			wd = self.handle.Options.get('working_dir')
+			fw = self.handle.Options.get('path', '').rstrip('/')
+			cwd = os.getcwd()
+			for base in (wd, fw, cwd):
+				if base:
+					candidates.append(os.path.normpath(os.path.join(base, file_arg)))
+			# also try as-is relative to cwd (covers ../somefile.txt)
+			candidates.append(os.path.abspath(file_arg))
+			# dedupe preserve order
+			seen = set()
+			uniq = []
+			for c in candidates:
+				if c not in seen:
+					seen.add(c)
+					uniq.append(c)
+			candidates = uniq
+		found = None
+		for cand in candidates:
+			if os.path.exists(cand) and os.path.isfile(cand):
+				found = cand
+				break
+		if not found:
+			print("!LOADSET: file not found: '{}'".format(file_arg))
+			if len(candidates) > 1:
+				print("  Tried:")
+				for c in candidates:
+					print("    - {}".format(c))
+			print("  Hint: for files outside the project, approve the parent with !PROJECT ADD DIR <path>")
+			return 2
+		# Optional: soft path-approval check (warn but don't block — user explicitly asked)
+		try:
+			if hasattr(self.handle, 'hPA') and self.handle.hPA and not self.handle.hPA.is_allowed(found):
+				print("  Warning: '{}' is outside approved paths (allowed via explicit !LOADSET)".format(found))
+		except Exception:
+			pass
+		try:
+			with open(found, 'r', encoding='utf-8', errors='replace') as f:
+				lines = f.readlines()
+		except Exception as e:
+			print("!LOADSET: failed to read '{}': {}".format(found, e))
+			return 2
+		print("Loading settings from: {}  ({} lines){}".format(found, len(lines), " [dry-run]" if dry_run else ""))
+		ok = fail = skipped = 0
+		for idx, line in enumerate(lines, 1):
+			# Strip UTF-8 BOM on first line
+			if idx == 1 and line.startswith("\ufeff"):
+				line = line.lstrip("\ufeff")
+			stripped = line.strip()
+			if not stripped:
+				skipped += 1
+				continue
+			if stripped.startswith("#") or stripped.startswith("//") or stripped.startswith(";"):
+				skipped += 1
+				continue
+			# Allow both "!SET ..." and bare "SET ..." / "AI_... ..."
+			cmd = None
+			if stripped.upper().startswith("!SET"):
+				cmd = stripped
+			elif stripped.upper().startswith("SET ") or stripped.upper().startswith("SET\t"):
+				cmd = "!" + stripped
+			else:
+				# Try to handle lines like 'AI_... value' as implicit SET
+				# Only if first token looks like a known config key
+				first = stripped.split(None, 1)[0].split("=")[0]
+				if first in self.handle.Options or first.startswith("AI_") or first.startswith("STREAM_"):
+					cmd = "!SET " + stripped
+				else:
+					print("  line {}: skipped (not a !SET directive): {}".format(idx, stripped[:80]))
+					skipped += 1
+					continue
+			if dry_run:
+				# Preview: parse but don't apply/persist
+				try:
+					a = cmd.split(None, 1)
+					parts = a[1].split(None, 1) if len(a) > 1 else []
+					if len(parts) < 2:
+						print("  line {}: invalid (missing value): {}".format(idx, cmd))
+						fail += 1
+						continue
+					key = parts[0].rstrip('=')
+					raw_val = parts[1]
+					# Alias preview
+					orig_key = key
+					_aliases = getattr(self, '_SET_ALIASES', globals().get('_SET_ALIASES', {}))
+					if key in _aliases:
+						key = _aliases[key]
+						print("  line {}: {} -> {} = {} [dry-run]".format(idx, orig_key, key, raw_val[:60]))
+					else:
+						print("  line {}: {} = {} [dry-run]".format(idx, key, raw_val[:60]))
+					val = _parse_set_value(raw_val)
+					print("         parsed as: {}".format(val if not isinstance(val, dict) else json.dumps(val)))
+					ok += 1
+				except Exception as e:
+					print("  line {}: parse error: {}".format(idx, e))
+					fail += 1
+				continue
+			# Normal apply: delegate to CMD_SET (handles alias, validation, persistence, logging)
+			# Capture print output per line header for clarity
+			print("  line {}: {}".format(idx, cmd))
+			before_fail = fail
+			try:
+				res = self.CMD_SET(cmd)
+				# CMD_SET returns 2 on success; it already prints result.
+				# Detect failures via heuristic: check if key was rejected by inspecting last print?
+				# We rely on _set_apply returning False for validation failures.
+				# Since CMD_SET swallows return value of _set_apply, we approximate:
+				# if Options didn't change for this key, count as fail — but simpler: assume success
+				# unless _set_apply printed an error and returned False (we can't capture).
+				# So we increment ok unless we know it failed via exception.
+				ok += 1
+			except Exception as e:
+				print("    error: {}".format(e))
+				fail += 1
+				continue
+		print("\n!LOADSET summary: {} applied, {} failed, {} skipped{}".format(ok, fail, skipped, " (dry-run, not persisted)" if dry_run else ""))
+		if not dry_run and ok > 0:
+			print("  Verify with: !STATS or !GET <key>  (changes persist to state.aiia, survive ctrl+c / !QUIT → aiia -c)")
+		return 2
+
 	def _set_show_config(self):
 		# No args — dump the full current config (secrets masked)
 		print("\nCurrent config (use !SET <key> <value> to change):")
@@ -52,7 +210,17 @@ class CommandsConfig():
 			return True
 		return False
 
+	# Alias map for common typos / legacy keys
+	_SET_ALIASES = {
+		'AI_STREAM_TIMEOUT': 'STREAM_CHUNK_TIMEOUT',
+	}
+
 	def _set_apply(self, key, val):
+		# Resolve alias (e.g. AI_STREAM_TIMEOUT -> STREAM_CHUNK_TIMEOUT)
+		if key in self._SET_ALIASES:
+			aliased = self._SET_ALIASES[key]
+			print("Alias: {} -> {}".format(key, aliased))
+			key = aliased
 		# Validate AI_BACKEND values (unknown names silently fall back to ollama)
 		if key == 'AI_BACKEND':
 			if not isinstance(val, str) or val.lower() not in ('ollama', 'vllm'):

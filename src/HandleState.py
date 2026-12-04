@@ -21,6 +21,9 @@ class HandleState():
 		self._restore_persona(state)
 		self._restore_backend(state)
 		self._restore_model(state)
+		# Re-apply config overrides after model registry so user SETs (e.g. AI_CONTEXT_LIMIT,
+		# AI_OPTIONS.num_ctx, AI_THINK_LIMIT) win over registry defaults
+		self._restore_config_overrides(state)
 		self._restore_used_models(state)
 		self._restore_auto_continue(state)
 		self._restore_user_agent(state)

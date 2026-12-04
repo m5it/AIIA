@@ -254,6 +254,13 @@ def _config_commands(self):
 			"usage"      :"!SET <key> <value>  or  !SET (list all)",
 			"func"       :self.CMD_SET,
 		},
+		"LOADSET":{
+			"name"       :"Load Set File",
+			"description":"Bulk-load !SET directives from a file (comments/# allowed, --dry-run to preview).",
+			"regex"      :r"^!LOAD_?SET(\s+.*)?$",
+			"usage"      :"!LOADSET <file> [--dry-run]",
+			"func"       :self.CMD_LOADSET,
+		},
 		"GET":{
 			"name"       :"Get Config",
 			"description":"Show the value of a config option.",
@@ -418,6 +425,41 @@ def _sites_commands(self):
 
 def _plan_commands(self):
 	return {
+		"PLAN_NEW":{
+			"name"       :"New Plan",
+			"description":"Create a new plan. Supports :: or | to separate title and goal.",
+			"regex"      :r"^!PLAN[_\s]+(NEW|CREATE)\b(\s+.*)?$",
+			"usage"      :"!PLAN NEW <title> [:: goal] | !PLAN_CREATE <title> [:: goal]",
+			"func"       :self.CMD_PLAN_NEW,
+		},
+		"PLAN_NEW_ALIAS":{
+			"name"       :"New Plan (alias)",
+			"description":"Create a new plan (alias).",
+			"regex"      :r"^!(CREATE_PLAN|NEW_PLAN|PLAN_CREATE|PLAN_NEW)(\s+.*)?$",
+			"usage"      :"!CREATE_PLAN <title> [:: goal]",
+			"func"       :self.CMD_PLAN_NEW,
+		},
+		"PLAN_ADD":{
+			"name"       :"Add Task (plan)",
+			"description":"Add a task to the current plan.",
+			"regex"      :r"^!PLAN[_\s]+ADD(\s+.*)?$",
+			"usage"      :"!PLAN ADD <instruction> | !PLAN ADD <title> :: <instruction>",
+			"func"       :self.CMD_TASK_ADD,
+		},
+		"TASK_ADD":{
+			"name"       :"Add Task",
+			"description":"Add a task to the current plan.",
+			"regex"      :r"^!TASK[_\s]+ADD(\s+.*)?$",
+			"usage"      :"!TASK ADD <instruction> | !TASK ADD <title> :: <instruction>",
+			"func"       :self.CMD_TASK_ADD,
+		},
+		"ADD":{
+			"name"       :"Add Task (short)",
+			"description":"Add a task to the current plan (short alias).",
+			"regex"      :r"^!ADD(\s+.*)?$",
+			"usage"      :"!ADD <instruction> | !ADD <title> :: <instruction>",
+			"func"       :self.CMD_TASK_ADD,
+		},
 		"PLAN":{
 			"name"       :"Plan",
 			"description":"View or modify plan status. Use NEXT to advance the current task, LIST to see all plans, CLEAR/DELETE/RESET to remove, DONE to finalize.",

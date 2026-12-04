@@ -49,10 +49,13 @@ Each commit auto-increments the third decimal in `AUTOVERSION.py` (e.g., `1.0.0`
 | `!MODEL <name>` | Switch AI model mid-session |
 | `!BACKEND <ollama\|vllm>` | Switch LLM backend mid-session |
 | `!PLAN [PREVIEW\|VIEW\|TASKS\|STATUS\|LIST\|CLEAR\|DELETE\|RESET\|DONE]` | View / manage plan |
+| `!PLAN NEW <title> [:: goal]` / `!PLAN_CREATE <title> [:: goal]` | Create new plan (aliases: `!PLAN CREATE`, `!CREATE_PLAN`, `!PLAN_NEW`) |
+| `!ADD <task>` / `!TASK ADD <task>` / `!PLAN ADD <task>` | Add task to current plan — `!ADD Login :: Create POST /login` (aliases: `!TASK_ADD`, `!PLAN_ADD`) |
 | `!GET <key>` | Show any config value |
 | `!HELP` | Show all commands |
 | `!STATS` | Token counts |
 | `!SET <key> <value>` | Override any config at runtime (e.g. `!SET NUM_PREDICT 16384`) |
+| `!LOADSET <file> [--dry-run]` | Bulk-load `!SET` lines from a file (supports `#` comments, `../somefile.txt`, also `!LOAD_SET`) |
 | `!NEW SESSION` | Full reset |
 | `!SUMMARIZE` | Clear chat history (keeps system messages), then warm the model back up on available tools and tips — as a single system message that also preserves the active plan |
 | `!REHEAT` | Re-run the startup warm-up: refresh tool infos and reload saved tips |

@@ -3,6 +3,85 @@
 import os, time
 class CommandsPlan():
 	#
+	def CMD_PLAN_NEW(self, inp=""):
+		"""Create a new plan from the user side: !PLAN NEW / !PLAN_CREATE <title> [:: instructions]."""
+		import re
+		from src.PlanManager import PlanBase
+		from src.PlanSaver import PlanSaver
+		plans_path = self.handle.Options.get('plans_path', 'plans')
+		working_dir = self.handle.Options.get('working_dir')
+		m = re.match(r'^!PLAN[_\s]+(?:NEW|CREATE)\s*(.*)$', inp, re.I | re.S)
+		raw = (m.group(1) if m else '').strip() if m else ''
+		# Also accept !CREATE_PLAN / !NEW_PLAN / !PLAN_CREATE aliases
+		if not m or (m and raw == '' and 'CREATE' not in inp.upper() and 'NEW' not in inp.upper()):
+			m2 = re.match(r'^!(?:CREATE_PLAN|NEW_PLAN|PLAN_CREATE|PLAN_NEW)\s*(.*)$', inp, re.I | re.S)
+			if m2:
+				raw = (m2.group(1) or '').strip()
+		if not raw:
+			print("Usage: !PLAN NEW <title> [:: instructions]")
+			print("  Example: !PLAN NEW Build JWT auth :: Create login endpoint with JWT")
+			print("  Delimiters for title/instructions:  ::  |  --")
+			return 2
+		title, instructions = _split_plan_title_instructions(raw)
+		if not title:
+			print("Title required. Usage: !PLAN NEW <title> [:: instructions]")
+			return 2
+		# If a draft already exists, replace it — user explicitly asked for NEW.
+		if PlanBase.draft:
+			old_id = PlanBase.draft.id
+			old_title = PlanBase.draft.title
+			try:
+				PlanBase.Delete(old_id, plans_path)
+			except Exception:
+				pass
+			PlanBase.draft = None
+			print("Replaced existing draft '{}' ({}).".format(old_title or old_id, old_id))
+		plan = PlanBase.Create(title, instructions, plans_path)
+		PlanSaver.save_plan(plan, working_dir)
+		print("\nPlan created: '{}'".format(plan.title))
+		print("  ID: {}".format(plan.id))
+		if instructions:
+			print("  Goal: {}".format(instructions[:200] + ('...' if len(instructions) > 200 else '')))
+		print("  Add tasks with:  !ADD <instruction>  or  !TASK ADD <title> :: <instruction>")
+		print("  View with:       !PLAN VIEW")
+		return 2
+
+	def CMD_TASK_ADD(self, inp=""):
+		"""Add a task to the current plan: !ADD / !TASK_ADD / !TASK ADD / !PLAN ADD <instruction>."""
+		import re
+		from src.PlanManager import PlanBase
+		from src.PlanSaver import PlanSaver
+		plans_path = self.handle.Options.get('plans_path', 'plans')
+		working_dir = self.handle.Options.get('working_dir')
+		# Strip the command prefix: !ADD | !TASK_ADD | !TASK ADD | !PLAN ADD | !PLAN_ADD
+		m = re.match(r'^!(?:TASK[_\s]+ADD|PLAN[_\s]+ADD|ADD)\s*(.*)$', inp, re.I | re.S)
+		raw = (m.group(1) if m else '').strip() if m else ''
+		if not raw:
+			print("Usage: !ADD <instruction>  |  !TASK ADD <title> :: <instruction>")
+			print("  Examples:")
+			print("    !ADD Implement login endpoint with JWT")
+			print("    !TASK ADD Login :: Create POST /login that returns JWT")
+			print("    !PLAN ADD Logout :: Destroy session and clear cookie")
+			return 2
+		if not PlanBase.draft:
+			print("No active plan. Create one first: !PLAN NEW <title>")
+			return 2
+		title, instruction = _split_task_title_instruction(raw)
+		if not instruction:
+			print("Task instruction required.")
+			return 2
+		task = PlanBase.draft.createTask(instruction, title)
+		PlanBase.draft.save(plans_path)
+		PlanSaver.save_plan(PlanBase.draft, working_dir)
+		short_inst = instruction[:80] + ('...' if len(instruction) > 80 else '')
+		print("\nTask added to '{}':".format(PlanBase.draft.title or PlanBase.draft.id))
+		print("  ID: {}".format(task.id))
+		if title and title != instruction[:len(title)]:
+			print("  Title: {}".format(title))
+		print("  Instruction: {}".format(short_inst))
+		print("  Total tasks: {}".format(len(PlanBase.draft.tasks)))
+		return 2
+
 	def CMD_START_BUILD(self, inp=""):
 		from src.PlanManager import PlanBase, Plan
 		parts = inp.strip().split()
@@ -209,6 +288,9 @@ class CommandsPlan():
 		print("  DELETE   - Delete current plan entirely")
 		print("  RESET    - Same as DELETE")
 		print("  DONE     - Mark current plan as completed and save (keeps plan)")
+		print("\nCreate/add (also standalone):")
+		print("  !PLAN NEW <title> [:: goal]  - Create new plan (aliases: !PLAN_CREATE, !CREATE_PLAN)")
+		print("  !ADD <task>                  - Add task (aliases: !TASK ADD, !PLAN ADD, !TASK_ADD)")
 
 #--
 
@@ -277,6 +359,36 @@ def _plan_add_disk(all_plans, datetime, plans_path, PlanBase, Plan):
 			pass
 
 #--
+
+def _split_plan_title_instructions(raw):
+	"""Split 'title :: instructions' or 'title | goal' into (title, instructions)."""
+	raw = (raw or '').strip()
+	if not raw:
+		return '', ''
+	for sep in (' :: ', '::', ' | ', '|', ' -- '):
+		if sep in raw:
+			parts = raw.split(sep, 1)
+			return parts[0].strip(), parts[1].strip()
+	return raw, ''
+
+
+def _split_task_title_instruction(raw):
+	"""Split 'title :: instruction' into (title, instruction); fallback title from instruction."""
+	raw = (raw or '').strip()
+	if not raw:
+		return '', ''
+	for sep in (' :: ', '::', ' | ', '|', ' -- '):
+		if sep in raw:
+			parts = raw.split(sep, 1)
+			title = parts[0].strip()
+			inst = parts[1].strip()
+			if title and inst:
+				return title, inst
+	# No delimiter — instruction is the whole text, title auto-generated
+	inst = raw
+	title = inst[:60] + ('...' if len(inst) > 60 else '')
+	return title, inst
+
 
 def _plan_render(all_plans):
 	if not all_plans:

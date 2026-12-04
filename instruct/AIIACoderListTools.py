@@ -117,6 +117,13 @@ Parameters:
     return 42</replacement>
 </ReplaceLine>
 
+## Execute scripts
+<ExecuteScript><fileName>script.py</fileName><args>--help</args></ExecuteScript>: Run scripts (.py, .sh, .js) or commands (python, bash, node). Params: <fileName>, [<args>]
+
+## Execute with terminal
+<Terminal><arg1>ls</arg1><arg2>-l</arg2></Terminal>: Execute terminal commands. Use ONLY for one-liner commands. Params: <arg1>, [<arg2>], ..., [<timeout>] (seconds, default 30)
+
+
 # Rules
 
 1. Every XML block must be closed with its matching tag. E.g. `<WriteFile> ... </WriteFile>`.
