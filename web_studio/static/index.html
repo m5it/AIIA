@@ -1,0 +1,615 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIIA Web Studio</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>AIIA Web Studio</h1>
+            <div class="sub">Control the AIIA agent from your browser</div>
+        </div>
+        <div class="status-bar">
+            <span class="status-dot" id="dot"></span>
+            <span id="status-text">Idle</span>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Connection</h3>
+        <div class="conn-row">
+            <input type="text" id="server-url" value="" placeholder="AIIA server URL">
+            <button class="btn btn-primary" id="btn-connect" onclick="connect()">Connect</button>
+            <button class="btn btn-danger" id="btn-disconnect" onclick="disconnect()" style="display:none;">Disconnect</button>
+        </div>
+        <div class="proxy-hint">Proxy: <span id="proxy-info"></span></div>
+    </div>
+
+    <div class="panel">
+        <h3>Chat</h3>
+        <textarea class="chat-input" id="chat-input" placeholder="Type a message and press Enter…  (Shift+Enter for newline)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
+        <div class="chat-actions">
+            <button class="btn btn-primary" id="btn-send" onclick="sendChat()">Send</button>
+            <button class="btn btn-danger" onclick="clearChat()">Clear</button>
+            <button class="btn" onclick="loadHistory()">Load History</button>
+            <span class="spacer"></span>
+            <span class="hint">Enter to send • Esc to cancel</span>
+        </div>
+        <div class="msg-list" id="chat-list"></div>
+        <div class="chat-status" id="chat-status"><span class="dot"></span><span id="chat-status-text">Processing…</span></div>
+    </div>
+
+    <div class="panel">
+        <h3>Files</h3>
+        <div class="quick-tools">
+            <input type="text" id="file-path" style="flex:1;min-width:140px;padding:7px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.82rem;font-family:monospace;outline:none;" placeholder="path/to/file…" onkeydown="if(event.key==='Enter')readFile()">
+            <button class="btn" onclick="listFiles()">List</button>
+            <button class="btn btn-primary" onclick="readFile()">Read</button>
+            <button class="btn" onclick="writeFile()">Write</button>
+            <button class="btn" onclick="appendFile()">Append</button>
+            <button class="btn btn-danger" onclick="deleteFile()">Delete</button>
+        </div>
+        <div class="file-tree" id="file-tree"></div>
+    </div>
+
+    <div class="panel">
+        <h3>Output</h3>
+        <div class="preview" id="preview">No output yet.</div>
+    </div>
+
+    <div class="panel">
+        <h3>Tool XML</h3>
+        <textarea class="chat-input" id="tool-xml" style="font-size:.8rem;" placeholder='<tool_code><name>tool_List</name><parameters><path>/</path></parameters></tool_code>' onkeydown="if(event.key==='Enter'&&!event.shiftKey){execTool();}"></textarea>
+        <div class="chat-actions">
+            <button class="btn btn-primary" onclick="execTool()">Execute</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let eventSource = null;
+let serverUrl = 'http://localhost:9877';
+let clientId = 'web-studio-' + Math.random().toString(36).slice(2, 8);
+let aiStreaming = false;
+let _lastToken = '';
+let _lastTokenTs = 0;
+let _fetchActive = false;
+let _fetchTokenSeen = false;
+function _isDuplicateToken(text) {
+    const now = Date.now();
+    // Same text within 900ms from any source is likely a duplicate via SSE+POST
+    if (text === _lastToken && (now - _lastTokenTs) < 900) return true;
+    return false;
+}
+function _markToken(text) {
+    _lastToken = text;
+    _lastTokenTs = Date.now();
+}
+
+function setStatus(state, text) {
+    const dot = $('dot');
+    const isConnecting = text && String(text).toLowerCase().includes('connecting');
+    dot.className = 'status-dot' + (isConnecting ? ' connecting' : state ? ' connected' : ' idle');
+    $('status-text').textContent = text || (state ? 'Connected' : 'Idle');
+}
+
+let thinkingEl = null;
+function setChatStatus(on, text) {
+    const pill = $('chat-status');
+    const txt = $('chat-status-text');
+    if (!pill) return;
+    if (on) {
+        if (text) txt.textContent = text;
+        pill.classList.add('on');
+    } else {
+        pill.classList.remove('on');
+    }
+}
+function appendThinkingContent(text, source) {
+    // dedup for thinking is same as token dedup — reuse global dedup but thinking tokens are tiny, so we always append
+    // Use same dedup window but allow sequential same words in thinking (e.g. "the the" rare)
+    if (source !== 'init' && _isDuplicateToken(text) && _fetchActive && Date.now() - _lastTokenTs < 600) {
+        // if duplicate from other source within 600ms, skip
+        const last = document.querySelector('.msg.thinking[data-streaming="true"]');
+        if (last && last.querySelector('.content').textContent.endsWith(text)) return;
+    }
+    _markToken(text);
+    const list = $('chat-list');
+    let el = thinkingEl;
+    if (!el || !document.contains(el) || el.dataset.streaming !== 'true') {
+        const last = list.lastElementChild;
+        if (last && last.dataset.role === 'thinking' && last.dataset.streaming === 'true') {
+            el = last;
+        } else {
+            const div = document.createElement('div');
+            div.className = 'msg thinking';
+            div.dataset.role = 'thinking';
+            div.dataset.streaming = 'true';
+            div.innerHTML = `<div class="role">thinking <button class="toggle" onclick="const m=this.closest('.msg'); m.classList.toggle('collapsed'); this.textContent=m.classList.contains('collapsed')?'+':'–'" title="Toggle">–</button></div><div class="content"></div>`;
+            list.appendChild(div);
+            el = div;
+        }
+        thinkingEl = el;
+    }
+    el.querySelector('.content').textContent += text;
+    list.scrollTop = list.scrollHeight;
+}
+function finalizeThinking() {
+    if (thinkingEl && thinkingEl.dataset.streaming === 'true') {
+        thinkingEl.dataset.streaming = 'false';
+        // keep slightly visible but collapsed after done if very long
+        if (thinkingEl.querySelector('.content').textContent.length > 400) {
+            thinkingEl.classList.add('collapsed');
+            const btn = thinkingEl.querySelector('.toggle');
+            if (btn) btn.textContent = '+';
+        }
+    }
+    thinkingEl = null;
+}
+
+function connect() {
+    const input = $('server-url');
+    serverUrl = input.value.replace(/\/$/, '');
+    $('btn-connect').style.display = 'none';
+    $('btn-disconnect').style.display = 'inline-flex';
+    setStatus(true, 'Connecting…');
+    const es = new EventSource(`${serverUrl}/events?client_id=${clientId}`);
+    es.onopen = () => { setStatus(true, 'Connected'); };
+    es.onmessage = e => {
+        try { handleSSE(e.data); } catch (err) { console.warn('SSE parse:', err); }
+    };
+    es.onerror = () => {
+        setStatus(false, 'Disconnected');
+        es.close();
+        eventSource = null;
+        if (document.readyState === 'complete') { setTimeout(connect, 5000); }
+    };
+    eventSource = es;
+}
+
+function disconnect() {
+    if (eventSource) eventSource.close();
+    eventSource = null;
+    setStatus(false, 'Idle');
+    $('btn-disconnect').style.display = 'none';
+    $('btn-connect').style.display = 'inline-flex';
+}
+
+function handleSSE(raw) {
+    const data = JSON.parse(raw);
+    switch (data.type) {
+        case 'chat_started':
+            setChatStatus(true, `⏳ ${data.message ? data.message.slice(0,60) : 'Processing…'}`);
+            break;
+        case 'chat_done':
+            setChatStatus(false);
+            finalizeThinking();
+            finalizeAiStream();
+            aiStreaming = false;
+            break;
+        case 'token':
+        case 'text':
+        case 'content':
+            {
+                // SSE is fallback — if fetch is active (POST streaming), ignore SSE to avoid duplication
+                if (_fetchActive) break;
+                const c = data.text || data.content || data.token || '';
+                if (c) appendAiContent(c, 'sse');
+            }
+            break;
+        case 'thinking':
+        case 'thought':
+            {
+                if (_fetchActive) break;
+                const c = data.text || data.content || data.thinking || data.thought || '';
+                if (c) appendThinkingContent(c, 'sse');
+            }
+            break;
+        case 'tool_started':
+        case 'tool_start':
+            addMsg('tool', `🔧 ${data.tool || data.tool_xml || 'unknown'}`);
+            break;
+        case 'tool_completed':
+        case 'tool_result':
+            addMsg(data.success ? 'success' : 'error',
+                data.success ? `✅ ${data.tool || 'tool'} completed` :
+                `❌ ${data.tool || 'tool'}: ${data.message || data.result || ''}`);
+            if (data.result) showPreview(data.result);
+            break;
+        case 'file_written':
+        case 'file_appended':
+        case 'file_replaced':
+            addMsg('success', `📄 ${data.type.replace('_',' ').toUpperCase()} → ${data.path}`);
+            listFiles();
+            break;
+        case 'file_error':
+            addMsg('error', `📄 ${data.message || ''}`);
+            break;
+        case 'client_joined':
+            addMsg('system', `👤 ${data.client_name || data.client_id} joined`);
+            break;
+        case 'client_left':
+            addMsg('system', `👋 ${data.client_name || data.client_id} left`);
+            break;
+        case 'history':
+            $('chat-list').innerHTML = '';
+            data.messages.forEach(m => {
+                const role = m.role === 'user' ? 'user' : (m.role === 'ai' || m.role === 'assistant') ? 'ai' : 'system';
+                addMsg(role, m.content || '');
+            });
+            break;
+        default:
+            // Fallback: if any payload carries text/content, show it as AI
+            if (data.text || data.content) {
+                const c = data.text || data.content || '';
+                if (c && data.type !== 'done' && data.type !== 'chat_done') appendAiContent(c);
+                else showPreview(data);
+            } else {
+                showPreview(data);
+            }
+    }
+}
+
+function addMsg(role, content) {
+    const el = $('chat-list');
+    const div = document.createElement('div');
+    div.className = `msg ${role}`;
+    div.dataset.role = role;
+    div.innerHTML = `<div class="role">${role}</div><div class="content">${escapeHtml(content)}</div>`;
+    el.appendChild(div);
+    el.scrollTop = el.scrollHeight;
+    return div;
+}
+
+function appendAiContent(text, source) {
+    if (_isDuplicateToken(text) && source !== 'fetch-init') {
+        const el = $('chat-list');
+        const last = el.lastElementChild;
+        if (last && last.dataset.role === 'ai') {
+            const cur = last.querySelector('.content').textContent;
+            if (cur.endsWith(text)) return;
+        }
+    }
+    _markToken(text);
+    if (source === 'fetch') _fetchTokenSeen = true;
+    // Starting answer → collapse thinking
+    if (thinkingEl && thinkingEl.dataset.streaming === 'true') finalizeThinking();
+    const el = $('chat-list');
+    const last = el.lastElementChild;
+    if (last && last.dataset.role === 'ai' && last.dataset.streaming === 'true') {
+        last.querySelector('.content').textContent += text;
+        el.scrollTop = el.scrollHeight;
+        return;
+    }
+    const div = document.createElement('div');
+    div.className = `msg ai`;
+    div.dataset.role = 'ai';
+    div.dataset.streaming = 'true';
+    div.innerHTML = `<div class="role">ai</div><div class="content">${escapeHtml(text)}</div>`;
+    el.appendChild(div);
+    el.scrollTop = el.scrollHeight;
+    setChatStatus(false);
+}
+
+function finalizeAiStream() {
+    const el = $('chat-list');
+    const last = el.lastElementChild;
+    if (last && last.dataset.streaming === 'true') last.dataset.streaming = 'false';
+    finalizeThinking();
+    setChatStatus(false);
+}
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function clearChat() { $('chat-list').innerHTML = ''; thinkingEl = null; setChatStatus(false); }
+
+function loadHistory() {
+    fetch(`${serverUrl}/history?limit=100`, { headers: { 'X-Client-Id': clientId } })
+    .then(r => r.json())
+    .then(d => {
+        if (d.error) { addMsg('error', `⚠️ ${d.error}`); return; }
+        $('chat-list').innerHTML = '';
+        (d.messages || []).forEach(m => {
+            const role = m.role === 'user' ? 'user' : (m.role === 'ai' || m.role === 'assistant') ? 'ai' : 'system';
+            addMsg(role, m.content || '');
+        });
+    })
+    .catch(e => addMsg('error', `⚠️ ${e.message}`));
+}
+
+function clearThinking() { finalizeThinking(); }
+function sendChat() {
+    const input = $('chat-input');
+    const msg = input.value.trim();
+    if (!msg || aiStreaming) return;
+    input.value = '';
+    addMsg('user', msg);
+    setChatStatus(true, 'Thinking…');
+    aiStreaming = true;
+    _fetchActive = true;
+    _fetchTokenSeen = false;
+    _lastToken = '';
+    _lastTokenTs = 0;
+    thinkingEl = null;
+    $('btn-send').disabled = true;
+    // Fallback: if fetch delivers nothing within 2.5s, SSE will take over (guard already removed)
+    let fallbackTimer = setTimeout(() => {
+        if (!_fetchTokenSeen && aiStreaming) {
+            console.log('[WS] fetch fallback: no token via POST, relying on SSE');
+            _fetchActive = false;
+        }
+    }, 2500);
+    fetch(`${serverUrl}/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: msg, client_id: clientId })
+    })
+    .then(response => {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        // If response is JSON (non-stream), handle gracefully
+        const ctype = response.headers.get('Content-Type') || '';
+        if (!ctype.includes('text/event-stream') && !response.body) {
+            clearTimeout(fallbackTimer);
+            return response.json().then(d => { if (d.error) throw new Error(d.error); });
+        }
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        function processChunk(chunkText) {
+            buffer += chunkText;
+            let idx;
+            while ((idx = buffer.indexOf('\n\n')) !== -1) {
+                const line = buffer.substring(0, idx);
+                buffer = buffer.substring(idx + 2);
+                // handle possibly multiple data: lines per event
+                const datas = line.split('\n').filter(l => l.startsWith('data: '));
+                for (const dl of datas) {
+                    const payload = dl.substring(6);
+                    if (payload.trim() === '') continue;
+                    try {
+                        const data = JSON.parse(payload);
+                        handleChatStreamEvent(data);
+                    } catch (e) { console.warn('chat parse', e, payload); }
+                }
+                // also handle bare JSON without data: prefix (some proxies)
+                if (datas.length === 0 && line.trim().startsWith('{')) {
+                    try { handleChatStreamEvent(JSON.parse(line.trim())); } catch(e){}
+                }
+            }
+        }
+        (async () => {
+            try {
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    processChunk(decoder.decode(value, { stream: true }));
+                }
+                if (buffer.trim()) {
+                    let tmp = buffer.trim();
+                    if (tmp.startsWith('data: ')) {
+                        try { handleChatStreamEvent(JSON.parse(tmp.substring(6))); } catch(e){}
+                    } else if (tmp.startsWith('{')) {
+                        try { handleChatStreamEvent(JSON.parse(tmp)); } catch(e){}
+                    }
+                }
+            } catch (e) {
+                console.warn('fetch stream error', e);
+                addMsg('error', `⚠️ Stream error: ${e.message}`);
+            } finally {
+                clearTimeout(fallbackTimer);
+                _fetchActive = false;
+                finalizeAiStream();
+                aiStreaming = false;
+                $('btn-send').disabled = false;
+            }
+        })();
+    })
+    .catch(e => {
+        clearTimeout(fallbackTimer);
+        _fetchActive = false;
+        console.warn('fetch chat error', e);
+        addMsg('error', `⚠️ Chat error: ${e.message}`);
+        // Don't clear aiStreaming here immediately — let SSE deliver or timeout
+        // But if SSE also fails, we need to recover
+        setTimeout(() => { if (aiStreaming) { aiStreaming = false; $('btn-send').disabled = false; } }, 3000);
+    });
+}
+
+function handleChatStreamEvent(data) {
+    const type = data.type || '';
+    if (type === 'thinking' || type === 'thought') {
+        const c = data.text || data.content || data.thinking || data.thought || '';
+        if (c) appendThinkingContent(c, 'fetch');
+        return;
+    }
+    if (type === 'token' || type === 'text' || type === 'content') {
+        const c = data.text || data.content || data.token || '';
+        if (c) appendAiContent(c, 'fetch');
+        return;
+    }
+    if (type === 'tool_start' || type === 'tool_started') {
+        addMsg('tool', `🔧 ${data.tool || data.name || 'tool'} ${JSON.stringify(data.params || data.parameters || {})}`);
+        return;
+    }
+    if (type === 'tool_result' || type === 'tool_completed') {
+        addMsg(data.success ? 'success' : 'error',
+            `✅ ${data.tool || data.name || 'tool'}: ${data.result || data.message || ''}`);
+        if (data.result) showPreview(data.result);
+        return;
+    }
+    if (type === 'done' || type === 'chat_done') {
+        finalizeAiStream();
+        aiStreaming = false;
+        $('btn-send').disabled = false;
+        return;
+    }
+    if (type === 'abort') {
+        addMsg('system', `⚠ Aborted: ${data.reason || ''}`);
+        return;
+    }
+    if (type === 'error') {
+        addMsg('error', `❌ ${data.message || data.error || ''}`);
+        finalizeAiStream();
+        aiStreaming = false;
+        $('btn-send').disabled = false;
+        return;
+    }
+    // Fallback: any payload with text/content should be shown as AI
+    if (data.content !== undefined && data.content !== '') {
+        appendAiContent(data.content, 'fetch');
+        return;
+    }
+    if (data.text !== undefined && data.text !== '') {
+        appendAiContent(data.text, 'fetch');
+        return;
+    }
+    showPreview(data);
+}
+
+function fileInput() {
+    const p = $('file-path').value.trim();
+    if (p) { $('file-path').value = ''; return p; }
+    alert('Enter a file path first.');
+    return null;
+}
+
+function listFiles() {
+    const path = $('file-path').value.trim() || '/';
+    fetch(`${serverUrl}/api/files/list?path=${encodeURIComponent(path)}`, { headers: { 'X-Client-Id': clientId } })
+    .then(r => r.json())
+    .then(d => {
+        if (d.error) { addMsg('error', `⚠️ ${d.error}`); return; }
+        const tree = $('file-tree');
+        tree.innerHTML = (d.entries || []).map(e =>
+            `<span class="${e.is_directory ? 'dir' : 'file'}">${e.is_directory ? '📁 ' : '📄 '}${e.name}</span>\n`
+        ).join('') || '<em>empty</em>';
+    })
+    .catch(e => addMsg('error', `⚠️ ${e.message}`));
+}
+
+function readFile() {
+    const path = fileInput();
+    if (!path) return;
+    fetch(`${serverUrl}/api/files/read?path=${encodeURIComponent(path)}`, { headers: { 'X-Client-Id': clientId } })
+    .then(r => r.json())
+    .then(d => {
+        if (d.error) { addMsg('error', `📄 ${d.error}`); return; }
+        showPreview(d.content);
+    })
+    .catch(e => addMsg('error', `⚠️ ${e.message}`));
+}
+
+function writeFile() {
+    const path = fileInput();
+    if (!path) return;
+    const content = prompt('File content:', '');
+    if (content === null) return;
+    fetch(`${serverUrl}/api/files/write`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Client-Id': clientId },
+        body: JSON.stringify({ path, content, client_id: clientId })
+    })
+    .then(r => r.json())
+    .then(d => {
+        if (d.error) addMsg('error', `📄 ${d.error}`);
+        else addMsg('success', `📄 Wrote ${path}`);
+    });
+}
+
+function appendFile() {
+    const path = fileInput();
+    if (!path) return;
+    const content = prompt('Content to append:', '');
+    if (content === null) return;
+    fetch(`${serverUrl}/api/files/append`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Client-Id': clientId },
+        body: JSON.stringify({ path, content, client_id: clientId })
+    })
+    .then(r => r.json())
+    .then(d => {
+        if (d.error) addMsg('error', `📄 ${d.error}`);
+        else addMsg('success', `📄 Appended to ${path}`);
+    });
+}
+
+function deleteFile() {
+    const path = fileInput();
+    if (!path) return;
+    if (!confirm(`Delete ${path}?`)) return;
+    fetch(`${serverUrl}/api/files/delete?path=${encodeURIComponent(path)}`, {
+        method: 'DELETE',
+        headers: { 'X-Client-Id': clientId }
+    })
+    .then(r => r.json())
+    .then(d => {
+        if (d.error) addMsg('error', `📄 ${d.error}`);
+        else { addMsg('success', `🗑️ Deleted ${path}`); listFiles(); }
+    });
+}
+
+function showPreview(data) {
+    const el = $('preview');
+    el.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+    el.scrollTop = el.scrollHeight;
+}
+
+function execTool() {
+    const xml = $('tool-xml').value.trim();
+    if (!xml) return;
+    fetch(`${serverUrl}/execute`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tool: xml, client_id: clientId })
+    })
+    .then(r => r.json())
+    .then(d => {
+        if (d.error) addMsg('error', `⚠️ ${d.error}`);
+        else addMsg('success', `✅ Tool executed`);
+    });
+}
+
+function initServerUrl() {
+    const input = $('server-url');
+    const isStudio = window.location.port && window.location.port !== '9877' && window.location.hostname !== '';
+    const origin = window.location.origin;
+    // When served from studio (8888/8080), default to same-origin proxy to avoid CORS/refused
+    if (isStudio) {
+        input.value = origin;
+        $('proxy-info').textContent = origin + ' (studio proxy → ' + (origin.includes('8888') ? '9877' : 'AIIA') + ')';
+    } else {
+        // Direct access (e.g. file:// or 9877) — try direct AIIA
+        input.value = 'http://localhost:9877';
+        $('proxy-info').textContent = 'direct 9877';
+    }
+    // Also handle case where user opened via 9877 but proxy is available — hint
+    try {
+        if (window.location.port === '9877') {
+            $('proxy-info').textContent += ' — tip: use http://localhost:8888 for studio';
+        }
+    } catch(e){}
+}
+window.addEventListener('load', () => {
+    initServerUrl();
+    connect();
+});
+window.addEventListener('pageshow', () => {
+    // bfcache may restore old input value — re-init
+    if ($('server-url').value === '' || $('server-url').value.includes('9877') && window.location.port !== '9877') {
+        initServerUrl();
+    }
+});
+
+</script>
+</body>
+</html>
