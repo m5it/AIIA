@@ -1,0 +1,724 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Module: HeadlessWebRender</title><style>
+:root{--bg:#111827;--card:#1f2937;--bar:#374151;--tx:#e5e7eb;--mut:#9ca3af;
+--hl:#f59e0b;--code:#0d1117;--search:#1e293b;--add:#86efac;--rem:#fca5a5;--upd:#facc15;
+--src-tx:#d1d5db;--diff-before-bg:#3b1f1f;--diff-before-tx:#fca5a5;--diff-after-bg:#123b26;--diff-after-tx:#86efac}
+[data-theme="light"]{--bg:#f9fafb;--card:#ffffff;--bar:#e5e7eb;--tx:#111827;
+--mut:#6b7280;--hl:#b45309;--code:#f3f4f6;--search:#f3f4f6;--add:#15803d;--rem:#b91c1c;--upd:#92400e;
+--src-tx:#374151;--diff-before-bg:#fee2e2;--diff-before-tx:#b91c1c;--diff-after-bg:#dcfce7;--diff-after-tx:#15803d}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{font:16px/1.6 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx)}
+.wrap{max-width:960px;margin:0 auto;padding:0 1.5rem 4rem}
+nav{position:sticky;top:0;background:var(--card);padding:.6rem 1.5rem;
+display:flex;gap:1.2rem;z-index:10;border-bottom:1px solid var(--bar)}
+nav a{color:var(--mut);text-decoration:none;font-weight:600}
+nav a:hover{color:var(--hl)}
+nav a.nav-home{color:var(--hl);font-weight:700}
+header{text-align:center;padding:2rem 0 1.5rem}
+header h1{font-size:2.4rem;color:var(--hl)}
+header p{color:var(--mut);margin-top:.4rem}
+.badge{display:inline-block;padding:.2rem .7rem;border-radius:999px;
+font-size:.78rem;margin:.2rem .15rem 0;font-weight:600;color:#111}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem 1.4rem;
+ margin:.9rem 0 0}
+.stat{text-align:center}
+.stat b{display:block;font-size:1.5rem;color:var(--hl);font-weight:700}
+.stat span{font-size:.7rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}.stat a{display:block;font-size:1.5rem;color:var(--hl);font-weight:700;text-decoration:none}.stat a:hover{color:#fbbf24}
+.section-label{font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.4rem}.link-grid{display:flex;flex-wrap:wrap;gap:.4rem}.link-badge{display:inline-block;padding:.2rem .6rem;border:1px solid var(--bar);border-radius:6px;background:var(--card);color:var(--tx);text-decoration:none;font-size:.85em}.link-badge:hover{border-color:var(--hl);color:var(--hl)}
+section{margin:2.2rem 0}
+h2{font-size:1.35rem;margin-bottom:.9rem}
+h3{font-size:1.1rem;margin:.8rem 0 .3rem}
+pre,code{background:var(--code);padding:.35rem .55rem;border-radius:6px;
+font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+code{color:var(--hl)}
+table{width:100%;border-collapse:collapse;margin:.6rem 0}
+th,td{padding:.55rem .8rem;text-align:left;border-bottom:1px solid var(--bar)}
+th{background:var(--bar)}
+.tree{background:var(--code);padding:1rem;border-radius:6px;
+font:.88em ui-monospace,monospace;white-space:pre;max-height:30vh;overflow:auto}
+.api-entry{border:1px solid var(--bar);border-radius:8px;
+padding:1rem 1.2rem;margin:1rem 0;background:var(--card)}
+.search-box{max-width:640px;margin:1.5rem auto}
+.search-input{position:relative}
+.search-input input{width:100%;display:block;padding:.7rem 1rem .7rem 3.3rem;
+background:var(--search);border:1px solid var(--bar);border-radius:8px;
+color:var(--tx);font-size:1rem;outline:none}
+.search-input input:focus{border-color:var(--hl)}
+.search-input .search-ico{position:absolute;left:.7rem;top:50%;
+transform:translateY(-50%);color:var(--mut);font-size:.85em;
+pointer-events:none;white-space:nowrap}
+.search-results{color:var(--mut);font-size:.85rem;margin-top:.4rem}
+/* icon & results handled above */
+.hidden{display:none}
+.lang-dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;
+margin-right:.4rem;vertical-align:middle}
+.change-banner{background:var(--card);border:1px solid var(--bar);
+border-radius:8px;padding:1rem 1.2rem;margin:1.2rem auto;max-width:760px}
+.change-list{list-style:none;padding:0}
+.change{display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;background:var(--card);
+border:1px solid var(--bar);border-radius:8px;margin:.4rem 0;font-size:.95em;flex-wrap:wrap}
+.change-icon{min-width:1ch}
+.change-kind{font-weight:700;min-width:11ch}
+.change-path{color:var(--mut);font:.8em ui-monospace,monospace}
+.change-symbol{color:var(--tx);font-weight:600}
+.change-detail{color:var(--mut);font-size:.9em}
+.change-group{font-weight:700;margin:.4rem 0}
+.change-group b{color:var(--hl)}.vrow{border:1px solid var(--bar);border-radius:8px;background:var(--card);padding:.6rem .8rem;margin:.4rem 0}.vrow-top{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.vrow-delta{color:var(--mut);font-size:.85em;margin-top:.2rem}.v-badge{display:inline-block;padding:.1rem .5rem;border-radius:999px;font-size:.75em;font-weight:700}.v-link{color:var(--hl);font-size:.85em;text-decoration:none}.v-link:hover{color:#fbbf24}
+.diff{margin-top:.35rem}
+.diff-row{font:.85em ui-monospace,monospace;padding:.2rem .5rem;border-radius:6px;
+overflow-x:auto;max-width:100%}
+.diff-row.before{background:var(--diff-before-bg);color:var(--diff-before-tx)}
+.diff-row.after{background:var(--diff-after-bg);color:var(--diff-after-tx)}
+/* Source blocks */
+.src-details{border:1px solid var(--bar);border-radius:8px;background:var(--card)}
+.src-details summary{padding:.4rem .8rem;font-size:.95em}
+.src{margin:0;max-height:40vh;overflow:auto;background:var(--code);color:var(--src-tx)}
+.src-index{border:1px solid var(--bar);border-radius:8px;background:var(--card);
+ margin:.4rem 0;max-width:100%}
+.src-index summary{padding:.4rem .8rem;font-size:.95em;cursor:pointer;
+ font-weight:600;color:var(--hl);user-select:none}
+.src-fs-btn{background:var(--bar);color:var(--hl);border:1px solid var(--bar);border-radius:6px;padding:0 .4rem;font-size:.8em;cursor:pointer;margin-left:.5rem}
+.src-fs-btn:hover{background:var(--hl);color:#111}
+.src-fs-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:flex;padding:1rem}
+.src-fs-inner{position:relative;width:100%;height:100%;background:var(--card);border:1px solid var(--bar);border-radius:8px;display:flex;flex-direction:column;overflow:hidden}
+.src-fs-bar{display:flex;justify-content:space-between;align-items:center;padding:.4rem .8rem;border-bottom:1px solid var(--bar)}
+.src-fs-close{cursor:pointer;background:var(--bar);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.2rem .7rem;font-size:.9em}
+.src-fs-close:hover{background:var(--hl);color:#111}
+ .src-fs{flex:1;overflow:auto;background:var(--code);color:var(--src-tx);margin:0;padding:.6rem;font:.9em ui-monospace,Menlo,monospace}
+ footer{text-align:center;color:var(--mut);font-size:.72rem;padding:1.4rem 0 1.6rem;letter-spacing:.04em}
+ footer b{color:var(--hl);font-weight:700}
+#back-to-top{position:fixed;right:1.2rem;bottom:1.2rem;z-index:1000;width:42px;height:42px;border-radius:50%;border:1px solid var(--bar);background:var(--card);color:var(--tx);font-size:1.1em;line-height:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,.25);opacity:0;transform:translateY(20px);transition:opacity .25s,transform .25s;pointer-events:none}#back-to-top.visible{opacity:1;transform:translateY(0);pointer-events:auto}#back-to-top:hover{color:var(--hl);border-color:var(--hl)}</style></head><body><nav><a href="/" class="nav-home">Home</a><a href="../index.html">← Index</a><a href="../api.html">API</a><a href="../readme.html">README</a><a href="../changes.html">Changes</a><a href="../versions.html">Versions</a><select id="theme-select" title="Theme" style="background:var(--card);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.25rem .4rem;font-size:.85em;margin-left:.4rem;"><option value="dark">Dark</option><option value="light">Light</option><option value="contrast">Contrast</option></select></nav><div class="wrap"><header><h1><span class="lang-dot" style="background:#af8ab0"></span>JAVA HeadlessWebRender</h1><p>tools/koslenium_driver/src/main/java/com/example/koslenium_driver/HeadlessWebRender.java</p><p class="doc">com.example.koslenium_driver</p></header><section><div class="section-label">Types (2)</div><div class="api-entry" id="class-HeadlessWebRender"><h3><span class="lang-dot" style="background:#af8ab0"></span>JAVA class: HeadlessWebRender</h3><p class="doc">No docstring</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>init()</code></td><td>—</td></tr><tr><td><code>showBrowserWindow(CountDownLatch shutdownLatch, String cookieFile)</code></td><td>* Create and show the persistent browser window (no page loaded yet).
+	 * Blocks until the JavaFX thread creates the window and sets browserReady=true.</td></tr><tr><td><code>fetch(String jsonCommand, CountDownLatch shutdownLatch)</code></td><td>—</td></tr><tr><td><code>renderBrowser(String url, long waitMs, String waitSelector,
+										int timeoutSec, String cookieFile,
+										CountDownLatch shutdownLatch)</code></td><td>—</td></tr><tr><td><code>changed(ObservableValue&lt;? extends Worker.State&gt; obs,
+									Worker.State old, Worker.State state)</code></td><td>—</td></tr><tr><td><code>render(String url, long waitMs, String waitSelector, int timeoutSec)</code></td><td>—</td></tr><tr><td><code>render(String url, long waitMs, String waitSelector, int timeoutSec, String cookieFile)</code></td><td>—</td></tr><tr><td><code>changed(ObservableValue&lt;? extends Worker.State&gt; obs,
+									Worker.State old, Worker.State state)</code></td><td>—</td></tr><tr><td><code>renderInteractive(String url, String cookieFile, int timeoutSec)</code></td><td>—</td></tr><tr><td><code>changed(ObservableValue&lt;? extends Worker.State&gt; obs,
+									Worker.State old, Worker.State state)</code></td><td>—</td></tr><tr><td><code>buildCookieInjectScript(JSONArray cookies)</code></td><td>—</td></tr><tr><td><code>saveCookiesFromJs(WebEngine eng, String cookieFile)</code></td><td>—</td></tr><tr><td><code>screenshot(String url, String filePath, long waitMs, int timeoutSec)</code></td><td>—</td></tr><tr><td><code>changed(javafx.beans.value.ObservableValue&lt;? extends Worker.State&gt; obs,
+									Worker.State old, Worker.State state)</code></td><td>—</td></tr><tr><td><code>eval(String script, long waitMs)</code></td><td>—</td></tr><tr><td><code>shutdown()</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">public class HeadlessWebRender {
+
+	private static WebView webView;
+	private static WebEngine engine;
+	private static boolean initialized = false;
+	private static CountDownLatch initLatch;
+
+	// Persistent browser-mode fields
+	private static Stage browserStage;
+	private static WebView browserView;
+	private static WebEngine browserEngine;
+	private static boolean browserReady = false;
+
+	public static synchronized void init() throws Exception {
+		if (initialized) return;
+		initLatch = new CountDownLatch(1);
+
+		Thread fxThread = new Thread(() -&gt; Application.launch(App.class));
+		fxThread.setDaemon(true);
+		fxThread.start();
+
+		initLatch.await(15, TimeUnit.SECONDS);
+		if (engine == null) {
+			throw new RuntimeException(
+				&quot;JavaFX WebEngine failed to initialize.\n&quot; +
+				&quot;HINT: Install xvfb for headless environments: sudo apt install xvfb\n&quot; +
+				&quot;Or ensure DISPLAY is set (currently: &quot; + System.getProperty(&quot;DISPLAY&quot;, &quot;not set&quot;) + &quot;)&quot;
+			);
+		}
+		initialized = true;
+	}
+
+	/**
+	 * Create and show the persistent browser window (no page loaded yet).
+	 * Blocks until the JavaFX thread creates the window and sets browserReady=true.
+	 */
+	public static void showBrowserWindow(CountDownLatch shutdownLatch, String cookieFile) throws Exception {
+		java.io.File cf = (cookieFile != null &amp;&amp; !cookieFile.isEmpty())
+			? new java.io.File(cookieFile) : null;
+		java.io.File cfFinal = cf;
+		CountDownLatch ready = new CountDownLatch(1);
+		Platform.runLater(() -&gt; {
+			browserView = new WebView();
+			browserView.setPrefWidth(1280);
+			browserView.setPrefHeight(720);
+			browserEngine = browserView.getEngine();
+			browserStage = new Stage();
+			browserStage.setScene(new Scene(browserView));
+			browserStage.centerOnScreen();
+			if (shutdownLatch != null) {
+				browserStage.setOnCloseRequest(e -&gt; {
+					if (cfFinal != null) {
+						saveCookiesFromJs(browserEngine, cfFinal.getPath());
+					}
+					shutdownLatch.countDown();
+				});
+			}
+			browserStage.setTitle(&quot;koslenium_driver&quot;);
+			browserStage.show();
+			browserReady = true;
+			ready.countDown();
+		});
+		ready.await(10, TimeUnit.SECONDS);
+		if (!browserReady) {
+			throw new RuntimeException(&quot;Failed to create browser window (timeout)&quot;);
+		}
+	}
+
+	// --- Server-mode dispatch: JSON command in, JSON response out ---
+
+	public static String fetch(String jsonCommand, CountDownLatch shutdownLatch) {
+		try {
+			JSONObject cmd = new JSONObject(jsonCommand);
+
+			if (cmd.optBoolean(&quot;shutdown&quot;, false)) {
+				Platform.runLater(() -&gt; {
+					WebEngine saveEngine = (browserEngine != null) ? browserEngine : engine;
+					saveCookiesFromJs(saveEngine, cmd.optString(&quot;cookie_file&quot;, null));
+					Platform.exit();
+				});
+				return new JSONObject().put(&quot;status&quot;, &quot;ok&quot;).put(&quot;data&quot;, &quot;shutting down&quot;).toString();
+			}
+
+			if (cmd.optBoolean(&quot;show&quot;, false)) {
+				Platform.runLater(() -&gt; {
+					if (browserReady &amp;&amp; browserStage != null) {
+						browserStage.show();
+					}
+				});
+				return new JSONObject().put(&quot;status&quot;, &quot;ok&quot;).put(&quot;data&quot;, &quot;window shown&quot;).toString();
+			}
+
+			if (cmd.optBoolean(&quot;hide&quot;, false)) {
+				Platform.runLater(() -&gt; {
+					if (browserReady &amp;&amp; browserStage != null) {
+						browserStage.hide();
+					}
+				});
+				return new JSONObject().put(&quot;status&quot;, &quot;ok&quot;).put(&quot;data&quot;, &quot;window hidden&quot;).toString();
+			}
+
+			String url = cmd.optString(&quot;url&quot;, null);
+			String script = cmd.optString(&quot;script&quot;, null);
+			long waitMs = cmd.optLong(&quot;wait&quot;, 3000);
+			String selector = cmd.optString(&quot;selector&quot;, null);
+			boolean browser = cmd.optBoolean(&quot;browser&quot;, false);
+			boolean textOnly = cmd.optBoolean(&quot;text&quot;, false);
+			boolean linksOnly = cmd.optBoolean(&quot;links&quot;, false);
+			boolean sourceOnly = cmd.optBoolean(&quot;source&quot;, false);
+			String screenshotPath = cmd.optString(&quot;screenshot&quot;, null);
+			String cookieFile = cmd.optString(&quot;cookie_file&quot;, null);
+			int timeoutSec = cmd.optInt(&quot;timeout&quot;, 30);
+
+			// Ensure JavaFX is running
+			init();
+
+			// Script-only command (no URL): execute on current page
+			if (url == null &amp;&amp; script != null &amp;&amp; !script.isEmpty()) {
+				String scriptResult = eval(script, waitMs);
+				return new JSONObject()
+					.put(&quot;status&quot;, &quot;ok&quot;)
+					.put(&quot;data&quot;, &quot;script executed&quot;)
+					.put(&quot;script_result&quot;, scriptResult)
+					.toString();
+			}
+
+			String body;
+
+			if (screenshotPath != null) {
+				screenshot(url, screenshotPath, waitMs, timeoutSec);
+				return new JSONObject()
+					.put(&quot;status&quot;, &quot;ok&quot;)
+					.put(&quot;data&quot;, &quot;Screenshot saved: &quot; + screenshotPath)
+					.toString();
+			}
+
+			if (browser) {
+				body = renderBrowser(url, waitMs, selector, timeoutSec, cookieFile, shutdownLatch);
+			} else {
+				body = render(url, waitMs, selector, timeoutSec, cookieFile);
+			}
+
+			// Format output
+			String output;
+			if (sourceOnly) {
+				output = body;
+			} else if (textOnly) {
+				ByteArrayOutputStream buf = new ByteArrayOutputStream();
+				PrintStream orig = System.out;
+				System.setOut(new PrintStream(buf));
+				KosleniumDriver.printText(body);
+				System.setOut(orig);
+				output = buf.toString();
+			} else if (linksOnly) {
+				ByteArrayOutputStream buf = new ByteArrayOutputStream();
+				PrintStream orig = System.out;
+				System.setOut(new PrintStream(buf));
+				KosleniumDriver.printLinks(body);
+				System.setOut(orig);
+				output = buf.toString();
+			} else {
+				String captcha = KosleniumDriver.detectCaptcha(body);
+				if (captcha != null) {
+					output = &quot;WARNING: Captcha/bot-detection detected: &quot; + captcha + &quot;\n\n&quot; + body;
+				} else {
+					output = body;
+				}
+			}
+
+			return new JSONObject().put(&quot;status&quot;, &quot;ok&quot;).put(&quot;data&quot;, output).toString();
+
+		} catch (Exception e) {
+			try {
+				return new JSONObject()
+					.put(&quot;status&quot;, &quot;error&quot;)
+					.put(&quot;data&quot;, &quot;Error: &quot; + e.getMessage())
+					.toString();
+			} catch (Exception ex) {
+				return &quot;{\&quot;status\&quot;:\&quot;error\&quot;,\&quot;data\&quot;:\&quot;Internal error\&quot;}&quot;;
+			}
+		}
+	}
+
+	// --- Persistent browser mode (single window, reused across requests) ---
+
+	public static String renderBrowser(String url, long waitMs, String waitSelector,
+										int timeoutSec, String cookieFile,
+										CountDownLatch shutdownLatch) throws Exception {
+		init();
+
+		CompletableFuture&lt;String&gt; future = new CompletableFuture&lt;&gt;();
+		java.io.File cf = (cookieFile != null &amp;&amp; !cookieFile.isEmpty())
+			? new java.io.File(cookieFile) : null;
+		java.io.File cfFinal = cf;
+
+		Platform.runLater(() -&gt; {
+			if (!browserReady) {
+				browserView = new WebView();
+				browserView.setPrefWidth(1280);
+				browserView.setPrefHeight(720);
+				browserEngine = browserView.getEngine();
+
+				browserStage = new Stage();
+				browserStage.setScene(new Scene(browserView));
+				browserStage.centerOnScreen();
+
+				if (shutdownLatch != null) {
+					browserStage.setOnCloseRequest(e -&gt; {
+						if (cfFinal != null) {
+							saveCookiesFromJs(browserEngine, cfFinal.getPath());
+						}
+						shutdownLatch.countDown();
+					});
+				}
+
+				browserReady = true;
+			}
+
+			browserStage.setTitle(&quot;koslenium_driver - &quot; + url);
+			browserStage.show();
+
+			AtomicBoolean cookieStageDone = new AtomicBoolean(false);
+
+			browserEngine.getLoadWorker().stateProperty().addListener(new javafx.beans.value.ChangeListener&lt;&gt;() {
+				@Override
+				public void changed(ObservableValue&lt;? extends Worker.State&gt; obs,
+									Worker.State old, Worker.State state) {
+					if (state == Worker.State.SUCCEEDED) {
+						if (!cookieStageDone.getAndSet(true)) {
+							if (cfFinal != null &amp;&amp; cfFinal.exists()) {
+								try {
+									String content = new String(Files.readAllBytes(cfFinal.toPath()));
+									JSONArray arr = new JSONArray(content);
+									if (arr.length() &gt; 0) {
+										String cookieJs = buildCookieInjectScript(arr);
+										browserEngine.executeScript(cookieJs);
+										String currentUrl = (String) browserEngine.executeScript(
+											&quot;window.location.href&quot;
+										);
+										browserEngine.load(currentUrl);
+										return;
+									}
+								} catch (Exception e) {
+									System.err.println(&quot;Cookie error: &quot; + e.getMessage());
+								}
+							}
+						}
+						browserEngine.getLoadWorker().stateProperty().removeListener(this);
+						javafx.animation.Timeline timeline = new javafx.animation.Timeline(
+							new javafx.animation.KeyFrame(Duration.millis(waitMs), ev -&gt; {
+								String html = (String) browserEngine.executeScript(
+									&quot;document.documentElement.outerHTML&quot;
+								);
+								if (cfFinal != null) {
+									saveCookiesFromJs(browserEngine, cfFinal.getPath());
+								}
+								future.complete(html);
+							})
+						);
+						timeline.setCycleCount(1);
+						timeline.play();
+					} else if (state == Worker.State.FAILED) {
+						browserEngine.getLoadWorker().stateProperty().removeListener(this);
+						future.completeExceptionally(
+							new RuntimeException(&quot;Page load failed: &quot; + browserEngine.getLoadWorker().getMessage())
+						);
+					}
+				}
+			});
+			browserEngine.load(url);
+		});
+
+		return future.get(Math.max(timeoutSec, 10) + 30, TimeUnit.SECONDS);
+	}
+
+	// --- Headless rendering (no window) ---
+
+	public static String render(String url, long waitMs, String waitSelector, int timeoutSec) throws Exception {
+		return render(url, waitMs, waitSelector, timeoutSec, null);
+	}
+
+	public static String render(String url, long waitMs, String waitSelector, int timeoutSec, String cookieFile)
+			throws Exception {
+		init();
+
+		CompletableFuture&lt;String&gt; future = new CompletableFuture&lt;&gt;();
+		java.io.File cf = (cookieFile != null &amp;&amp; !cookieFile.isEmpty())
+			? new java.io.File(cookieFile) : null;
+		java.io.File cfFinal = cf;
+
+		Platform.runLater(() -&gt; {
+			AtomicBoolean cookieStageDone = new AtomicBoolean(false);
+
+			engine.getLoadWorker().stateProperty().addListener(new javafx.beans.value.ChangeListener&lt;&gt;() {
+				@Override
+				public void changed(ObservableValue&lt;? extends Worker.State&gt; obs,
+									Worker.State old, Worker.State state) {
+					if (state == Worker.State.SUCCEEDED) {
+						if (!cookieStageDone.getAndSet(true)) {
+							if (cfFinal != null &amp;&amp; cfFinal.exists()) {
+								try {
+									String content = new String(Files.readAllBytes(cfFinal.toPath()));
+									JSONArray arr = new JSONArray(content);
+									if (arr.length() &gt; 0) {
+										String cookieJs = buildCookieInjectScript(arr);
+										engine.executeScript(cookieJs);
+										String currentUrl = (String) engine.executeScript(
+											&quot;window.location.href&quot;
+										);
+										engine.load(currentUrl);
+										return;
+									}
+								} catch (Exception e) {
+									System.err.println(&quot;Cookie error: &quot; + e.getMessage());
+								}
+							}
+						}
+						engine.getLoadWorker().stateProperty().removeListener(this);
+						javafx.animation.Timeline timeline = new javafx.animation.Timeline(
+							new javafx.animation.KeyFrame(Duration.millis(waitMs), ev -&gt; {
+								String html = (String) engine.executeScript(
+									&quot;document.documentElement.outerHTML&quot;
+								);
+								if (cfFinal != null) {
+									saveCookiesFromJs(engine, cfFinal.getPath());
+								}
+								future.complete(html);
+							})
+						);
+						timeline.setCycleCount(1);
+						timeline.play();
+					} else if (state == Worker.State.FAILED) {
+						engine.getLoadWorker().stateProperty().removeListener(this);
+						future.completeExceptionally(
+							new RuntimeException(&quot;Page load failed: &quot; + engine.getLoadWorker().getMessage())
+						);
+					}
+				}
+			});
+			engine.load(url);
+		});
+
+		return future.get(timeoutSec + 30, TimeUnit.SECONDS);
+	}
+
+	// --- Interactive mode (visible window, manual captcha resolution) ---
+
+	public static String renderInteractive(String url, String cookieFile, int timeoutSec) throws Exception {
+		init();
+
+		CompletableFuture&lt;String&gt; future = new CompletableFuture&lt;&gt;();
+		AtomicBoolean cookieStageDone = new AtomicBoolean(false);
+		java.io.File cf = (cookieFile != null) ? new java.io.File(cookieFile) : null;
+
+		Platform.runLater(() -&gt; {
+			WebView wv = new WebView();
+			wv.setPrefWidth(1280);
+			wv.setPrefHeight(720);
+			WebEngine eng = wv.getEngine();
+
+			Stage stage = new Stage();
+			stage.setScene(new Scene(wv));
+			stage.setTitle(&quot;koslenium_driver - &quot; + url);
+			stage.centerOnScreen();
+
+			eng.getLoadWorker().stateProperty().addListener(new javafx.beans.value.ChangeListener&lt;&gt;() {
+				@Override
+				public void changed(ObservableValue&lt;? extends Worker.State&gt; obs,
+									Worker.State old, Worker.State state) {
+					try {
+						if (state == Worker.State.SUCCEEDED) {
+							if (!cookieStageDone.getAndSet(true)) {
+								if (cf != null &amp;&amp; cf.exists()) {
+									try {
+										String content = new String(Files.readAllBytes(cf.toPath()));
+										JSONArray arr = new JSONArray(content);
+										if (arr.length() &gt; 0) {
+											stage.setTitle(&quot;koslenium_driver - &quot; + url + &quot; (restoring cookies...)&quot;);
+											String cookieJs = buildCookieInjectScript(arr);
+											eng.executeScript(cookieJs);
+											String currentUrl = (String) eng.executeScript(
+												&quot;window.location.href&quot;
+											);
+											eng.load(currentUrl);
+											return;
+										}
+									} catch (Exception e) {
+										System.err.println(&quot;Cookie error: &quot; + e.getMessage());
+									}
+								}
+							}
+							stage.setTitle(&quot;koslenium_driver - &quot; + url);
+							stage.show();
+						} else if (state == Worker.State.FAILED) {
+							stage.setTitle(&quot;koslenium_driver - &quot; + url + &quot; (load failed)&quot;);
+							stage.show();
+						}
+					} catch (Exception e) {
+						stage.setTitle(&quot;koslenium_driver - &quot; + url + &quot; (error: &quot; + e.getMessage() + &quot;)&quot;);
+						stage.show();
+					}
+				}
+			});
+
+			stage.setOnCloseRequest(e -&gt; {
+				try {
+					String html = (String) eng.executeScript(&quot;document.documentElement.outerHTML&quot;);
+					if (cf != null) {
+						saveCookiesFromJs(eng, cf.getPath());
+					}
+					future.complete(html);
+				} catch (Exception ex) {
+					future.completeExceptionally(ex);
+				}
+			});
+
+			stage.show();
+			eng.load(url);
+		});
+
+		return future.get(Math.max(timeoutSec, 10) + 30, TimeUnit.SECONDS);
+	}
+
+	// --- Cookie injection via JavaScript ---
+
+	static String buildCookieInjectScript(JSONArray cookies) {
+		StringBuilder sb = new StringBuilder();
+		for (int i = 0; i &lt; cookies.length(); i++) {
+			JSONObject obj = cookies.getJSONObject(i);
+			String name = obj.optString(&quot;name&quot;, &quot;&quot;);
+			String value = obj.optString(&quot;value&quot;, &quot;&quot;);
+			String path = obj.optString(&quot;path&quot;, &quot;/&quot;);
+			String domain = obj.has(&quot;domain&quot;) ? obj.optString(&quot;domain&quot;, &quot;&quot;) : &quot;&quot;;
+			if (name.isEmpty()) continue;
+			String escapedValue = value.replace(&quot;\\&quot;, &quot;\\\\&quot;).replace(&quot;&#x27;&quot;, &quot;\\&#x27;&quot;);
+			sb.append(&quot;document.cookie=&#x27;&quot;).append(name).append(&quot;=&quot;).append(escapedValue);
+			sb.append(&quot;; path=&quot;).append(path);
+			if (!domain.isEmpty()) {
+				String d = domain.startsWith(&quot;.&quot;) ? domain.substring(1) : domain;
+				sb.append(&quot;; domain=.&quot;).append(d);
+			}
+			sb.append(&quot;&#x27;;\n&quot;);
+		}
+		return sb.toString();
+	}
+
+	static void saveCookiesFromJs(WebEngine eng, String cookieFile) {
+		if (cookieFile == null || cookieFile.isEmpty()) return;
+		try {
+			String domain = (String) eng.executeScript(&quot;window.location.hostname&quot;);
+			String raw = (String) eng.executeScript(&quot;document.cookie&quot;);
+			if (raw == null || raw.isEmpty()) return;
+			JSONArray arr = new JSONArray();
+			String[] pairs = raw.split(&quot;;\\s*&quot;);
+			for (String pair : pairs) {
+				int eq = pair.indexOf(&#x27;=&#x27;);
+				if (eq &gt; 0) {
+					String name = pair.substring(0, eq).trim();
+					String value = eq &lt; pair.length() - 1 ? pair.substring(eq + 1) : &quot;&quot;;
+					JSONObject obj = new JSONObject();
+					obj.put(&quot;name&quot;, name);
+					obj.put(&quot;value&quot;, value);
+					obj.put(&quot;domain&quot;, domain);
+					obj.put(&quot;path&quot;, &quot;/&quot;);
+					obj.put(&quot;maxAge&quot;, -1);
+					obj.put(&quot;secure&quot;, false);
+					obj.put(&quot;httpOnly&quot;, false);
+					arr.put(obj);
+				}
+			}
+			if (arr.length() &gt; 0) {
+				Files.writeString(Paths.get(cookieFile), arr.toString(2));
+			}
+		} catch (Exception e) { /* ignore */ }
+	}
+
+	// --- Screenshot ---
+
+	public static void screenshot(String url, String filePath, long waitMs, int timeoutSec) throws Exception {
+		init();
+
+		CompletableFuture&lt;Void&gt; future = new CompletableFuture&lt;&gt;();
+
+		Platform.runLater(() -&gt; {
+			engine.getLoadWorker().stateProperty().addListener(new javafx.beans.value.ChangeListener&lt;&gt;() {
+				@Override
+				public void changed(javafx.beans.value.ObservableValue&lt;? extends Worker.State&gt; obs,
+									Worker.State old, Worker.State state) {
+					if (state == Worker.State.SUCCEEDED) {
+						engine.getLoadWorker().stateProperty().removeListener(this);
+						javafx.animation.Timeline timeline = new javafx.animation.Timeline(
+							new javafx.animation.KeyFrame(Duration.millis(waitMs), ev -&gt; {
+								try {
+									WritableImage snapshot = webView.snapshot(null, null);
+									ImageIO.write(SwingFXUtils.fromFXImage(snapshot, null), &quot;png&quot;, new File(filePath));
+									future.complete(null);
+								} catch (Exception e) {
+									future.completeExceptionally(e);
+								}
+							})
+						);
+						timeline.setCycleCount(1);
+						timeline.play();
+					} else if (state == Worker.State.FAILED) {
+						engine.getLoadWorker().stateProperty().removeListener(this);
+						future.completeExceptionally(
+							new RuntimeException(&quot;Page load failed: &quot; + engine.getLoadWorker().getMessage())
+						);
+					}
+				}
+			});
+			engine.load(url);
+		});
+
+		future.get(timeoutSec + 30, TimeUnit.SECONDS);
+	}
+
+	// --- Execute JavaScript on current page (no URL load) ---
+
+	public static String eval(String script, long waitMs) throws Exception {
+		init();
+		CompletableFuture&lt;String&gt; future = new CompletableFuture&lt;&gt;();
+		Platform.runLater(() -&gt; {
+			WebEngine target = (browserEngine != null) ? browserEngine : engine;
+			try {
+				if (waitMs &gt; 0) {
+					Thread.sleep(waitMs);
+				}
+				// executeScript returns the value of the last expression.
+				// If user wrote &quot;return expr&quot;, wrap in an IIFE to make it valid.
+				String cleanScript = script.trim();
+				String codeToEval;
+				if (cleanScript.startsWith(&quot;return &quot;)) {
+					codeToEval = &quot;(function(){&quot; + cleanScript + &quot;})()&quot;;
+				} else {
+					codeToEval = cleanScript;
+				}
+				Object result = target.executeScript(codeToEval);
+				future.complete(result != null ? result.toString() : &quot;null&quot;);
+			} catch (Exception e) {
+				future.completeExceptionally(e);
+			}
+		});
+		return future.get(30, TimeUnit.SECONDS);
+	}
+
+	public static void shutdown() {
+		Platform.exit();
+	}
+
+	public static class App extends Application {
+		@Override
+		public void start(Stage stage) {
+			webView = new WebView();
+			webView.setPrefWidth(1280);
+			webView.setPrefHeight(720);
+			engine = webView.getEngine();
+			stage.setScene(new Scene(webView));
+			initLatch.countDown();
+		}
+	}
+}</pre></details></div>
+<div class="api-entry" id="class-App"><h3><span class="lang-dot" style="background:#af8ab0"></span>JAVA class: App</h3><p class="doc">No docstring</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>start(Stage stage)</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">public static class App extends Application {
+		@Override
+		public void start(Stage stage) {
+			webView = new WebView();
+			webView.setPrefWidth(1280);
+			webView.setPrefHeight(720);
+			engine = webView.getEngine();
+			stage.setScene(new Scene(webView));
+			initLatch.countDown();
+		}
+	}
+}</pre></details></div></section><section><div class="section-label">Functions (0)</div></section></div><footer>Generated by <b>kosgendoc v1.0.0</b> on 2026-12-12 02:04:17</footer><button id="back-to-top" title="Back to top">&#8657;</button><script>
+(function(){
+  var KEY='kosgendoc-theme';
+  var THEMES=['dark','light','contrast'];
+  function curTheme(){return document.documentElement.getAttribute('data-theme');}
+  function apply(t){
+    t=THEMES.indexOf(t)>-1?t:null;
+    if(t){document.documentElement.setAttribute('data-theme',t);
+      try{localStorage.setItem(KEY,t);}catch(e){}}
+    else{document.documentElement.removeAttribute('data-theme');
+      try{localStorage.removeItem(KEY);}catch(e){}}
+  }
+  var saved=null;
+  try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved){
+    var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+    saved=dark?'dark':'light';
+  }
+  apply(saved);
+  var sel=document.querySelector('#theme-select');
+  if(sel){
+    sel.value=THEMES.indexOf(curTheme())>-1?curTheme():'light';
+    sel.addEventListener('change',function(){apply(sel.value);});
+  }
+})();
+
+(function(){
+  function openFullscreen(pre){
+    if(!pre)return;
+    var code=pre.innerHTML;
+    var overlay=document.createElement('div');
+    overlay.className='src-fs-overlay';
+    overlay.innerHTML=
+      '<div class="src-fs-inner">'
+      +'<div class="src-fs-bar"><span>Source</span>'
+      +'<button type="button" class="src-fs-close" title="Close">&#x2715;</button>'
+      +'</div>'
+      +'<pre class="src-fs">'+code+'</pre>'
+      +'</div>';
+    document.body.appendChild(overlay);
+    overlay.querySelector('.src-fs-close').addEventListener('click',function(){overlay.remove();});
+    overlay.addEventListener('click',function(e){if(e.target===overlay){overlay.remove();}});
+    document.addEventListener('keydown',function(k){if(k.key==='Escape'){overlay.remove();}}, {once:true});
+  }
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('.src-fs-btn');
+    if(btn){
+      e.preventDefault();
+      e.stopPropagation();
+      var dl=btn.closest('details');
+      var pre=dl?dl.querySelector('pre.src'):null;
+      openFullscreen(pre);
+    }
+  });
+})();
+(function(){var b=document.getElementById("back-to-top");if(!b){return;}var vis=false;function up(){var s=window.scrollY||document.documentElement.scrollTop;var v=s>1000;if(v!==vis){vis=v;b.classList.toggle("visible",v);}}window.addEventListener("scroll",up,{passive:true});up();b.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});})();</script></body></html>

@@ -1,0 +1,1673 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Module: Prepare</title><style>
+:root{--bg:#111827;--card:#1f2937;--bar:#374151;--tx:#e5e7eb;--mut:#9ca3af;
+--hl:#f59e0b;--code:#0d1117;--search:#1e293b;--add:#86efac;--rem:#fca5a5;--upd:#facc15;
+--src-tx:#d1d5db;--diff-before-bg:#3b1f1f;--diff-before-tx:#fca5a5;--diff-after-bg:#123b26;--diff-after-tx:#86efac}
+[data-theme="light"]{--bg:#f9fafb;--card:#ffffff;--bar:#e5e7eb;--tx:#111827;
+--mut:#6b7280;--hl:#b45309;--code:#f3f4f6;--search:#f3f4f6;--add:#15803d;--rem:#b91c1c;--upd:#92400e;
+--src-tx:#374151;--diff-before-bg:#fee2e2;--diff-before-tx:#b91c1c;--diff-after-bg:#dcfce7;--diff-after-tx:#15803d}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{font:16px/1.6 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx)}
+.wrap{max-width:960px;margin:0 auto;padding:0 1.5rem 4rem}
+nav{position:sticky;top:0;background:var(--card);padding:.6rem 1.5rem;
+display:flex;gap:1.2rem;z-index:10;border-bottom:1px solid var(--bar)}
+nav a{color:var(--mut);text-decoration:none;font-weight:600}
+nav a:hover{color:var(--hl)}
+nav a.nav-home{color:var(--hl);font-weight:700}
+header{text-align:center;padding:2rem 0 1.5rem}
+header h1{font-size:2.4rem;color:var(--hl)}
+header p{color:var(--mut);margin-top:.4rem}
+.badge{display:inline-block;padding:.2rem .7rem;border-radius:999px;
+font-size:.78rem;margin:.2rem .15rem 0;font-weight:600;color:#111}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem 1.4rem;
+ margin:.9rem 0 0}
+.stat{text-align:center}
+.stat b{display:block;font-size:1.5rem;color:var(--hl);font-weight:700}
+.stat span{font-size:.7rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}.stat a{display:block;font-size:1.5rem;color:var(--hl);font-weight:700;text-decoration:none}.stat a:hover{color:#fbbf24}
+.section-label{font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.4rem}.link-grid{display:flex;flex-wrap:wrap;gap:.4rem}.link-badge{display:inline-block;padding:.2rem .6rem;border:1px solid var(--bar);border-radius:6px;background:var(--card);color:var(--tx);text-decoration:none;font-size:.85em}.link-badge:hover{border-color:var(--hl);color:var(--hl)}
+section{margin:2.2rem 0}
+h2{font-size:1.35rem;margin-bottom:.9rem}
+h3{font-size:1.1rem;margin:.8rem 0 .3rem}
+pre,code{background:var(--code);padding:.35rem .55rem;border-radius:6px;
+font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+code{color:var(--hl)}
+table{width:100%;border-collapse:collapse;margin:.6rem 0}
+th,td{padding:.55rem .8rem;text-align:left;border-bottom:1px solid var(--bar)}
+th{background:var(--bar)}
+.tree{background:var(--code);padding:1rem;border-radius:6px;
+font:.88em ui-monospace,monospace;white-space:pre;max-height:30vh;overflow:auto}
+.api-entry{border:1px solid var(--bar);border-radius:8px;
+padding:1rem 1.2rem;margin:1rem 0;background:var(--card)}
+.search-box{max-width:640px;margin:1.5rem auto}
+.search-input{position:relative}
+.search-input input{width:100%;display:block;padding:.7rem 1rem .7rem 3.3rem;
+background:var(--search);border:1px solid var(--bar);border-radius:8px;
+color:var(--tx);font-size:1rem;outline:none}
+.search-input input:focus{border-color:var(--hl)}
+.search-input .search-ico{position:absolute;left:.7rem;top:50%;
+transform:translateY(-50%);color:var(--mut);font-size:.85em;
+pointer-events:none;white-space:nowrap}
+.search-results{color:var(--mut);font-size:.85rem;margin-top:.4rem}
+/* icon & results handled above */
+.hidden{display:none}
+.lang-dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;
+margin-right:.4rem;vertical-align:middle}
+.change-banner{background:var(--card);border:1px solid var(--bar);
+border-radius:8px;padding:1rem 1.2rem;margin:1.2rem auto;max-width:760px}
+.change-list{list-style:none;padding:0}
+.change{display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;background:var(--card);
+border:1px solid var(--bar);border-radius:8px;margin:.4rem 0;font-size:.95em;flex-wrap:wrap}
+.change-icon{min-width:1ch}
+.change-kind{font-weight:700;min-width:11ch}
+.change-path{color:var(--mut);font:.8em ui-monospace,monospace}
+.change-symbol{color:var(--tx);font-weight:600}
+.change-detail{color:var(--mut);font-size:.9em}
+.change-group{font-weight:700;margin:.4rem 0}
+.change-group b{color:var(--hl)}.vrow{border:1px solid var(--bar);border-radius:8px;background:var(--card);padding:.6rem .8rem;margin:.4rem 0}.vrow-top{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.vrow-delta{color:var(--mut);font-size:.85em;margin-top:.2rem}.v-badge{display:inline-block;padding:.1rem .5rem;border-radius:999px;font-size:.75em;font-weight:700}.v-link{color:var(--hl);font-size:.85em;text-decoration:none}.v-link:hover{color:#fbbf24}
+.diff{margin-top:.35rem}
+.diff-row{font:.85em ui-monospace,monospace;padding:.2rem .5rem;border-radius:6px;
+overflow-x:auto;max-width:100%}
+.diff-row.before{background:var(--diff-before-bg);color:var(--diff-before-tx)}
+.diff-row.after{background:var(--diff-after-bg);color:var(--diff-after-tx)}
+/* Source blocks */
+.src-details{border:1px solid var(--bar);border-radius:8px;background:var(--card)}
+.src-details summary{padding:.4rem .8rem;font-size:.95em}
+.src{margin:0;max-height:40vh;overflow:auto;background:var(--code);color:var(--src-tx)}
+.src-index{border:1px solid var(--bar);border-radius:8px;background:var(--card);
+ margin:.4rem 0;max-width:100%}
+.src-index summary{padding:.4rem .8rem;font-size:.95em;cursor:pointer;
+ font-weight:600;color:var(--hl);user-select:none}
+.src-fs-btn{background:var(--bar);color:var(--hl);border:1px solid var(--bar);border-radius:6px;padding:0 .4rem;font-size:.8em;cursor:pointer;margin-left:.5rem}
+.src-fs-btn:hover{background:var(--hl);color:#111}
+.src-fs-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:flex;padding:1rem}
+.src-fs-inner{position:relative;width:100%;height:100%;background:var(--card);border:1px solid var(--bar);border-radius:8px;display:flex;flex-direction:column;overflow:hidden}
+.src-fs-bar{display:flex;justify-content:space-between;align-items:center;padding:.4rem .8rem;border-bottom:1px solid var(--bar)}
+.src-fs-close{cursor:pointer;background:var(--bar);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.2rem .7rem;font-size:.9em}
+.src-fs-close:hover{background:var(--hl);color:#111}
+ .src-fs{flex:1;overflow:auto;background:var(--code);color:var(--src-tx);margin:0;padding:.6rem;font:.9em ui-monospace,Menlo,monospace}
+ footer{text-align:center;color:var(--mut);font-size:.72rem;padding:1.4rem 0 1.6rem;letter-spacing:.04em}
+ footer b{color:var(--hl);font-weight:700}
+#back-to-top{position:fixed;right:1.2rem;bottom:1.2rem;z-index:1000;width:42px;height:42px;border-radius:50%;border:1px solid var(--bar);background:var(--card);color:var(--tx);font-size:1.1em;line-height:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,.25);opacity:0;transform:translateY(20px);transition:opacity .25s,transform .25s;pointer-events:none}#back-to-top.visible{opacity:1;transform:translateY(0);pointer-events:auto}#back-to-top:hover{color:var(--hl);border-color:var(--hl)}</style></head><body><nav><a href="/" class="nav-home">Home</a><a href="../index.html">← Index</a><a href="../api.html">API</a><a href="../readme.html">README</a><a href="../changes.html">Changes</a><a href="../versions.html">Versions</a><select id="theme-select" title="Theme" style="background:var(--card);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.25rem .4rem;font-size:.85em;margin-left:.4rem;"><option value="dark">Dark</option><option value="light">Light</option><option value="contrast">Contrast</option></select></nav><div class="wrap"><header><h1><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON Prepare</h1><p>src/Prepare.py</p><p class="doc">Save persona&#x27;s plan() and build() as a tip for AI_INSTRUCT_OPTION=2.
+
+		Splits build() at &#x27;AVAILABLE TOOLS&#x27; into two tips:
+		- instruct_{name}:       workflow rules only (small, loaded via ReinsertTip)
+		- tool_reference_build:  detailed tool docs (larger, loaded on demand)
+
+		For AIIA instructs (trained models that already know the XML tool calls)
+		the tool_reference_build tip is skipped — the model doesn&#x27;t need the
+		detailed docs, keeping the tip surface minimal.</p></header><section><div class="section-label">Types (1)</div><div class="api-entry" id="class-Prepare"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Prepare</h3><p class="doc">Save persona's plan() and build() as a tip for AI_INSTRUCT_OPTION=2.
+
+		Splits build() at 'AVAILABLE TOOLS' into two tips:
+		- instruct_{name}:       workflow rules only (small, loaded via ReinsertTip)
+		- tool_reference_build:  detailed tool docs (larger, loaded on demand)
+
+		For AIIA instructs (trained models that already know the XML tool calls)
+		the tool_reference_build tip is skipped — the model doesn't need the
+		detailed docs, keeping the tip surface minimal.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self,opts={}))</code></td><td>Save persona's plan() and build() as a tip for AI_INSTRUCT_OPTION=2.
+
+		Splits build() at 'AVAILABLE TOOLS' into two tips:
+		- instruct_{name}:       workflow rules only (small, loaded via ReinsertTip)
+		- tool_reference_build:  detailed tool docs (larger, loaded on demand)
+
+		For AIIA instructs (trained models that already know the XML tool calls)
+		the tool_reference_build tip is skipped — the model doesn't need the
+		detailed docs, keeping the tip surface minimal.</td></tr><tr><td><code>GetSessionId((self))</code></td><td>Save persona's plan() and build() as a tip for AI_INSTRUCT_OPTION=2.
+
+		Splits build() at 'AVAILABLE TOOLS' into two tips:
+		- instruct_{name}:       workflow rules only (small, loaded via ReinsertTip)
+		- tool_reference_build:  detailed tool docs (larger, loaded on demand)
+
+		For AIIA instructs (trained models that already know the XML tool calls)
+		the tool_reference_build tip is skipped — the model doesn't need the
+		detailed docs, keeping the tip surface minimal.</td></tr><tr><td><code>UpdateFileNames((self))</code></td><td>Save persona's plan() and build() as a tip for AI_INSTRUCT_OPTION=2.
+
+		Splits build() at 'AVAILABLE TOOLS' into two tips:
+		- instruct_{name}:       workflow rules only (small, loaded via ReinsertTip)
+		- tool_reference_build:  detailed tool docs (larger, loaded on demand)
+
+		For AIIA instructs (trained models that already know the XML tool calls)
+		the tool_reference_build tip is skipped — the model doesn't need the
+		detailed docs, keeping the tip surface minimal.</td></tr><tr><td><code>SaveMemory((self))</code></td><td>Save persona's plan() and build() as a tip for AI_INSTRUCT_OPTION=2.
+
+		Splits build() at 'AVAILABLE TOOLS' into two tips:
+		- instruct_{name}:       workflow rules only (small, loaded via ReinsertTip)
+		- tool_reference_build:  detailed tool docs (larger, loaded on demand)
+
+		For AIIA instructs (trained models that already know the XML tool calls)
+		the tool_reference_build tip is skipped — the model doesn't need the
+		detailed docs, keeping the tip surface minimal.</td></tr><tr><td><code>Prepare((self))</code></td><td>Save persona's plan() and build() as a tip for AI_INSTRUCT_OPTION=2.
+
+		Splits build() at 'AVAILABLE TOOLS' into two tips:
+		- instruct_{name}:       workflow rules only (small, loaded via ReinsertTip)
+		- tool_reference_build:  detailed tool docs (larger, loaded on demand)
+
+		For AIIA instructs (trained models that already know the XML tool calls)
+		the tool_reference_build tip is skipped — the model doesn't need the
+		detailed docs, keeping the tip surface minimal.</td></tr><tr><td><code>_save_instruction_tip((self, cls, cls_name))</code></td><td>Save persona's plan() and build() as a tip for AI_INSTRUCT_OPTION=2.
+
+		Splits build() at 'AVAILABLE TOOLS' into two tips:
+		- instruct_{name}:       workflow rules only (small, loaded via ReinsertTip)
+		- tool_reference_build:  detailed tool docs (larger, loaded on demand)
+
+		For AIIA instructs (trained models that already know the XML tool calls)
+		the tool_reference_build tip is skipped — the model doesn't need the
+		detailed docs, keeping the tip surface minimal.</td></tr><tr><td><code>_inject_agents_md((self, system_content))</code></td><td>Append AGENTS.md from working_dir to system content if present and LOAD_AGENTS_MD is enabled.</td></tr><tr><td><code>_get_mode_instructions((self, mode))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Prepare():
+	def __init__(self,opts={}):
+		self.handle = opts[&#x27;handle&#x27;] if &#x27;handle&#x27; in opts else None # to master class / Handle()
+	#
+	def GetSessionId(self):
+		self.handle.hLG.echo(&quot;Prepare.GetSessionId() START&quot;)
+		# load session id from state.aiia
+		state = self.handle._read_state()
+		saved = state.get(&#x27;sess_id&#x27;, 0)
+		self.handle.Options[&#x27;AI_SESS_ID&#x27;] = saved + 1
+		self.handle._write_state({&#x27;sess_id&#x27;: self.handle.Options[&#x27;AI_SESS_ID&#x27;]})
+	
+	#
+	def UpdateFileNames(self):
+		self.handle.hLG.echo(&quot;Prepare.UpdateFileNames() START&quot;)
+		# generate history file name depend on session and system message
+		if self.handle.Options[&#x27;AI_FILE_LOAD_HISTORY&#x27;]==False:
+			_prefix = self.handle.Options[&#x27;AI_SESS_PREFIX&#x27;]
+			self.handle.Options[&#x27;AI_FILE_HISTORY&#x27;] = &quot;{}_{}.dbk&quot;.format(_prefix, self.handle.Options[&#x27;AI_SESS_ID&#x27;])
+			self.handle.Options[&#x27;AI_USER_HISTORY&#x27;] = &quot;{}_{}.user.dbk&quot;.format(_prefix, self.handle.Options[&#x27;AI_SESS_ID&#x27;])
+			#self.handle.hHM.history = self.handle.Options[&#x27;AI_FILE_HISTORY&#x27;]
+		else:
+			self.handle.hLG.echo(&quot;Loading existing history: {}&quot;.format(self.handle.Options[&#x27;AI_FILE_HISTORY&#x27;]),{&#x27;color&#x27;:False})
+	
+	#
+	def SaveMemory(self):
+		self.handle.hLG.echo(&quot;Prepare.SaveMemory() START, length: {}. history: {}&quot;.format( len(self.handle.hHM.msgs), self.handle.hHM.history ),{&#x27;color&#x27;:False})
+		#
+		history_path = &quot;{}/{}&quot;.format(&quot;{}/history&quot;.format(self.handle.Options.get(&#x27;path&#x27;, &#x27;&#x27;)), self.handle.Options[&#x27;AI_USER_HISTORY&#x27;])
+		if os.path.exists(history_path):
+			os.remove(history_path)
+		# write history here
+		for obj in self.handle.hHM.msgs:
+			fwrite(history_path,&quot;{}\n&quot;.format(json.dumps(obj)),False)
+	
+	#
+	def Prepare(self):
+		self.handle.hLG.echo(&quot;Prepare.Prepare() START, MODE: {}&quot;.format(self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)))
+		#
+		if self.handle.Options.get(&#x27;CONTINUING&#x27;):
+			self.handle.hLG.echo(&quot;Continuing previous session (history loaded from HISTORY.md)&quot;, {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+			return True
+		#
+		# Choose persona
+		self.handle.hIM.Choose()
+		# Apply model registry (even if no persona was chosen — covers default model)
+		from src.ModelRegistry import apply as apply_registry
+		_model = self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;&#x27;)
+		if _model:
+			_changes = apply_registry(self.handle.Options, _model)
+			if _changes:
+				for _c in _changes:
+					self.handle.hLG.echo(&quot;  Model config: {}&quot;.format(_c),
+						{&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+		#
+		mode = self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)
+		tool_instructions = self._get_mode_instructions(mode)
+		#
+		# When continuing from state.aiia (-c / --continue) or when the persona
+		# was already chosen via -p, skip the interactive system-message prompt.
+		# The settings are already loaded; just set the system message directly.
+		continuing_from_state = self.handle.Options.get(&#x27;CONTINUE&#x27;) or self.handle.Options.get(&#x27;INSTRUCT_CLASS_OVERRIDE&#x27;)
+		if continuing_from_state:
+			custom = self.handle.Options.get(&#x27;AI_SYSTEM_MESSAGE&#x27;, &#x27;&#x27;)
+			if custom:
+				system_content = &quot;{}\n\n{}&quot;.format(custom, tool_instructions)
+			else:
+				system_content = tool_instructions
+			system_content = self._inject_agents_md(system_content)
+			self.handle.Response(&#x27;system&#x27;, {&#x27;content&#x27;: system_content})
+			self.handle.hLG.echo(&quot;Continuing from state.aiia — system message set&quot;, {&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;cyan&#x27;})
+			return True
+		#
+		quick = self.handle.Options.get(&#x27;AI_QUICK&#x27;, False) or not self.handle.Options.get(&#x27;AI_LIVE&#x27;, True)
+		if quick:
+			# Non-interactive: use persona instructions + optional --prompt prefix
+			custom = self.handle.Options.get(&#x27;AI_SYSTEM_MESSAGE&#x27;, &#x27;&#x27;)
+			if custom:
+				system_content = &quot;{}\n\n{}&quot;.format(custom, tool_instructions)
+			else:
+				system_content = tool_instructions
+			system_content = self._inject_agents_md(system_content)
+			self.handle.Response(&#x27;system&#x27;, {&#x27;content&#x27;: system_content})
+			self.handle.hLG.echo(&quot;Quick mode — persona loaded, system message set&quot;, {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+		else:
+			# Interactive: prompt for custom system message prefix
+			self.handle.hLG.echo(&quot;Set system message ( CTRL+x ENTER to Finish. ): &quot;,{&#x27;color&#x27;:True,&#x27;colorValue&#x27;:&#x27;orange&#x27;,&#x27;debugOnly&#x27;:False})
+			tmp = user_input({&#x27;quit_with_ctrlx&#x27;:True})
+			if tmp!=&quot;&quot;:
+				system_content = &quot;{}\n\n{}&quot;.format(tmp, tool_instructions)
+			else:
+				system_content = tool_instructions
+			system_content = self._inject_agents_md(system_content)
+			self.handle.Response(&#x27;system&#x27;,{&#x27;content&#x27;:system_content,})
+			# Choose history
+			self.handle.hHM.Choose()
+		# Tools will be loaded dynamically when model invokes them via XML
+		return True
+	
+	#
+	def _save_instruction_tip(self, cls, cls_name):
+		&quot;&quot;&quot;Save persona&#x27;s plan() and build() as a tip for AI_INSTRUCT_OPTION=2.
+
+		Splits build() at &#x27;AVAILABLE TOOLS&#x27; into two tips:
+		- instruct_{name}:       workflow rules only (small, loaded via ReinsertTip)
+		- tool_reference_build:  detailed tool docs (larger, loaded on demand)
+
+		For AIIA instructs (trained models that already know the XML tool calls)
+		the tool_reference_build tip is skipped — the model doesn&#x27;t need the
+		detailed docs, keeping the tip surface minimal.
+		&quot;&quot;&quot;
+		base_title = &quot;instruct_{}&quot;.format(cls_name.lower())
+		plan_text = cls.plan() if hasattr(cls, &#x27;plan&#x27;) else &quot;&quot;
+		build_text = cls.build() if hasattr(cls, &#x27;build&#x27;) else &quot;&quot;
+		is_aiia = getattr(cls, &#x27;category&#x27;, &#x27;other&#x27;) == &#x27;aiia&#x27;
+		# Split build text at &quot;AVAILABLE TOOLS&quot; marker
+		tool_marker = &quot;\nAVAILABLE TOOLS&quot;
+		split_pos = build_text.find(tool_marker)
+		if split_pos != -1:
+			build_workflow = build_text[:split_pos]
+			build_tools = build_text[split_pos:]
+		else:
+			build_workflow = build_text
+			build_tools = &quot;&quot;
+		# Main tip: workflow-only instructions
+		entries = []
+		if plan_text:
+			entries.append({&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[PLAN MODE INSTRUCTIONS]\n&quot; + plan_text})
+		if build_workflow:
+			entries.append({&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[BUILD MODE INSTRUCTIONS]\n&quot; + build_workflow})
+		if self.handle and hasattr(self.handle, &#x27;hTM&#x27;):
+			self.handle.hTM.delete(base_title, &#x27;model&#x27;)
+			self.handle.hTM.save(base_title, &#x27;model&#x27;, entries)
+		# Secondary tip: tool reference docs (on-demand) — skipped for AIIA instructs
+		if build_tools and not is_aiia:
+			tool_tip_title = &quot;tool_reference_build&quot;
+			tool_entries = [{&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[BUILD MODE TOOL REFERENCE]\n&quot; + build_tools}]
+			if build_text:
+				tool_entries.append({&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[BUILD MODE WORKFLOW EXAMPLE]\n&quot; + build_text})
+			self.handle.hTM.delete(tool_tip_title, &#x27;model&#x27;)
+			self.handle.hTM.save(tool_tip_title, &#x27;model&#x27;, tool_entries)
+	#
+	def _inject_agents_md(self, system_content):
+		&quot;&quot;&quot;Append AGENTS.md from working_dir to system content if present and LOAD_AGENTS_MD is enabled.&quot;&quot;&quot;
+		if not self.handle.Options.get(&#x27;LOAD_AGENTS_MD&#x27;, True):
+			return system_content
+		agents_md_path = os.path.join(self.handle.Options.get(&#x27;working_dir&#x27;) or &#x27;.&#x27;, &#x27;AGENTS.md&#x27;)
+		if not os.path.exists(agents_md_path):
+			return system_content
+		try:
+			with open(agents_md_path, &#x27;r&#x27;) as f:
+				agents_content = f.read()
+			if agents_content.strip():
+				system_content += &quot;\n\n---\n## Project Instructions (AGENTS.md)\n\n&quot; + agents_content + &quot;\n---&quot;
+				self.handle.hLG.echo(&quot;Loaded AGENTS.md from {}&quot;.format(agents_md_path), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+		except Exception as e:
+			self.handle.hLG.echo(&quot;Warning: Failed to read AGENTS.md: {}&quot;.format(e), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;yellow&#x27;})
+		return system_content
+	#
+	def _get_mode_instructions(self, mode):
+		cls_name = self.handle.Options.get(&#x27;INSTRUCT_CLASS&#x27;, &#x27;Developer&#x27;)
+		cls_path = self.handle.Options.get(&#x27;INSTRUCT_PATH&#x27;, &#x27;instruct&#x27;)
+		mod = importmodule(cls_name, True, {&#x27;path&#x27;: cls_path})
+		if not mod:
+			return &quot;Error: instruct class {} not found in {}&quot;.format(cls_name, cls_path)
+		cls = None
+		for n in [cls_name, cls_name.lower(), cls_name.upper()]:
+			try:
+				cls = initmodule(mod, n)
+				if cls:
+					break
+			except Exception:
+				continue
+		if not cls:
+			return &quot;Error: could not initialize instruct class {}&quot;.format(cls_name)
+		# Option 2: short prompt + tips
+		if self.handle.Options.get(&#x27;AI_INSTRUCT_OPTION&#x27;, 1) == 2:
+			self._save_instruction_tip(cls, cls_name)
+			base_title = &quot;instruct_{}&quot;.format(cls_name.lower())
+			return (
+				&quot;Your role: {}\n\n&quot;
+				&quot;Your core instructions are stored as a tip.\n&quot;
+				&quot;Use &lt;GetTip&gt; {} or &lt;ReinsertTip&gt; {} to load them.\n&quot;
+				&quot;The tip contains separate entries for plan and build mode.\n&quot;
+				&quot;Detailed tool reference docs are in a separate tip:\n&quot;
+				&quot;  &lt;GetTip&gt; tool_reference_build&lt;/GetTip&gt;\n&quot;
+				&quot;  &lt;ReinsertTip&gt; tool_reference_build&lt;/ReinsertTip&gt;&quot;
+			).format(
+				getattr(cls, &#x27;description&#x27;, cls_name),
+				base_title, base_title
+			)
+		# Option 1: full persona class instructions (default)
+		if mode == &#x27;plan&#x27;:
+			text = cls.plan()
+		else:
+			text = cls.build()
+		# Replace block placeholders from persona&#x27;s blocks dict
+		blocks = getattr(cls, &#x27;blocks&#x27;, {})
+		if blocks:
+			disabled = self.handle.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, True) if mode != &#x27;plan&#x27; else False
+			for block_id, replacements in blocks.items():
+				if mode == &#x27;plan&#x27;:
+					val = replacements.get(&#x27;plan&#x27;, &#x27;&#x27;)
+				else:
+					val = replacements.get(&#x27;build_disabled&#x27;, &#x27;&#x27;) if disabled else replacements.get(&#x27;build_enabled&#x27;, &#x27;&#x27;)
+				text = text.replace(block_id, val)
+			# CHUNKED_WRITE: only show when truncation was detected
+			if &#x27;[--#CHUNKED_WRITE#--ID2--]&#x27; in text:
+				if not self.handle.Options.get(&#x27;CHUNKED_WRITE_HINT&#x27;):
+					text = text.replace(&#x27;[--#CHUNKED_WRITE#--ID2--]&#x27;, &#x27;&#x27;)
+		return text</pre></details></div></section><section><div class="section-label">Functions (8)</div><div class="api-entry" id="func-__init__"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON __init__</h3><p class="doc">Save persona's plan() and build() as a tip for AI_INSTRUCT_OPTION=2.
+
+		Splits build() at 'AVAILABLE TOOLS' into two tips:
+		- instruct_{name}:       workflow rules only (small, loaded via ReinsertTip)
+		- tool_reference_build:  detailed tool docs (larger, loaded on demand)
+
+		For AIIA instructs (trained models that already know the XML tool calls)
+		the tool_reference_build tip is skipped — the model doesn't need the
+		detailed docs, keeping the tip surface minimal.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def __init__(self,opts={}):
+		self.handle = opts[&#x27;handle&#x27;] if &#x27;handle&#x27; in opts else None # to master class / Handle()
+	#
+	def GetSessionId(self):
+		self.handle.hLG.echo(&quot;Prepare.GetSessionId() START&quot;)
+		# load session id from state.aiia
+		state = self.handle._read_state()
+		saved = state.get(&#x27;sess_id&#x27;, 0)
+		self.handle.Options[&#x27;AI_SESS_ID&#x27;] = saved + 1
+		self.handle._write_state({&#x27;sess_id&#x27;: self.handle.Options[&#x27;AI_SESS_ID&#x27;]})
+	
+	#
+	def UpdateFileNames(self):
+		self.handle.hLG.echo(&quot;Prepare.UpdateFileNames() START&quot;)
+		# generate history file name depend on session and system message
+		if self.handle.Options[&#x27;AI_FILE_LOAD_HISTORY&#x27;]==False:
+			_prefix = self.handle.Options[&#x27;AI_SESS_PREFIX&#x27;]
+			self.handle.Options[&#x27;AI_FILE_HISTORY&#x27;] = &quot;{}_{}.dbk&quot;.format(_prefix, self.handle.Options[&#x27;AI_SESS_ID&#x27;])
+			self.handle.Options[&#x27;AI_USER_HISTORY&#x27;] = &quot;{}_{}.user.dbk&quot;.format(_prefix, self.handle.Options[&#x27;AI_SESS_ID&#x27;])
+			#self.handle.hHM.history = self.handle.Options[&#x27;AI_FILE_HISTORY&#x27;]
+		else:
+			self.handle.hLG.echo(&quot;Loading existing history: {}&quot;.format(self.handle.Options[&#x27;AI_FILE_HISTORY&#x27;]),{&#x27;color&#x27;:False})
+	
+	#
+	def SaveMemory(self):
+		self.handle.hLG.echo(&quot;Prepare.SaveMemory() START, length: {}. history: {}&quot;.format( len(self.handle.hHM.msgs), self.handle.hHM.history ),{&#x27;color&#x27;:False})
+		#
+		history_path = &quot;{}/{}&quot;.format(&quot;{}/history&quot;.format(self.handle.Options.get(&#x27;path&#x27;, &#x27;&#x27;)), self.handle.Options[&#x27;AI_USER_HISTORY&#x27;])
+		if os.path.exists(history_path):
+			os.remove(history_path)
+		# write history here
+		for obj in self.handle.hHM.msgs:
+			fwrite(history_path,&quot;{}\n&quot;.format(json.dumps(obj)),False)
+	
+	#
+	def Prepare(self):
+		self.handle.hLG.echo(&quot;Prepare.Prepare() START, MODE: {}&quot;.format(self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)))
+		#
+		if self.handle.Options.get(&#x27;CONTINUING&#x27;):
+			self.handle.hLG.echo(&quot;Continuing previous session (history loaded from HISTORY.md)&quot;, {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+			return True
+		#
+		# Choose persona
+		self.handle.hIM.Choose()
+		# Apply model registry (even if no persona was chosen — covers default model)
+		from src.ModelRegistry import apply as apply_registry
+		_model = self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;&#x27;)
+		if _model:
+			_changes = apply_registry(self.handle.Options, _model)
+			if _changes:
+				for _c in _changes:
+					self.handle.hLG.echo(&quot;  Model config: {}&quot;.format(_c),
+						{&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+		#
+		mode = self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)
+		tool_instructions = self._get_mode_instructions(mode)
+		#
+		# When continuing from state.aiia (-c / --continue) or when the persona
+		# was already chosen via -p, skip the interactive system-message prompt.
+		# The settings are already loaded; just set the system message directly.
+		continuing_from_state = self.handle.Options.get(&#x27;CONTINUE&#x27;) or self.handle.Options.get(&#x27;INSTRUCT_CLASS_OVERRIDE&#x27;)
+		if continuing_from_state:
+			custom = self.handle.Options.get(&#x27;AI_SYSTEM_MESSAGE&#x27;, &#x27;&#x27;)
+			if custom:
+				system_content = &quot;{}\n\n{}&quot;.format(custom, tool_instructions)
+			else:
+				system_content = tool_instructions
+			system_content = self._inject_agents_md(system_content)
+			self.handle.Response(&#x27;system&#x27;, {&#x27;content&#x27;: system_content})
+			self.handle.hLG.echo(&quot;Continuing from state.aiia — system message set&quot;, {&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;cyan&#x27;})
+			return True
+		#
+		quick = self.handle.Options.get(&#x27;AI_QUICK&#x27;, False) or not self.handle.Options.get(&#x27;AI_LIVE&#x27;, True)
+		if quick:
+			# Non-interactive: use persona instructions + optional --prompt prefix
+			custom = self.handle.Options.get(&#x27;AI_SYSTEM_MESSAGE&#x27;, &#x27;&#x27;)
+			if custom:
+				system_content = &quot;{}\n\n{}&quot;.format(custom, tool_instructions)
+			else:
+				system_content = tool_instructions
+			system_content = self._inject_agents_md(system_content)
+			self.handle.Response(&#x27;system&#x27;, {&#x27;content&#x27;: system_content})
+			self.handle.hLG.echo(&quot;Quick mode — persona loaded, system message set&quot;, {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+		else:
+			# Interactive: prompt for custom system message prefix
+			self.handle.hLG.echo(&quot;Set system message ( CTRL+x ENTER to Finish. ): &quot;,{&#x27;color&#x27;:True,&#x27;colorValue&#x27;:&#x27;orange&#x27;,&#x27;debugOnly&#x27;:False})
+			tmp = user_input({&#x27;quit_with_ctrlx&#x27;:True})
+			if tmp!=&quot;&quot;:
+				system_content = &quot;{}\n\n{}&quot;.format(tmp, tool_instructions)
+			else:
+				system_content = tool_instructions
+			system_content = self._inject_agents_md(system_content)
+			self.handle.Response(&#x27;system&#x27;,{&#x27;content&#x27;:system_content,})
+			# Choose history
+			self.handle.hHM.Choose()
+		# Tools will be loaded dynamically when model invokes them via XML
+		return True
+	
+	#
+	def _save_instruction_tip(self, cls, cls_name):
+		&quot;&quot;&quot;Save persona&#x27;s plan() and build() as a tip for AI_INSTRUCT_OPTION=2.
+
+		Splits build() at &#x27;AVAILABLE TOOLS&#x27; into two tips:
+		- instruct_{name}:       workflow rules only (small, loaded via ReinsertTip)
+		- tool_reference_build:  detailed tool docs (larger, loaded on demand)
+
+		For AIIA instructs (trained models that already know the XML tool calls)
+		the tool_reference_build tip is skipped — the model doesn&#x27;t need the
+		detailed docs, keeping the tip surface minimal.
+		&quot;&quot;&quot;
+		base_title = &quot;instruct_{}&quot;.format(cls_name.lower())
+		plan_text = cls.plan() if hasattr(cls, &#x27;plan&#x27;) else &quot;&quot;
+		build_text = cls.build() if hasattr(cls, &#x27;build&#x27;) else &quot;&quot;
+		is_aiia = getattr(cls, &#x27;category&#x27;, &#x27;other&#x27;) == &#x27;aiia&#x27;
+		# Split build text at &quot;AVAILABLE TOOLS&quot; marker
+		tool_marker = &quot;\nAVAILABLE TOOLS&quot;
+		split_pos = build_text.find(tool_marker)
+		if split_pos != -1:
+			build_workflow = build_text[:split_pos]
+			build_tools = build_text[split_pos:]
+		else:
+			build_workflow = build_text
+			build_tools = &quot;&quot;
+		# Main tip: workflow-only instructions
+		entries = []
+		if plan_text:
+			entries.append({&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[PLAN MODE INSTRUCTIONS]\n&quot; + plan_text})
+		if build_workflow:
+			entries.append({&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[BUILD MODE INSTRUCTIONS]\n&quot; + build_workflow})
+		if self.handle and hasattr(self.handle, &#x27;hTM&#x27;):
+			self.handle.hTM.delete(base_title, &#x27;model&#x27;)
+			self.handle.hTM.save(base_title, &#x27;model&#x27;, entries)
+		# Secondary tip: tool reference docs (on-demand) — skipped for AIIA instructs
+		if build_tools and not is_aiia:
+			tool_tip_title = &quot;tool_reference_build&quot;
+			tool_entries = [{&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[BUILD MODE TOOL REFERENCE]\n&quot; + build_tools}]
+			if build_text:
+				tool_entries.append({&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[BUILD MODE WORKFLOW EXAMPLE]\n&quot; + build_text})
+			self.handle.hTM.delete(tool_tip_title, &#x27;model&#x27;)
+			self.handle.hTM.save(tool_tip_title, &#x27;model&#x27;, tool_entries)
+	#
+	def _inject_agents_md(self, system_content):
+		&quot;&quot;&quot;Append AGENTS.md from working_dir to system content if present and LOAD_AGENTS_MD is enabled.&quot;&quot;&quot;
+		if not self.handle.Options.get(&#x27;LOAD_AGENTS_MD&#x27;, True):
+			return system_content
+		agents_md_path = os.path.join(self.handle.Options.get(&#x27;working_dir&#x27;) or &#x27;.&#x27;, &#x27;AGENTS.md&#x27;)
+		if not os.path.exists(agents_md_path):
+			return system_content
+		try:
+			with open(agents_md_path, &#x27;r&#x27;) as f:
+				agents_content = f.read()
+			if agents_content.strip():
+				system_content += &quot;\n\n---\n## Project Instructions (AGENTS.md)\n\n&quot; + agents_content + &quot;\n---&quot;
+				self.handle.hLG.echo(&quot;Loaded AGENTS.md from {}&quot;.format(agents_md_path), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+		except Exception as e:
+			self.handle.hLG.echo(&quot;Warning: Failed to read AGENTS.md: {}&quot;.format(e), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;yellow&#x27;})
+		return system_content
+	#
+	def _get_mode_instructions(self, mode):
+		cls_name = self.handle.Options.get(&#x27;INSTRUCT_CLASS&#x27;, &#x27;Developer&#x27;)
+		cls_path = self.handle.Options.get(&#x27;INSTRUCT_PATH&#x27;, &#x27;instruct&#x27;)
+		mod = importmodule(cls_name, True, {&#x27;path&#x27;: cls_path})
+		if not mod:
+			return &quot;Error: instruct class {} not found in {}&quot;.format(cls_name, cls_path)
+		cls = None
+		for n in [cls_name, cls_name.lower(), cls_name.upper()]:
+			try:
+				cls = initmodule(mod, n)
+				if cls:
+					break
+			except Exception:
+				continue
+		if not cls:
+			return &quot;Error: could not initialize instruct class {}&quot;.format(cls_name)
+		# Option 2: short prompt + tips
+		if self.handle.Options.get(&#x27;AI_INSTRUCT_OPTION&#x27;, 1) == 2:
+			self._save_instruction_tip(cls, cls_name)
+			base_title = &quot;instruct_{}&quot;.format(cls_name.lower())
+			return (
+				&quot;Your role: {}\n\n&quot;
+				&quot;Your core instructions are stored as a tip.\n&quot;
+				&quot;Use &lt;GetTip&gt; {} or &lt;ReinsertTip&gt; {} to load them.\n&quot;
+				&quot;The tip contains separate entries for plan and build mode.\n&quot;
+				&quot;Detailed tool reference docs are in a separate tip:\n&quot;
+				&quot;  &lt;GetTip&gt; tool_reference_build&lt;/GetTip&gt;\n&quot;
+				&quot;  &lt;ReinsertTip&gt; tool_reference_build&lt;/ReinsertTip&gt;&quot;
+			).format(
+				getattr(cls, &#x27;description&#x27;, cls_name),
+				base_title, base_title
+			)
+		# Option 1: full persona class instructions (default)
+		if mode == &#x27;plan&#x27;:
+			text = cls.plan()
+		else:
+			text = cls.build()
+		# Replace block placeholders from persona&#x27;s blocks dict
+		blocks = getattr(cls, &#x27;blocks&#x27;, {})
+		if blocks:
+			disabled = self.handle.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, True) if mode != &#x27;plan&#x27; else False
+			for block_id, replacements in blocks.items():
+				if mode == &#x27;plan&#x27;:
+					val = replacements.get(&#x27;plan&#x27;, &#x27;&#x27;)
+				else:
+					val = replacements.get(&#x27;build_disabled&#x27;, &#x27;&#x27;) if disabled else replacements.get(&#x27;build_enabled&#x27;, &#x27;&#x27;)
+				text = text.replace(block_id, val)
+			# CHUNKED_WRITE: only show when truncation was detected
+			if &#x27;[--#CHUNKED_WRITE#--ID2--]&#x27; in text:
+				if not self.handle.Options.get(&#x27;CHUNKED_WRITE_HINT&#x27;):
+					text = text.replace(&#x27;[--#CHUNKED_WRITE#--ID2--]&#x27;, &#x27;&#x27;)
+		return text</pre></details></div>
+<div class="api-entry" id="func-GetSessionId"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON GetSessionId</h3><p class="doc">Save persona's plan() and build() as a tip for AI_INSTRUCT_OPTION=2.
+
+		Splits build() at 'AVAILABLE TOOLS' into two tips:
+		- instruct_{name}:       workflow rules only (small, loaded via ReinsertTip)
+		- tool_reference_build:  detailed tool docs (larger, loaded on demand)
+
+		For AIIA instructs (trained models that already know the XML tool calls)
+		the tool_reference_build tip is skipped — the model doesn't need the
+		detailed docs, keeping the tip surface minimal.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def GetSessionId(self):
+		self.handle.hLG.echo(&quot;Prepare.GetSessionId() START&quot;)
+		# load session id from state.aiia
+		state = self.handle._read_state()
+		saved = state.get(&#x27;sess_id&#x27;, 0)
+		self.handle.Options[&#x27;AI_SESS_ID&#x27;] = saved + 1
+		self.handle._write_state({&#x27;sess_id&#x27;: self.handle.Options[&#x27;AI_SESS_ID&#x27;]})
+	
+	#
+	def UpdateFileNames(self):
+		self.handle.hLG.echo(&quot;Prepare.UpdateFileNames() START&quot;)
+		# generate history file name depend on session and system message
+		if self.handle.Options[&#x27;AI_FILE_LOAD_HISTORY&#x27;]==False:
+			_prefix = self.handle.Options[&#x27;AI_SESS_PREFIX&#x27;]
+			self.handle.Options[&#x27;AI_FILE_HISTORY&#x27;] = &quot;{}_{}.dbk&quot;.format(_prefix, self.handle.Options[&#x27;AI_SESS_ID&#x27;])
+			self.handle.Options[&#x27;AI_USER_HISTORY&#x27;] = &quot;{}_{}.user.dbk&quot;.format(_prefix, self.handle.Options[&#x27;AI_SESS_ID&#x27;])
+			#self.handle.hHM.history = self.handle.Options[&#x27;AI_FILE_HISTORY&#x27;]
+		else:
+			self.handle.hLG.echo(&quot;Loading existing history: {}&quot;.format(self.handle.Options[&#x27;AI_FILE_HISTORY&#x27;]),{&#x27;color&#x27;:False})
+	
+	#
+	def SaveMemory(self):
+		self.handle.hLG.echo(&quot;Prepare.SaveMemory() START, length: {}. history: {}&quot;.format( len(self.handle.hHM.msgs), self.handle.hHM.history ),{&#x27;color&#x27;:False})
+		#
+		history_path = &quot;{}/{}&quot;.format(&quot;{}/history&quot;.format(self.handle.Options.get(&#x27;path&#x27;, &#x27;&#x27;)), self.handle.Options[&#x27;AI_USER_HISTORY&#x27;])
+		if os.path.exists(history_path):
+			os.remove(history_path)
+		# write history here
+		for obj in self.handle.hHM.msgs:
+			fwrite(history_path,&quot;{}\n&quot;.format(json.dumps(obj)),False)
+	
+	#
+	def Prepare(self):
+		self.handle.hLG.echo(&quot;Prepare.Prepare() START, MODE: {}&quot;.format(self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)))
+		#
+		if self.handle.Options.get(&#x27;CONTINUING&#x27;):
+			self.handle.hLG.echo(&quot;Continuing previous session (history loaded from HISTORY.md)&quot;, {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+			return True
+		#
+		# Choose persona
+		self.handle.hIM.Choose()
+		# Apply model registry (even if no persona was chosen — covers default model)
+		from src.ModelRegistry import apply as apply_registry
+		_model = self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;&#x27;)
+		if _model:
+			_changes = apply_registry(self.handle.Options, _model)
+			if _changes:
+				for _c in _changes:
+					self.handle.hLG.echo(&quot;  Model config: {}&quot;.format(_c),
+						{&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+		#
+		mode = self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)
+		tool_instructions = self._get_mode_instructions(mode)
+		#
+		# When continuing from state.aiia (-c / --continue) or when the persona
+		# was already chosen via -p, skip the interactive system-message prompt.
+		# The settings are already loaded; just set the system message directly.
+		continuing_from_state = self.handle.Options.get(&#x27;CONTINUE&#x27;) or self.handle.Options.get(&#x27;INSTRUCT_CLASS_OVERRIDE&#x27;)
+		if continuing_from_state:
+			custom = self.handle.Options.get(&#x27;AI_SYSTEM_MESSAGE&#x27;, &#x27;&#x27;)
+			if custom:
+				system_content = &quot;{}\n\n{}&quot;.format(custom, tool_instructions)
+			else:
+				system_content = tool_instructions
+			system_content = self._inject_agents_md(system_content)
+			self.handle.Response(&#x27;system&#x27;, {&#x27;content&#x27;: system_content})
+			self.handle.hLG.echo(&quot;Continuing from state.aiia — system message set&quot;, {&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;cyan&#x27;})
+			return True
+		#
+		quick = self.handle.Options.get(&#x27;AI_QUICK&#x27;, False) or not self.handle.Options.get(&#x27;AI_LIVE&#x27;, True)
+		if quick:
+			# Non-interactive: use persona instructions + optional --prompt prefix
+			custom = self.handle.Options.get(&#x27;AI_SYSTEM_MESSAGE&#x27;, &#x27;&#x27;)
+			if custom:
+				system_content = &quot;{}\n\n{}&quot;.format(custom, tool_instructions)
+			else:
+				system_content = tool_instructions
+			system_content = self._inject_agents_md(system_content)
+			self.handle.Response(&#x27;system&#x27;, {&#x27;content&#x27;: system_content})
+			self.handle.hLG.echo(&quot;Quick mode — persona loaded, system message set&quot;, {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+		else:
+			# Interactive: prompt for custom system message prefix
+			self.handle.hLG.echo(&quot;Set system message ( CTRL+x ENTER to Finish. ): &quot;,{&#x27;color&#x27;:True,&#x27;colorValue&#x27;:&#x27;orange&#x27;,&#x27;debugOnly&#x27;:False})
+			tmp = user_input({&#x27;quit_with_ctrlx&#x27;:True})
+			if tmp!=&quot;&quot;:
+				system_content = &quot;{}\n\n{}&quot;.format(tmp, tool_instructions)
+			else:
+				system_content = tool_instructions
+			system_content = self._inject_agents_md(system_content)
+			self.handle.Response(&#x27;system&#x27;,{&#x27;content&#x27;:system_content,})
+			# Choose history
+			self.handle.hHM.Choose()
+		# Tools will be loaded dynamically when model invokes them via XML
+		return True
+	
+	#
+	def _save_instruction_tip(self, cls, cls_name):
+		&quot;&quot;&quot;Save persona&#x27;s plan() and build() as a tip for AI_INSTRUCT_OPTION=2.
+
+		Splits build() at &#x27;AVAILABLE TOOLS&#x27; into two tips:
+		- instruct_{name}:       workflow rules only (small, loaded via ReinsertTip)
+		- tool_reference_build:  detailed tool docs (larger, loaded on demand)
+
+		For AIIA instructs (trained models that already know the XML tool calls)
+		the tool_reference_build tip is skipped — the model doesn&#x27;t need the
+		detailed docs, keeping the tip surface minimal.
+		&quot;&quot;&quot;
+		base_title = &quot;instruct_{}&quot;.format(cls_name.lower())
+		plan_text = cls.plan() if hasattr(cls, &#x27;plan&#x27;) else &quot;&quot;
+		build_text = cls.build() if hasattr(cls, &#x27;build&#x27;) else &quot;&quot;
+		is_aiia = getattr(cls, &#x27;category&#x27;, &#x27;other&#x27;) == &#x27;aiia&#x27;
+		# Split build text at &quot;AVAILABLE TOOLS&quot; marker
+		tool_marker = &quot;\nAVAILABLE TOOLS&quot;
+		split_pos = build_text.find(tool_marker)
+		if split_pos != -1:
+			build_workflow = build_text[:split_pos]
+			build_tools = build_text[split_pos:]
+		else:
+			build_workflow = build_text
+			build_tools = &quot;&quot;
+		# Main tip: workflow-only instructions
+		entries = []
+		if plan_text:
+			entries.append({&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[PLAN MODE INSTRUCTIONS]\n&quot; + plan_text})
+		if build_workflow:
+			entries.append({&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[BUILD MODE INSTRUCTIONS]\n&quot; + build_workflow})
+		if self.handle and hasattr(self.handle, &#x27;hTM&#x27;):
+			self.handle.hTM.delete(base_title, &#x27;model&#x27;)
+			self.handle.hTM.save(base_title, &#x27;model&#x27;, entries)
+		# Secondary tip: tool reference docs (on-demand) — skipped for AIIA instructs
+		if build_tools and not is_aiia:
+			tool_tip_title = &quot;tool_reference_build&quot;
+			tool_entries = [{&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[BUILD MODE TOOL REFERENCE]\n&quot; + build_tools}]
+			if build_text:
+				tool_entries.append({&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[BUILD MODE WORKFLOW EXAMPLE]\n&quot; + build_text})
+			self.handle.hTM.delete(tool_tip_title, &#x27;model&#x27;)
+			self.handle.hTM.save(tool_tip_title, &#x27;model&#x27;, tool_entries)
+	#
+	def _inject_agents_md(self, system_content):
+		&quot;&quot;&quot;Append AGENTS.md from working_dir to system content if present and LOAD_AGENTS_MD is enabled.&quot;&quot;&quot;
+		if not self.handle.Options.get(&#x27;LOAD_AGENTS_MD&#x27;, True):
+			return system_content
+		agents_md_path = os.path.join(self.handle.Options.get(&#x27;working_dir&#x27;) or &#x27;.&#x27;, &#x27;AGENTS.md&#x27;)
+		if not os.path.exists(agents_md_path):
+			return system_content
+		try:
+			with open(agents_md_path, &#x27;r&#x27;) as f:
+				agents_content = f.read()
+			if agents_content.strip():
+				system_content += &quot;\n\n---\n## Project Instructions (AGENTS.md)\n\n&quot; + agents_content + &quot;\n---&quot;
+				self.handle.hLG.echo(&quot;Loaded AGENTS.md from {}&quot;.format(agents_md_path), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+		except Exception as e:
+			self.handle.hLG.echo(&quot;Warning: Failed to read AGENTS.md: {}&quot;.format(e), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;yellow&#x27;})
+		return system_content
+	#
+	def _get_mode_instructions(self, mode):
+		cls_name = self.handle.Options.get(&#x27;INSTRUCT_CLASS&#x27;, &#x27;Developer&#x27;)
+		cls_path = self.handle.Options.get(&#x27;INSTRUCT_PATH&#x27;, &#x27;instruct&#x27;)
+		mod = importmodule(cls_name, True, {&#x27;path&#x27;: cls_path})
+		if not mod:
+			return &quot;Error: instruct class {} not found in {}&quot;.format(cls_name, cls_path)
+		cls = None
+		for n in [cls_name, cls_name.lower(), cls_name.upper()]:
+			try:
+				cls = initmodule(mod, n)
+				if cls:
+					break
+			except Exception:
+				continue
+		if not cls:
+			return &quot;Error: could not initialize instruct class {}&quot;.format(cls_name)
+		# Option 2: short prompt + tips
+		if self.handle.Options.get(&#x27;AI_INSTRUCT_OPTION&#x27;, 1) == 2:
+			self._save_instruction_tip(cls, cls_name)
+			base_title = &quot;instruct_{}&quot;.format(cls_name.lower())
+			return (
+				&quot;Your role: {}\n\n&quot;
+				&quot;Your core instructions are stored as a tip.\n&quot;
+				&quot;Use &lt;GetTip&gt; {} or &lt;ReinsertTip&gt; {} to load them.\n&quot;
+				&quot;The tip contains separate entries for plan and build mode.\n&quot;
+				&quot;Detailed tool reference docs are in a separate tip:\n&quot;
+				&quot;  &lt;GetTip&gt; tool_reference_build&lt;/GetTip&gt;\n&quot;
+				&quot;  &lt;ReinsertTip&gt; tool_reference_build&lt;/ReinsertTip&gt;&quot;
+			).format(
+				getattr(cls, &#x27;description&#x27;, cls_name),
+				base_title, base_title
+			)
+		# Option 1: full persona class instructions (default)
+		if mode == &#x27;plan&#x27;:
+			text = cls.plan()
+		else:
+			text = cls.build()
+		# Replace block placeholders from persona&#x27;s blocks dict
+		blocks = getattr(cls, &#x27;blocks&#x27;, {})
+		if blocks:
+			disabled = self.handle.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, True) if mode != &#x27;plan&#x27; else False
+			for block_id, replacements in blocks.items():
+				if mode == &#x27;plan&#x27;:
+					val = replacements.get(&#x27;plan&#x27;, &#x27;&#x27;)
+				else:
+					val = replacements.get(&#x27;build_disabled&#x27;, &#x27;&#x27;) if disabled else replacements.get(&#x27;build_enabled&#x27;, &#x27;&#x27;)
+				text = text.replace(block_id, val)
+			# CHUNKED_WRITE: only show when truncation was detected
+			if &#x27;[--#CHUNKED_WRITE#--ID2--]&#x27; in text:
+				if not self.handle.Options.get(&#x27;CHUNKED_WRITE_HINT&#x27;):
+					text = text.replace(&#x27;[--#CHUNKED_WRITE#--ID2--]&#x27;, &#x27;&#x27;)
+		return text</pre></details></div>
+<div class="api-entry" id="func-UpdateFileNames"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON UpdateFileNames</h3><p class="doc">Save persona's plan() and build() as a tip for AI_INSTRUCT_OPTION=2.
+
+		Splits build() at 'AVAILABLE TOOLS' into two tips:
+		- instruct_{name}:       workflow rules only (small, loaded via ReinsertTip)
+		- tool_reference_build:  detailed tool docs (larger, loaded on demand)
+
+		For AIIA instructs (trained models that already know the XML tool calls)
+		the tool_reference_build tip is skipped — the model doesn't need the
+		detailed docs, keeping the tip surface minimal.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def UpdateFileNames(self):
+		self.handle.hLG.echo(&quot;Prepare.UpdateFileNames() START&quot;)
+		# generate history file name depend on session and system message
+		if self.handle.Options[&#x27;AI_FILE_LOAD_HISTORY&#x27;]==False:
+			_prefix = self.handle.Options[&#x27;AI_SESS_PREFIX&#x27;]
+			self.handle.Options[&#x27;AI_FILE_HISTORY&#x27;] = &quot;{}_{}.dbk&quot;.format(_prefix, self.handle.Options[&#x27;AI_SESS_ID&#x27;])
+			self.handle.Options[&#x27;AI_USER_HISTORY&#x27;] = &quot;{}_{}.user.dbk&quot;.format(_prefix, self.handle.Options[&#x27;AI_SESS_ID&#x27;])
+			#self.handle.hHM.history = self.handle.Options[&#x27;AI_FILE_HISTORY&#x27;]
+		else:
+			self.handle.hLG.echo(&quot;Loading existing history: {}&quot;.format(self.handle.Options[&#x27;AI_FILE_HISTORY&#x27;]),{&#x27;color&#x27;:False})
+	
+	#
+	def SaveMemory(self):
+		self.handle.hLG.echo(&quot;Prepare.SaveMemory() START, length: {}. history: {}&quot;.format( len(self.handle.hHM.msgs), self.handle.hHM.history ),{&#x27;color&#x27;:False})
+		#
+		history_path = &quot;{}/{}&quot;.format(&quot;{}/history&quot;.format(self.handle.Options.get(&#x27;path&#x27;, &#x27;&#x27;)), self.handle.Options[&#x27;AI_USER_HISTORY&#x27;])
+		if os.path.exists(history_path):
+			os.remove(history_path)
+		# write history here
+		for obj in self.handle.hHM.msgs:
+			fwrite(history_path,&quot;{}\n&quot;.format(json.dumps(obj)),False)
+	
+	#
+	def Prepare(self):
+		self.handle.hLG.echo(&quot;Prepare.Prepare() START, MODE: {}&quot;.format(self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)))
+		#
+		if self.handle.Options.get(&#x27;CONTINUING&#x27;):
+			self.handle.hLG.echo(&quot;Continuing previous session (history loaded from HISTORY.md)&quot;, {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+			return True
+		#
+		# Choose persona
+		self.handle.hIM.Choose()
+		# Apply model registry (even if no persona was chosen — covers default model)
+		from src.ModelRegistry import apply as apply_registry
+		_model = self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;&#x27;)
+		if _model:
+			_changes = apply_registry(self.handle.Options, _model)
+			if _changes:
+				for _c in _changes:
+					self.handle.hLG.echo(&quot;  Model config: {}&quot;.format(_c),
+						{&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+		#
+		mode = self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)
+		tool_instructions = self._get_mode_instructions(mode)
+		#
+		# When continuing from state.aiia (-c / --continue) or when the persona
+		# was already chosen via -p, skip the interactive system-message prompt.
+		# The settings are already loaded; just set the system message directly.
+		continuing_from_state = self.handle.Options.get(&#x27;CONTINUE&#x27;) or self.handle.Options.get(&#x27;INSTRUCT_CLASS_OVERRIDE&#x27;)
+		if continuing_from_state:
+			custom = self.handle.Options.get(&#x27;AI_SYSTEM_MESSAGE&#x27;, &#x27;&#x27;)
+			if custom:
+				system_content = &quot;{}\n\n{}&quot;.format(custom, tool_instructions)
+			else:
+				system_content = tool_instructions
+			system_content = self._inject_agents_md(system_content)
+			self.handle.Response(&#x27;system&#x27;, {&#x27;content&#x27;: system_content})
+			self.handle.hLG.echo(&quot;Continuing from state.aiia — system message set&quot;, {&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;cyan&#x27;})
+			return True
+		#
+		quick = self.handle.Options.get(&#x27;AI_QUICK&#x27;, False) or not self.handle.Options.get(&#x27;AI_LIVE&#x27;, True)
+		if quick:
+			# Non-interactive: use persona instructions + optional --prompt prefix
+			custom = self.handle.Options.get(&#x27;AI_SYSTEM_MESSAGE&#x27;, &#x27;&#x27;)
+			if custom:
+				system_content = &quot;{}\n\n{}&quot;.format(custom, tool_instructions)
+			else:
+				system_content = tool_instructions
+			system_content = self._inject_agents_md(system_content)
+			self.handle.Response(&#x27;system&#x27;, {&#x27;content&#x27;: system_content})
+			self.handle.hLG.echo(&quot;Quick mode — persona loaded, system message set&quot;, {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+		else:
+			# Interactive: prompt for custom system message prefix
+			self.handle.hLG.echo(&quot;Set system message ( CTRL+x ENTER to Finish. ): &quot;,{&#x27;color&#x27;:True,&#x27;colorValue&#x27;:&#x27;orange&#x27;,&#x27;debugOnly&#x27;:False})
+			tmp = user_input({&#x27;quit_with_ctrlx&#x27;:True})
+			if tmp!=&quot;&quot;:
+				system_content = &quot;{}\n\n{}&quot;.format(tmp, tool_instructions)
+			else:
+				system_content = tool_instructions
+			system_content = self._inject_agents_md(system_content)
+			self.handle.Response(&#x27;system&#x27;,{&#x27;content&#x27;:system_content,})
+			# Choose history
+			self.handle.hHM.Choose()
+		# Tools will be loaded dynamically when model invokes them via XML
+		return True
+	
+	#
+	def _save_instruction_tip(self, cls, cls_name):
+		&quot;&quot;&quot;Save persona&#x27;s plan() and build() as a tip for AI_INSTRUCT_OPTION=2.
+
+		Splits build() at &#x27;AVAILABLE TOOLS&#x27; into two tips:
+		- instruct_{name}:       workflow rules only (small, loaded via ReinsertTip)
+		- tool_reference_build:  detailed tool docs (larger, loaded on demand)
+
+		For AIIA instructs (trained models that already know the XML tool calls)
+		the tool_reference_build tip is skipped — the model doesn&#x27;t need the
+		detailed docs, keeping the tip surface minimal.
+		&quot;&quot;&quot;
+		base_title = &quot;instruct_{}&quot;.format(cls_name.lower())
+		plan_text = cls.plan() if hasattr(cls, &#x27;plan&#x27;) else &quot;&quot;
+		build_text = cls.build() if hasattr(cls, &#x27;build&#x27;) else &quot;&quot;
+		is_aiia = getattr(cls, &#x27;category&#x27;, &#x27;other&#x27;) == &#x27;aiia&#x27;
+		# Split build text at &quot;AVAILABLE TOOLS&quot; marker
+		tool_marker = &quot;\nAVAILABLE TOOLS&quot;
+		split_pos = build_text.find(tool_marker)
+		if split_pos != -1:
+			build_workflow = build_text[:split_pos]
+			build_tools = build_text[split_pos:]
+		else:
+			build_workflow = build_text
+			build_tools = &quot;&quot;
+		# Main tip: workflow-only instructions
+		entries = []
+		if plan_text:
+			entries.append({&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[PLAN MODE INSTRUCTIONS]\n&quot; + plan_text})
+		if build_workflow:
+			entries.append({&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[BUILD MODE INSTRUCTIONS]\n&quot; + build_workflow})
+		if self.handle and hasattr(self.handle, &#x27;hTM&#x27;):
+			self.handle.hTM.delete(base_title, &#x27;model&#x27;)
+			self.handle.hTM.save(base_title, &#x27;model&#x27;, entries)
+		# Secondary tip: tool reference docs (on-demand) — skipped for AIIA instructs
+		if build_tools and not is_aiia:
+			tool_tip_title = &quot;tool_reference_build&quot;
+			tool_entries = [{&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[BUILD MODE TOOL REFERENCE]\n&quot; + build_tools}]
+			if build_text:
+				tool_entries.append({&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[BUILD MODE WORKFLOW EXAMPLE]\n&quot; + build_text})
+			self.handle.hTM.delete(tool_tip_title, &#x27;model&#x27;)
+			self.handle.hTM.save(tool_tip_title, &#x27;model&#x27;, tool_entries)
+	#
+	def _inject_agents_md(self, system_content):
+		&quot;&quot;&quot;Append AGENTS.md from working_dir to system content if present and LOAD_AGENTS_MD is enabled.&quot;&quot;&quot;
+		if not self.handle.Options.get(&#x27;LOAD_AGENTS_MD&#x27;, True):
+			return system_content
+		agents_md_path = os.path.join(self.handle.Options.get(&#x27;working_dir&#x27;) or &#x27;.&#x27;, &#x27;AGENTS.md&#x27;)
+		if not os.path.exists(agents_md_path):
+			return system_content
+		try:
+			with open(agents_md_path, &#x27;r&#x27;) as f:
+				agents_content = f.read()
+			if agents_content.strip():
+				system_content += &quot;\n\n---\n## Project Instructions (AGENTS.md)\n\n&quot; + agents_content + &quot;\n---&quot;
+				self.handle.hLG.echo(&quot;Loaded AGENTS.md from {}&quot;.format(agents_md_path), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+		except Exception as e:
+			self.handle.hLG.echo(&quot;Warning: Failed to read AGENTS.md: {}&quot;.format(e), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;yellow&#x27;})
+		return system_content
+	#
+	def _get_mode_instructions(self, mode):
+		cls_name = self.handle.Options.get(&#x27;INSTRUCT_CLASS&#x27;, &#x27;Developer&#x27;)
+		cls_path = self.handle.Options.get(&#x27;INSTRUCT_PATH&#x27;, &#x27;instruct&#x27;)
+		mod = importmodule(cls_name, True, {&#x27;path&#x27;: cls_path})
+		if not mod:
+			return &quot;Error: instruct class {} not found in {}&quot;.format(cls_name, cls_path)
+		cls = None
+		for n in [cls_name, cls_name.lower(), cls_name.upper()]:
+			try:
+				cls = initmodule(mod, n)
+				if cls:
+					break
+			except Exception:
+				continue
+		if not cls:
+			return &quot;Error: could not initialize instruct class {}&quot;.format(cls_name)
+		# Option 2: short prompt + tips
+		if self.handle.Options.get(&#x27;AI_INSTRUCT_OPTION&#x27;, 1) == 2:
+			self._save_instruction_tip(cls, cls_name)
+			base_title = &quot;instruct_{}&quot;.format(cls_name.lower())
+			return (
+				&quot;Your role: {}\n\n&quot;
+				&quot;Your core instructions are stored as a tip.\n&quot;
+				&quot;Use &lt;GetTip&gt; {} or &lt;ReinsertTip&gt; {} to load them.\n&quot;
+				&quot;The tip contains separate entries for plan and build mode.\n&quot;
+				&quot;Detailed tool reference docs are in a separate tip:\n&quot;
+				&quot;  &lt;GetTip&gt; tool_reference_build&lt;/GetTip&gt;\n&quot;
+				&quot;  &lt;ReinsertTip&gt; tool_reference_build&lt;/ReinsertTip&gt;&quot;
+			).format(
+				getattr(cls, &#x27;description&#x27;, cls_name),
+				base_title, base_title
+			)
+		# Option 1: full persona class instructions (default)
+		if mode == &#x27;plan&#x27;:
+			text = cls.plan()
+		else:
+			text = cls.build()
+		# Replace block placeholders from persona&#x27;s blocks dict
+		blocks = getattr(cls, &#x27;blocks&#x27;, {})
+		if blocks:
+			disabled = self.handle.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, True) if mode != &#x27;plan&#x27; else False
+			for block_id, replacements in blocks.items():
+				if mode == &#x27;plan&#x27;:
+					val = replacements.get(&#x27;plan&#x27;, &#x27;&#x27;)
+				else:
+					val = replacements.get(&#x27;build_disabled&#x27;, &#x27;&#x27;) if disabled else replacements.get(&#x27;build_enabled&#x27;, &#x27;&#x27;)
+				text = text.replace(block_id, val)
+			# CHUNKED_WRITE: only show when truncation was detected
+			if &#x27;[--#CHUNKED_WRITE#--ID2--]&#x27; in text:
+				if not self.handle.Options.get(&#x27;CHUNKED_WRITE_HINT&#x27;):
+					text = text.replace(&#x27;[--#CHUNKED_WRITE#--ID2--]&#x27;, &#x27;&#x27;)
+		return text</pre></details></div>
+<div class="api-entry" id="func-SaveMemory"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON SaveMemory</h3><p class="doc">Save persona's plan() and build() as a tip for AI_INSTRUCT_OPTION=2.
+
+		Splits build() at 'AVAILABLE TOOLS' into two tips:
+		- instruct_{name}:       workflow rules only (small, loaded via ReinsertTip)
+		- tool_reference_build:  detailed tool docs (larger, loaded on demand)
+
+		For AIIA instructs (trained models that already know the XML tool calls)
+		the tool_reference_build tip is skipped — the model doesn't need the
+		detailed docs, keeping the tip surface minimal.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def SaveMemory(self):
+		self.handle.hLG.echo(&quot;Prepare.SaveMemory() START, length: {}. history: {}&quot;.format( len(self.handle.hHM.msgs), self.handle.hHM.history ),{&#x27;color&#x27;:False})
+		#
+		history_path = &quot;{}/{}&quot;.format(&quot;{}/history&quot;.format(self.handle.Options.get(&#x27;path&#x27;, &#x27;&#x27;)), self.handle.Options[&#x27;AI_USER_HISTORY&#x27;])
+		if os.path.exists(history_path):
+			os.remove(history_path)
+		# write history here
+		for obj in self.handle.hHM.msgs:
+			fwrite(history_path,&quot;{}\n&quot;.format(json.dumps(obj)),False)
+	
+	#
+	def Prepare(self):
+		self.handle.hLG.echo(&quot;Prepare.Prepare() START, MODE: {}&quot;.format(self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)))
+		#
+		if self.handle.Options.get(&#x27;CONTINUING&#x27;):
+			self.handle.hLG.echo(&quot;Continuing previous session (history loaded from HISTORY.md)&quot;, {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+			return True
+		#
+		# Choose persona
+		self.handle.hIM.Choose()
+		# Apply model registry (even if no persona was chosen — covers default model)
+		from src.ModelRegistry import apply as apply_registry
+		_model = self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;&#x27;)
+		if _model:
+			_changes = apply_registry(self.handle.Options, _model)
+			if _changes:
+				for _c in _changes:
+					self.handle.hLG.echo(&quot;  Model config: {}&quot;.format(_c),
+						{&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+		#
+		mode = self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)
+		tool_instructions = self._get_mode_instructions(mode)
+		#
+		# When continuing from state.aiia (-c / --continue) or when the persona
+		# was already chosen via -p, skip the interactive system-message prompt.
+		# The settings are already loaded; just set the system message directly.
+		continuing_from_state = self.handle.Options.get(&#x27;CONTINUE&#x27;) or self.handle.Options.get(&#x27;INSTRUCT_CLASS_OVERRIDE&#x27;)
+		if continuing_from_state:
+			custom = self.handle.Options.get(&#x27;AI_SYSTEM_MESSAGE&#x27;, &#x27;&#x27;)
+			if custom:
+				system_content = &quot;{}\n\n{}&quot;.format(custom, tool_instructions)
+			else:
+				system_content = tool_instructions
+			system_content = self._inject_agents_md(system_content)
+			self.handle.Response(&#x27;system&#x27;, {&#x27;content&#x27;: system_content})
+			self.handle.hLG.echo(&quot;Continuing from state.aiia — system message set&quot;, {&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;cyan&#x27;})
+			return True
+		#
+		quick = self.handle.Options.get(&#x27;AI_QUICK&#x27;, False) or not self.handle.Options.get(&#x27;AI_LIVE&#x27;, True)
+		if quick:
+			# Non-interactive: use persona instructions + optional --prompt prefix
+			custom = self.handle.Options.get(&#x27;AI_SYSTEM_MESSAGE&#x27;, &#x27;&#x27;)
+			if custom:
+				system_content = &quot;{}\n\n{}&quot;.format(custom, tool_instructions)
+			else:
+				system_content = tool_instructions
+			system_content = self._inject_agents_md(system_content)
+			self.handle.Response(&#x27;system&#x27;, {&#x27;content&#x27;: system_content})
+			self.handle.hLG.echo(&quot;Quick mode — persona loaded, system message set&quot;, {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+		else:
+			# Interactive: prompt for custom system message prefix
+			self.handle.hLG.echo(&quot;Set system message ( CTRL+x ENTER to Finish. ): &quot;,{&#x27;color&#x27;:True,&#x27;colorValue&#x27;:&#x27;orange&#x27;,&#x27;debugOnly&#x27;:False})
+			tmp = user_input({&#x27;quit_with_ctrlx&#x27;:True})
+			if tmp!=&quot;&quot;:
+				system_content = &quot;{}\n\n{}&quot;.format(tmp, tool_instructions)
+			else:
+				system_content = tool_instructions
+			system_content = self._inject_agents_md(system_content)
+			self.handle.Response(&#x27;system&#x27;,{&#x27;content&#x27;:system_content,})
+			# Choose history
+			self.handle.hHM.Choose()
+		# Tools will be loaded dynamically when model invokes them via XML
+		return True
+	
+	#
+	def _save_instruction_tip(self, cls, cls_name):
+		&quot;&quot;&quot;Save persona&#x27;s plan() and build() as a tip for AI_INSTRUCT_OPTION=2.
+
+		Splits build() at &#x27;AVAILABLE TOOLS&#x27; into two tips:
+		- instruct_{name}:       workflow rules only (small, loaded via ReinsertTip)
+		- tool_reference_build:  detailed tool docs (larger, loaded on demand)
+
+		For AIIA instructs (trained models that already know the XML tool calls)
+		the tool_reference_build tip is skipped — the model doesn&#x27;t need the
+		detailed docs, keeping the tip surface minimal.
+		&quot;&quot;&quot;
+		base_title = &quot;instruct_{}&quot;.format(cls_name.lower())
+		plan_text = cls.plan() if hasattr(cls, &#x27;plan&#x27;) else &quot;&quot;
+		build_text = cls.build() if hasattr(cls, &#x27;build&#x27;) else &quot;&quot;
+		is_aiia = getattr(cls, &#x27;category&#x27;, &#x27;other&#x27;) == &#x27;aiia&#x27;
+		# Split build text at &quot;AVAILABLE TOOLS&quot; marker
+		tool_marker = &quot;\nAVAILABLE TOOLS&quot;
+		split_pos = build_text.find(tool_marker)
+		if split_pos != -1:
+			build_workflow = build_text[:split_pos]
+			build_tools = build_text[split_pos:]
+		else:
+			build_workflow = build_text
+			build_tools = &quot;&quot;
+		# Main tip: workflow-only instructions
+		entries = []
+		if plan_text:
+			entries.append({&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[PLAN MODE INSTRUCTIONS]\n&quot; + plan_text})
+		if build_workflow:
+			entries.append({&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[BUILD MODE INSTRUCTIONS]\n&quot; + build_workflow})
+		if self.handle and hasattr(self.handle, &#x27;hTM&#x27;):
+			self.handle.hTM.delete(base_title, &#x27;model&#x27;)
+			self.handle.hTM.save(base_title, &#x27;model&#x27;, entries)
+		# Secondary tip: tool reference docs (on-demand) — skipped for AIIA instructs
+		if build_tools and not is_aiia:
+			tool_tip_title = &quot;tool_reference_build&quot;
+			tool_entries = [{&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[BUILD MODE TOOL REFERENCE]\n&quot; + build_tools}]
+			if build_text:
+				tool_entries.append({&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[BUILD MODE WORKFLOW EXAMPLE]\n&quot; + build_text})
+			self.handle.hTM.delete(tool_tip_title, &#x27;model&#x27;)
+			self.handle.hTM.save(tool_tip_title, &#x27;model&#x27;, tool_entries)
+	#
+	def _inject_agents_md(self, system_content):
+		&quot;&quot;&quot;Append AGENTS.md from working_dir to system content if present and LOAD_AGENTS_MD is enabled.&quot;&quot;&quot;
+		if not self.handle.Options.get(&#x27;LOAD_AGENTS_MD&#x27;, True):
+			return system_content
+		agents_md_path = os.path.join(self.handle.Options.get(&#x27;working_dir&#x27;) or &#x27;.&#x27;, &#x27;AGENTS.md&#x27;)
+		if not os.path.exists(agents_md_path):
+			return system_content
+		try:
+			with open(agents_md_path, &#x27;r&#x27;) as f:
+				agents_content = f.read()
+			if agents_content.strip():
+				system_content += &quot;\n\n---\n## Project Instructions (AGENTS.md)\n\n&quot; + agents_content + &quot;\n---&quot;
+				self.handle.hLG.echo(&quot;Loaded AGENTS.md from {}&quot;.format(agents_md_path), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+		except Exception as e:
+			self.handle.hLG.echo(&quot;Warning: Failed to read AGENTS.md: {}&quot;.format(e), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;yellow&#x27;})
+		return system_content
+	#
+	def _get_mode_instructions(self, mode):
+		cls_name = self.handle.Options.get(&#x27;INSTRUCT_CLASS&#x27;, &#x27;Developer&#x27;)
+		cls_path = self.handle.Options.get(&#x27;INSTRUCT_PATH&#x27;, &#x27;instruct&#x27;)
+		mod = importmodule(cls_name, True, {&#x27;path&#x27;: cls_path})
+		if not mod:
+			return &quot;Error: instruct class {} not found in {}&quot;.format(cls_name, cls_path)
+		cls = None
+		for n in [cls_name, cls_name.lower(), cls_name.upper()]:
+			try:
+				cls = initmodule(mod, n)
+				if cls:
+					break
+			except Exception:
+				continue
+		if not cls:
+			return &quot;Error: could not initialize instruct class {}&quot;.format(cls_name)
+		# Option 2: short prompt + tips
+		if self.handle.Options.get(&#x27;AI_INSTRUCT_OPTION&#x27;, 1) == 2:
+			self._save_instruction_tip(cls, cls_name)
+			base_title = &quot;instruct_{}&quot;.format(cls_name.lower())
+			return (
+				&quot;Your role: {}\n\n&quot;
+				&quot;Your core instructions are stored as a tip.\n&quot;
+				&quot;Use &lt;GetTip&gt; {} or &lt;ReinsertTip&gt; {} to load them.\n&quot;
+				&quot;The tip contains separate entries for plan and build mode.\n&quot;
+				&quot;Detailed tool reference docs are in a separate tip:\n&quot;
+				&quot;  &lt;GetTip&gt; tool_reference_build&lt;/GetTip&gt;\n&quot;
+				&quot;  &lt;ReinsertTip&gt; tool_reference_build&lt;/ReinsertTip&gt;&quot;
+			).format(
+				getattr(cls, &#x27;description&#x27;, cls_name),
+				base_title, base_title
+			)
+		# Option 1: full persona class instructions (default)
+		if mode == &#x27;plan&#x27;:
+			text = cls.plan()
+		else:
+			text = cls.build()
+		# Replace block placeholders from persona&#x27;s blocks dict
+		blocks = getattr(cls, &#x27;blocks&#x27;, {})
+		if blocks:
+			disabled = self.handle.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, True) if mode != &#x27;plan&#x27; else False
+			for block_id, replacements in blocks.items():
+				if mode == &#x27;plan&#x27;:
+					val = replacements.get(&#x27;plan&#x27;, &#x27;&#x27;)
+				else:
+					val = replacements.get(&#x27;build_disabled&#x27;, &#x27;&#x27;) if disabled else replacements.get(&#x27;build_enabled&#x27;, &#x27;&#x27;)
+				text = text.replace(block_id, val)
+			# CHUNKED_WRITE: only show when truncation was detected
+			if &#x27;[--#CHUNKED_WRITE#--ID2--]&#x27; in text:
+				if not self.handle.Options.get(&#x27;CHUNKED_WRITE_HINT&#x27;):
+					text = text.replace(&#x27;[--#CHUNKED_WRITE#--ID2--]&#x27;, &#x27;&#x27;)
+		return text</pre></details></div>
+<div class="api-entry" id="func-Prepare"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON Prepare</h3><p class="doc">Save persona's plan() and build() as a tip for AI_INSTRUCT_OPTION=2.
+
+		Splits build() at 'AVAILABLE TOOLS' into two tips:
+		- instruct_{name}:       workflow rules only (small, loaded via ReinsertTip)
+		- tool_reference_build:  detailed tool docs (larger, loaded on demand)
+
+		For AIIA instructs (trained models that already know the XML tool calls)
+		the tool_reference_build tip is skipped — the model doesn't need the
+		detailed docs, keeping the tip surface minimal.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def Prepare(self):
+		self.handle.hLG.echo(&quot;Prepare.Prepare() START, MODE: {}&quot;.format(self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)))
+		#
+		if self.handle.Options.get(&#x27;CONTINUING&#x27;):
+			self.handle.hLG.echo(&quot;Continuing previous session (history loaded from HISTORY.md)&quot;, {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+			return True
+		#
+		# Choose persona
+		self.handle.hIM.Choose()
+		# Apply model registry (even if no persona was chosen — covers default model)
+		from src.ModelRegistry import apply as apply_registry
+		_model = self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;&#x27;)
+		if _model:
+			_changes = apply_registry(self.handle.Options, _model)
+			if _changes:
+				for _c in _changes:
+					self.handle.hLG.echo(&quot;  Model config: {}&quot;.format(_c),
+						{&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+		#
+		mode = self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)
+		tool_instructions = self._get_mode_instructions(mode)
+		#
+		# When continuing from state.aiia (-c / --continue) or when the persona
+		# was already chosen via -p, skip the interactive system-message prompt.
+		# The settings are already loaded; just set the system message directly.
+		continuing_from_state = self.handle.Options.get(&#x27;CONTINUE&#x27;) or self.handle.Options.get(&#x27;INSTRUCT_CLASS_OVERRIDE&#x27;)
+		if continuing_from_state:
+			custom = self.handle.Options.get(&#x27;AI_SYSTEM_MESSAGE&#x27;, &#x27;&#x27;)
+			if custom:
+				system_content = &quot;{}\n\n{}&quot;.format(custom, tool_instructions)
+			else:
+				system_content = tool_instructions
+			system_content = self._inject_agents_md(system_content)
+			self.handle.Response(&#x27;system&#x27;, {&#x27;content&#x27;: system_content})
+			self.handle.hLG.echo(&quot;Continuing from state.aiia — system message set&quot;, {&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;cyan&#x27;})
+			return True
+		#
+		quick = self.handle.Options.get(&#x27;AI_QUICK&#x27;, False) or not self.handle.Options.get(&#x27;AI_LIVE&#x27;, True)
+		if quick:
+			# Non-interactive: use persona instructions + optional --prompt prefix
+			custom = self.handle.Options.get(&#x27;AI_SYSTEM_MESSAGE&#x27;, &#x27;&#x27;)
+			if custom:
+				system_content = &quot;{}\n\n{}&quot;.format(custom, tool_instructions)
+			else:
+				system_content = tool_instructions
+			system_content = self._inject_agents_md(system_content)
+			self.handle.Response(&#x27;system&#x27;, {&#x27;content&#x27;: system_content})
+			self.handle.hLG.echo(&quot;Quick mode — persona loaded, system message set&quot;, {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+		else:
+			# Interactive: prompt for custom system message prefix
+			self.handle.hLG.echo(&quot;Set system message ( CTRL+x ENTER to Finish. ): &quot;,{&#x27;color&#x27;:True,&#x27;colorValue&#x27;:&#x27;orange&#x27;,&#x27;debugOnly&#x27;:False})
+			tmp = user_input({&#x27;quit_with_ctrlx&#x27;:True})
+			if tmp!=&quot;&quot;:
+				system_content = &quot;{}\n\n{}&quot;.format(tmp, tool_instructions)
+			else:
+				system_content = tool_instructions
+			system_content = self._inject_agents_md(system_content)
+			self.handle.Response(&#x27;system&#x27;,{&#x27;content&#x27;:system_content,})
+			# Choose history
+			self.handle.hHM.Choose()
+		# Tools will be loaded dynamically when model invokes them via XML
+		return True
+	
+	#
+	def _save_instruction_tip(self, cls, cls_name):
+		&quot;&quot;&quot;Save persona&#x27;s plan() and build() as a tip for AI_INSTRUCT_OPTION=2.
+
+		Splits build() at &#x27;AVAILABLE TOOLS&#x27; into two tips:
+		- instruct_{name}:       workflow rules only (small, loaded via ReinsertTip)
+		- tool_reference_build:  detailed tool docs (larger, loaded on demand)
+
+		For AIIA instructs (trained models that already know the XML tool calls)
+		the tool_reference_build tip is skipped — the model doesn&#x27;t need the
+		detailed docs, keeping the tip surface minimal.
+		&quot;&quot;&quot;
+		base_title = &quot;instruct_{}&quot;.format(cls_name.lower())
+		plan_text = cls.plan() if hasattr(cls, &#x27;plan&#x27;) else &quot;&quot;
+		build_text = cls.build() if hasattr(cls, &#x27;build&#x27;) else &quot;&quot;
+		is_aiia = getattr(cls, &#x27;category&#x27;, &#x27;other&#x27;) == &#x27;aiia&#x27;
+		# Split build text at &quot;AVAILABLE TOOLS&quot; marker
+		tool_marker = &quot;\nAVAILABLE TOOLS&quot;
+		split_pos = build_text.find(tool_marker)
+		if split_pos != -1:
+			build_workflow = build_text[:split_pos]
+			build_tools = build_text[split_pos:]
+		else:
+			build_workflow = build_text
+			build_tools = &quot;&quot;
+		# Main tip: workflow-only instructions
+		entries = []
+		if plan_text:
+			entries.append({&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[PLAN MODE INSTRUCTIONS]\n&quot; + plan_text})
+		if build_workflow:
+			entries.append({&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[BUILD MODE INSTRUCTIONS]\n&quot; + build_workflow})
+		if self.handle and hasattr(self.handle, &#x27;hTM&#x27;):
+			self.handle.hTM.delete(base_title, &#x27;model&#x27;)
+			self.handle.hTM.save(base_title, &#x27;model&#x27;, entries)
+		# Secondary tip: tool reference docs (on-demand) — skipped for AIIA instructs
+		if build_tools and not is_aiia:
+			tool_tip_title = &quot;tool_reference_build&quot;
+			tool_entries = [{&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[BUILD MODE TOOL REFERENCE]\n&quot; + build_tools}]
+			if build_text:
+				tool_entries.append({&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[BUILD MODE WORKFLOW EXAMPLE]\n&quot; + build_text})
+			self.handle.hTM.delete(tool_tip_title, &#x27;model&#x27;)
+			self.handle.hTM.save(tool_tip_title, &#x27;model&#x27;, tool_entries)
+	#
+	def _inject_agents_md(self, system_content):
+		&quot;&quot;&quot;Append AGENTS.md from working_dir to system content if present and LOAD_AGENTS_MD is enabled.&quot;&quot;&quot;
+		if not self.handle.Options.get(&#x27;LOAD_AGENTS_MD&#x27;, True):
+			return system_content
+		agents_md_path = os.path.join(self.handle.Options.get(&#x27;working_dir&#x27;) or &#x27;.&#x27;, &#x27;AGENTS.md&#x27;)
+		if not os.path.exists(agents_md_path):
+			return system_content
+		try:
+			with open(agents_md_path, &#x27;r&#x27;) as f:
+				agents_content = f.read()
+			if agents_content.strip():
+				system_content += &quot;\n\n---\n## Project Instructions (AGENTS.md)\n\n&quot; + agents_content + &quot;\n---&quot;
+				self.handle.hLG.echo(&quot;Loaded AGENTS.md from {}&quot;.format(agents_md_path), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+		except Exception as e:
+			self.handle.hLG.echo(&quot;Warning: Failed to read AGENTS.md: {}&quot;.format(e), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;yellow&#x27;})
+		return system_content
+	#
+	def _get_mode_instructions(self, mode):
+		cls_name = self.handle.Options.get(&#x27;INSTRUCT_CLASS&#x27;, &#x27;Developer&#x27;)
+		cls_path = self.handle.Options.get(&#x27;INSTRUCT_PATH&#x27;, &#x27;instruct&#x27;)
+		mod = importmodule(cls_name, True, {&#x27;path&#x27;: cls_path})
+		if not mod:
+			return &quot;Error: instruct class {} not found in {}&quot;.format(cls_name, cls_path)
+		cls = None
+		for n in [cls_name, cls_name.lower(), cls_name.upper()]:
+			try:
+				cls = initmodule(mod, n)
+				if cls:
+					break
+			except Exception:
+				continue
+		if not cls:
+			return &quot;Error: could not initialize instruct class {}&quot;.format(cls_name)
+		# Option 2: short prompt + tips
+		if self.handle.Options.get(&#x27;AI_INSTRUCT_OPTION&#x27;, 1) == 2:
+			self._save_instruction_tip(cls, cls_name)
+			base_title = &quot;instruct_{}&quot;.format(cls_name.lower())
+			return (
+				&quot;Your role: {}\n\n&quot;
+				&quot;Your core instructions are stored as a tip.\n&quot;
+				&quot;Use &lt;GetTip&gt; {} or &lt;ReinsertTip&gt; {} to load them.\n&quot;
+				&quot;The tip contains separate entries for plan and build mode.\n&quot;
+				&quot;Detailed tool reference docs are in a separate tip:\n&quot;
+				&quot;  &lt;GetTip&gt; tool_reference_build&lt;/GetTip&gt;\n&quot;
+				&quot;  &lt;ReinsertTip&gt; tool_reference_build&lt;/ReinsertTip&gt;&quot;
+			).format(
+				getattr(cls, &#x27;description&#x27;, cls_name),
+				base_title, base_title
+			)
+		# Option 1: full persona class instructions (default)
+		if mode == &#x27;plan&#x27;:
+			text = cls.plan()
+		else:
+			text = cls.build()
+		# Replace block placeholders from persona&#x27;s blocks dict
+		blocks = getattr(cls, &#x27;blocks&#x27;, {})
+		if blocks:
+			disabled = self.handle.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, True) if mode != &#x27;plan&#x27; else False
+			for block_id, replacements in blocks.items():
+				if mode == &#x27;plan&#x27;:
+					val = replacements.get(&#x27;plan&#x27;, &#x27;&#x27;)
+				else:
+					val = replacements.get(&#x27;build_disabled&#x27;, &#x27;&#x27;) if disabled else replacements.get(&#x27;build_enabled&#x27;, &#x27;&#x27;)
+				text = text.replace(block_id, val)
+			# CHUNKED_WRITE: only show when truncation was detected
+			if &#x27;[--#CHUNKED_WRITE#--ID2--]&#x27; in text:
+				if not self.handle.Options.get(&#x27;CHUNKED_WRITE_HINT&#x27;):
+					text = text.replace(&#x27;[--#CHUNKED_WRITE#--ID2--]&#x27;, &#x27;&#x27;)
+		return text</pre></details></div>
+<div class="api-entry" id="func-_save_instruction_tip"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _save_instruction_tip</h3><p class="doc">Save persona's plan() and build() as a tip for AI_INSTRUCT_OPTION=2.
+
+		Splits build() at 'AVAILABLE TOOLS' into two tips:
+		- instruct_{name}:       workflow rules only (small, loaded via ReinsertTip)
+		- tool_reference_build:  detailed tool docs (larger, loaded on demand)
+
+		For AIIA instructs (trained models that already know the XML tool calls)
+		the tool_reference_build tip is skipped — the model doesn't need the
+		detailed docs, keeping the tip surface minimal.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _save_instruction_tip(self, cls, cls_name):
+		&quot;&quot;&quot;Save persona&#x27;s plan() and build() as a tip for AI_INSTRUCT_OPTION=2.
+
+		Splits build() at &#x27;AVAILABLE TOOLS&#x27; into two tips:
+		- instruct_{name}:       workflow rules only (small, loaded via ReinsertTip)
+		- tool_reference_build:  detailed tool docs (larger, loaded on demand)
+
+		For AIIA instructs (trained models that already know the XML tool calls)
+		the tool_reference_build tip is skipped — the model doesn&#x27;t need the
+		detailed docs, keeping the tip surface minimal.
+		&quot;&quot;&quot;
+		base_title = &quot;instruct_{}&quot;.format(cls_name.lower())
+		plan_text = cls.plan() if hasattr(cls, &#x27;plan&#x27;) else &quot;&quot;
+		build_text = cls.build() if hasattr(cls, &#x27;build&#x27;) else &quot;&quot;
+		is_aiia = getattr(cls, &#x27;category&#x27;, &#x27;other&#x27;) == &#x27;aiia&#x27;
+		# Split build text at &quot;AVAILABLE TOOLS&quot; marker
+		tool_marker = &quot;\nAVAILABLE TOOLS&quot;
+		split_pos = build_text.find(tool_marker)
+		if split_pos != -1:
+			build_workflow = build_text[:split_pos]
+			build_tools = build_text[split_pos:]
+		else:
+			build_workflow = build_text
+			build_tools = &quot;&quot;
+		# Main tip: workflow-only instructions
+		entries = []
+		if plan_text:
+			entries.append({&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[PLAN MODE INSTRUCTIONS]\n&quot; + plan_text})
+		if build_workflow:
+			entries.append({&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[BUILD MODE INSTRUCTIONS]\n&quot; + build_workflow})
+		if self.handle and hasattr(self.handle, &#x27;hTM&#x27;):
+			self.handle.hTM.delete(base_title, &#x27;model&#x27;)
+			self.handle.hTM.save(base_title, &#x27;model&#x27;, entries)
+		# Secondary tip: tool reference docs (on-demand) — skipped for AIIA instructs
+		if build_tools and not is_aiia:
+			tool_tip_title = &quot;tool_reference_build&quot;
+			tool_entries = [{&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[BUILD MODE TOOL REFERENCE]\n&quot; + build_tools}]
+			if build_text:
+				tool_entries.append({&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[BUILD MODE WORKFLOW EXAMPLE]\n&quot; + build_text})
+			self.handle.hTM.delete(tool_tip_title, &#x27;model&#x27;)
+			self.handle.hTM.save(tool_tip_title, &#x27;model&#x27;, tool_entries)
+	#
+	def _inject_agents_md(self, system_content):
+		&quot;&quot;&quot;Append AGENTS.md from working_dir to system content if present and LOAD_AGENTS_MD is enabled.&quot;&quot;&quot;
+		if not self.handle.Options.get(&#x27;LOAD_AGENTS_MD&#x27;, True):
+			return system_content
+		agents_md_path = os.path.join(self.handle.Options.get(&#x27;working_dir&#x27;) or &#x27;.&#x27;, &#x27;AGENTS.md&#x27;)
+		if not os.path.exists(agents_md_path):
+			return system_content
+		try:
+			with open(agents_md_path, &#x27;r&#x27;) as f:
+				agents_content = f.read()
+			if agents_content.strip():
+				system_content += &quot;\n\n---\n## Project Instructions (AGENTS.md)\n\n&quot; + agents_content + &quot;\n---&quot;
+				self.handle.hLG.echo(&quot;Loaded AGENTS.md from {}&quot;.format(agents_md_path), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+		except Exception as e:
+			self.handle.hLG.echo(&quot;Warning: Failed to read AGENTS.md: {}&quot;.format(e), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;yellow&#x27;})
+		return system_content
+	#
+	def _get_mode_instructions(self, mode):
+		cls_name = self.handle.Options.get(&#x27;INSTRUCT_CLASS&#x27;, &#x27;Developer&#x27;)
+		cls_path = self.handle.Options.get(&#x27;INSTRUCT_PATH&#x27;, &#x27;instruct&#x27;)
+		mod = importmodule(cls_name, True, {&#x27;path&#x27;: cls_path})
+		if not mod:
+			return &quot;Error: instruct class {} not found in {}&quot;.format(cls_name, cls_path)
+		cls = None
+		for n in [cls_name, cls_name.lower(), cls_name.upper()]:
+			try:
+				cls = initmodule(mod, n)
+				if cls:
+					break
+			except Exception:
+				continue
+		if not cls:
+			return &quot;Error: could not initialize instruct class {}&quot;.format(cls_name)
+		# Option 2: short prompt + tips
+		if self.handle.Options.get(&#x27;AI_INSTRUCT_OPTION&#x27;, 1) == 2:
+			self._save_instruction_tip(cls, cls_name)
+			base_title = &quot;instruct_{}&quot;.format(cls_name.lower())
+			return (
+				&quot;Your role: {}\n\n&quot;
+				&quot;Your core instructions are stored as a tip.\n&quot;
+				&quot;Use &lt;GetTip&gt; {} or &lt;ReinsertTip&gt; {} to load them.\n&quot;
+				&quot;The tip contains separate entries for plan and build mode.\n&quot;
+				&quot;Detailed tool reference docs are in a separate tip:\n&quot;
+				&quot;  &lt;GetTip&gt; tool_reference_build&lt;/GetTip&gt;\n&quot;
+				&quot;  &lt;ReinsertTip&gt; tool_reference_build&lt;/ReinsertTip&gt;&quot;
+			).format(
+				getattr(cls, &#x27;description&#x27;, cls_name),
+				base_title, base_title
+			)
+		# Option 1: full persona class instructions (default)
+		if mode == &#x27;plan&#x27;:
+			text = cls.plan()
+		else:
+			text = cls.build()
+		# Replace block placeholders from persona&#x27;s blocks dict
+		blocks = getattr(cls, &#x27;blocks&#x27;, {})
+		if blocks:
+			disabled = self.handle.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, True) if mode != &#x27;plan&#x27; else False
+			for block_id, replacements in blocks.items():
+				if mode == &#x27;plan&#x27;:
+					val = replacements.get(&#x27;plan&#x27;, &#x27;&#x27;)
+				else:
+					val = replacements.get(&#x27;build_disabled&#x27;, &#x27;&#x27;) if disabled else replacements.get(&#x27;build_enabled&#x27;, &#x27;&#x27;)
+				text = text.replace(block_id, val)
+			# CHUNKED_WRITE: only show when truncation was detected
+			if &#x27;[--#CHUNKED_WRITE#--ID2--]&#x27; in text:
+				if not self.handle.Options.get(&#x27;CHUNKED_WRITE_HINT&#x27;):
+					text = text.replace(&#x27;[--#CHUNKED_WRITE#--ID2--]&#x27;, &#x27;&#x27;)
+		return text</pre></details></div>
+<div class="api-entry" id="func-_inject_agents_md"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _inject_agents_md</h3><p class="doc">Append AGENTS.md from working_dir to system content if present and LOAD_AGENTS_MD is enabled.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _inject_agents_md(self, system_content):
+		&quot;&quot;&quot;Append AGENTS.md from working_dir to system content if present and LOAD_AGENTS_MD is enabled.&quot;&quot;&quot;
+		if not self.handle.Options.get(&#x27;LOAD_AGENTS_MD&#x27;, True):
+			return system_content
+		agents_md_path = os.path.join(self.handle.Options.get(&#x27;working_dir&#x27;) or &#x27;.&#x27;, &#x27;AGENTS.md&#x27;)
+		if not os.path.exists(agents_md_path):
+			return system_content
+		try:
+			with open(agents_md_path, &#x27;r&#x27;) as f:
+				agents_content = f.read()
+			if agents_content.strip():
+				system_content += &quot;\n\n---\n## Project Instructions (AGENTS.md)\n\n&quot; + agents_content + &quot;\n---&quot;
+				self.handle.hLG.echo(&quot;Loaded AGENTS.md from {}&quot;.format(agents_md_path), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+		except Exception as e:
+			self.handle.hLG.echo(&quot;Warning: Failed to read AGENTS.md: {}&quot;.format(e), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;yellow&#x27;})
+		return system_content
+	#
+	def _get_mode_instructions(self, mode):
+		cls_name = self.handle.Options.get(&#x27;INSTRUCT_CLASS&#x27;, &#x27;Developer&#x27;)
+		cls_path = self.handle.Options.get(&#x27;INSTRUCT_PATH&#x27;, &#x27;instruct&#x27;)
+		mod = importmodule(cls_name, True, {&#x27;path&#x27;: cls_path})
+		if not mod:
+			return &quot;Error: instruct class {} not found in {}&quot;.format(cls_name, cls_path)
+		cls = None
+		for n in [cls_name, cls_name.lower(), cls_name.upper()]:
+			try:
+				cls = initmodule(mod, n)
+				if cls:
+					break
+			except Exception:
+				continue
+		if not cls:
+			return &quot;Error: could not initialize instruct class {}&quot;.format(cls_name)
+		# Option 2: short prompt + tips
+		if self.handle.Options.get(&#x27;AI_INSTRUCT_OPTION&#x27;, 1) == 2:
+			self._save_instruction_tip(cls, cls_name)
+			base_title = &quot;instruct_{}&quot;.format(cls_name.lower())
+			return (
+				&quot;Your role: {}\n\n&quot;
+				&quot;Your core instructions are stored as a tip.\n&quot;
+				&quot;Use &lt;GetTip&gt; {} or &lt;ReinsertTip&gt; {} to load them.\n&quot;
+				&quot;The tip contains separate entries for plan and build mode.\n&quot;
+				&quot;Detailed tool reference docs are in a separate tip:\n&quot;
+				&quot;  &lt;GetTip&gt; tool_reference_build&lt;/GetTip&gt;\n&quot;
+				&quot;  &lt;ReinsertTip&gt; tool_reference_build&lt;/ReinsertTip&gt;&quot;
+			).format(
+				getattr(cls, &#x27;description&#x27;, cls_name),
+				base_title, base_title
+			)
+		# Option 1: full persona class instructions (default)
+		if mode == &#x27;plan&#x27;:
+			text = cls.plan()
+		else:
+			text = cls.build()
+		# Replace block placeholders from persona&#x27;s blocks dict
+		blocks = getattr(cls, &#x27;blocks&#x27;, {})
+		if blocks:
+			disabled = self.handle.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, True) if mode != &#x27;plan&#x27; else False
+			for block_id, replacements in blocks.items():
+				if mode == &#x27;plan&#x27;:
+					val = replacements.get(&#x27;plan&#x27;, &#x27;&#x27;)
+				else:
+					val = replacements.get(&#x27;build_disabled&#x27;, &#x27;&#x27;) if disabled else replacements.get(&#x27;build_enabled&#x27;, &#x27;&#x27;)
+				text = text.replace(block_id, val)
+			# CHUNKED_WRITE: only show when truncation was detected
+			if &#x27;[--#CHUNKED_WRITE#--ID2--]&#x27; in text:
+				if not self.handle.Options.get(&#x27;CHUNKED_WRITE_HINT&#x27;):
+					text = text.replace(&#x27;[--#CHUNKED_WRITE#--ID2--]&#x27;, &#x27;&#x27;)
+		return text</pre></details></div>
+<div class="api-entry" id="func-_get_mode_instructions"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _get_mode_instructions</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _get_mode_instructions(self, mode):
+		cls_name = self.handle.Options.get(&#x27;INSTRUCT_CLASS&#x27;, &#x27;Developer&#x27;)
+		cls_path = self.handle.Options.get(&#x27;INSTRUCT_PATH&#x27;, &#x27;instruct&#x27;)
+		mod = importmodule(cls_name, True, {&#x27;path&#x27;: cls_path})
+		if not mod:
+			return &quot;Error: instruct class {} not found in {}&quot;.format(cls_name, cls_path)
+		cls = None
+		for n in [cls_name, cls_name.lower(), cls_name.upper()]:
+			try:
+				cls = initmodule(mod, n)
+				if cls:
+					break
+			except Exception:
+				continue
+		if not cls:
+			return &quot;Error: could not initialize instruct class {}&quot;.format(cls_name)
+		# Option 2: short prompt + tips
+		if self.handle.Options.get(&#x27;AI_INSTRUCT_OPTION&#x27;, 1) == 2:
+			self._save_instruction_tip(cls, cls_name)
+			base_title = &quot;instruct_{}&quot;.format(cls_name.lower())
+			return (
+				&quot;Your role: {}\n\n&quot;
+				&quot;Your core instructions are stored as a tip.\n&quot;
+				&quot;Use &lt;GetTip&gt; {} or &lt;ReinsertTip&gt; {} to load them.\n&quot;
+				&quot;The tip contains separate entries for plan and build mode.\n&quot;
+				&quot;Detailed tool reference docs are in a separate tip:\n&quot;
+				&quot;  &lt;GetTip&gt; tool_reference_build&lt;/GetTip&gt;\n&quot;
+				&quot;  &lt;ReinsertTip&gt; tool_reference_build&lt;/ReinsertTip&gt;&quot;
+			).format(
+				getattr(cls, &#x27;description&#x27;, cls_name),
+				base_title, base_title
+			)
+		# Option 1: full persona class instructions (default)
+		if mode == &#x27;plan&#x27;:
+			text = cls.plan()
+		else:
+			text = cls.build()
+		# Replace block placeholders from persona&#x27;s blocks dict
+		blocks = getattr(cls, &#x27;blocks&#x27;, {})
+		if blocks:
+			disabled = self.handle.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, True) if mode != &#x27;plan&#x27; else False
+			for block_id, replacements in blocks.items():
+				if mode == &#x27;plan&#x27;:
+					val = replacements.get(&#x27;plan&#x27;, &#x27;&#x27;)
+				else:
+					val = replacements.get(&#x27;build_disabled&#x27;, &#x27;&#x27;) if disabled else replacements.get(&#x27;build_enabled&#x27;, &#x27;&#x27;)
+				text = text.replace(block_id, val)
+			# CHUNKED_WRITE: only show when truncation was detected
+			if &#x27;[--#CHUNKED_WRITE#--ID2--]&#x27; in text:
+				if not self.handle.Options.get(&#x27;CHUNKED_WRITE_HINT&#x27;):
+					text = text.replace(&#x27;[--#CHUNKED_WRITE#--ID2--]&#x27;, &#x27;&#x27;)
+		return text</pre></details></div></section></div><footer>Generated by <b>kosgendoc v1.0.0</b> on 2026-12-12 02:04:16</footer><button id="back-to-top" title="Back to top">&#8657;</button><script>
+(function(){
+  var KEY='kosgendoc-theme';
+  var THEMES=['dark','light','contrast'];
+  function curTheme(){return document.documentElement.getAttribute('data-theme');}
+  function apply(t){
+    t=THEMES.indexOf(t)>-1?t:null;
+    if(t){document.documentElement.setAttribute('data-theme',t);
+      try{localStorage.setItem(KEY,t);}catch(e){}}
+    else{document.documentElement.removeAttribute('data-theme');
+      try{localStorage.removeItem(KEY);}catch(e){}}
+  }
+  var saved=null;
+  try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved){
+    var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+    saved=dark?'dark':'light';
+  }
+  apply(saved);
+  var sel=document.querySelector('#theme-select');
+  if(sel){
+    sel.value=THEMES.indexOf(curTheme())>-1?curTheme():'light';
+    sel.addEventListener('change',function(){apply(sel.value);});
+  }
+})();
+
+(function(){
+  function openFullscreen(pre){
+    if(!pre)return;
+    var code=pre.innerHTML;
+    var overlay=document.createElement('div');
+    overlay.className='src-fs-overlay';
+    overlay.innerHTML=
+      '<div class="src-fs-inner">'
+      +'<div class="src-fs-bar"><span>Source</span>'
+      +'<button type="button" class="src-fs-close" title="Close">&#x2715;</button>'
+      +'</div>'
+      +'<pre class="src-fs">'+code+'</pre>'
+      +'</div>';
+    document.body.appendChild(overlay);
+    overlay.querySelector('.src-fs-close').addEventListener('click',function(){overlay.remove();});
+    overlay.addEventListener('click',function(e){if(e.target===overlay){overlay.remove();}});
+    document.addEventListener('keydown',function(k){if(k.key==='Escape'){overlay.remove();}}, {once:true});
+  }
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('.src-fs-btn');
+    if(btn){
+      e.preventDefault();
+      e.stopPropagation();
+      var dl=btn.closest('details');
+      var pre=dl?dl.querySelector('pre.src'):null;
+      openFullscreen(pre);
+    }
+  });
+})();
+(function(){var b=document.getElementById("back-to-top");if(!b){return;}var vis=false;function up(){var s=window.scrollY||document.documentElement.scrollTop;var v=s>1000;if(v!==vis){vis=v;b.classList.toggle("visible",v);}}window.addEventListener("scroll",up,{passive:true});up();b.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});})();</script></body></html>

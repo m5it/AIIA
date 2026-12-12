@@ -1,0 +1,668 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Module: commands_registry</title><style>
+:root{--bg:#111827;--card:#1f2937;--bar:#374151;--tx:#e5e7eb;--mut:#9ca3af;
+--hl:#f59e0b;--code:#0d1117;--search:#1e293b;--add:#86efac;--rem:#fca5a5;--upd:#facc15;
+--src-tx:#d1d5db;--diff-before-bg:#3b1f1f;--diff-before-tx:#fca5a5;--diff-after-bg:#123b26;--diff-after-tx:#86efac}
+[data-theme="light"]{--bg:#f9fafb;--card:#ffffff;--bar:#e5e7eb;--tx:#111827;
+--mut:#6b7280;--hl:#b45309;--code:#f3f4f6;--search:#f3f4f6;--add:#15803d;--rem:#b91c1c;--upd:#92400e;
+--src-tx:#374151;--diff-before-bg:#fee2e2;--diff-before-tx:#b91c1c;--diff-after-bg:#dcfce7;--diff-after-tx:#15803d}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{font:16px/1.6 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx)}
+.wrap{max-width:960px;margin:0 auto;padding:0 1.5rem 4rem}
+nav{position:sticky;top:0;background:var(--card);padding:.6rem 1.5rem;
+display:flex;gap:1.2rem;z-index:10;border-bottom:1px solid var(--bar)}
+nav a{color:var(--mut);text-decoration:none;font-weight:600}
+nav a:hover{color:var(--hl)}
+nav a.nav-home{color:var(--hl);font-weight:700}
+header{text-align:center;padding:2rem 0 1.5rem}
+header h1{font-size:2.4rem;color:var(--hl)}
+header p{color:var(--mut);margin-top:.4rem}
+.badge{display:inline-block;padding:.2rem .7rem;border-radius:999px;
+font-size:.78rem;margin:.2rem .15rem 0;font-weight:600;color:#111}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem 1.4rem;
+ margin:.9rem 0 0}
+.stat{text-align:center}
+.stat b{display:block;font-size:1.5rem;color:var(--hl);font-weight:700}
+.stat span{font-size:.7rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}.stat a{display:block;font-size:1.5rem;color:var(--hl);font-weight:700;text-decoration:none}.stat a:hover{color:#fbbf24}
+.section-label{font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.4rem}.link-grid{display:flex;flex-wrap:wrap;gap:.4rem}.link-badge{display:inline-block;padding:.2rem .6rem;border:1px solid var(--bar);border-radius:6px;background:var(--card);color:var(--tx);text-decoration:none;font-size:.85em}.link-badge:hover{border-color:var(--hl);color:var(--hl)}
+section{margin:2.2rem 0}
+h2{font-size:1.35rem;margin-bottom:.9rem}
+h3{font-size:1.1rem;margin:.8rem 0 .3rem}
+pre,code{background:var(--code);padding:.35rem .55rem;border-radius:6px;
+font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+code{color:var(--hl)}
+table{width:100%;border-collapse:collapse;margin:.6rem 0}
+th,td{padding:.55rem .8rem;text-align:left;border-bottom:1px solid var(--bar)}
+th{background:var(--bar)}
+.tree{background:var(--code);padding:1rem;border-radius:6px;
+font:.88em ui-monospace,monospace;white-space:pre;max-height:30vh;overflow:auto}
+.api-entry{border:1px solid var(--bar);border-radius:8px;
+padding:1rem 1.2rem;margin:1rem 0;background:var(--card)}
+.search-box{max-width:640px;margin:1.5rem auto}
+.search-input{position:relative}
+.search-input input{width:100%;display:block;padding:.7rem 1rem .7rem 3.3rem;
+background:var(--search);border:1px solid var(--bar);border-radius:8px;
+color:var(--tx);font-size:1rem;outline:none}
+.search-input input:focus{border-color:var(--hl)}
+.search-input .search-ico{position:absolute;left:.7rem;top:50%;
+transform:translateY(-50%);color:var(--mut);font-size:.85em;
+pointer-events:none;white-space:nowrap}
+.search-results{color:var(--mut);font-size:.85rem;margin-top:.4rem}
+/* icon & results handled above */
+.hidden{display:none}
+.lang-dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;
+margin-right:.4rem;vertical-align:middle}
+.change-banner{background:var(--card);border:1px solid var(--bar);
+border-radius:8px;padding:1rem 1.2rem;margin:1.2rem auto;max-width:760px}
+.change-list{list-style:none;padding:0}
+.change{display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;background:var(--card);
+border:1px solid var(--bar);border-radius:8px;margin:.4rem 0;font-size:.95em;flex-wrap:wrap}
+.change-icon{min-width:1ch}
+.change-kind{font-weight:700;min-width:11ch}
+.change-path{color:var(--mut);font:.8em ui-monospace,monospace}
+.change-symbol{color:var(--tx);font-weight:600}
+.change-detail{color:var(--mut);font-size:.9em}
+.change-group{font-weight:700;margin:.4rem 0}
+.change-group b{color:var(--hl)}.vrow{border:1px solid var(--bar);border-radius:8px;background:var(--card);padding:.6rem .8rem;margin:.4rem 0}.vrow-top{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.vrow-delta{color:var(--mut);font-size:.85em;margin-top:.2rem}.v-badge{display:inline-block;padding:.1rem .5rem;border-radius:999px;font-size:.75em;font-weight:700}.v-link{color:var(--hl);font-size:.85em;text-decoration:none}.v-link:hover{color:#fbbf24}
+.diff{margin-top:.35rem}
+.diff-row{font:.85em ui-monospace,monospace;padding:.2rem .5rem;border-radius:6px;
+overflow-x:auto;max-width:100%}
+.diff-row.before{background:var(--diff-before-bg);color:var(--diff-before-tx)}
+.diff-row.after{background:var(--diff-after-bg);color:var(--diff-after-tx)}
+/* Source blocks */
+.src-details{border:1px solid var(--bar);border-radius:8px;background:var(--card)}
+.src-details summary{padding:.4rem .8rem;font-size:.95em}
+.src{margin:0;max-height:40vh;overflow:auto;background:var(--code);color:var(--src-tx)}
+.src-index{border:1px solid var(--bar);border-radius:8px;background:var(--card);
+ margin:.4rem 0;max-width:100%}
+.src-index summary{padding:.4rem .8rem;font-size:.95em;cursor:pointer;
+ font-weight:600;color:var(--hl);user-select:none}
+.src-fs-btn{background:var(--bar);color:var(--hl);border:1px solid var(--bar);border-radius:6px;padding:0 .4rem;font-size:.8em;cursor:pointer;margin-left:.5rem}
+.src-fs-btn:hover{background:var(--hl);color:#111}
+.src-fs-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:flex;padding:1rem}
+.src-fs-inner{position:relative;width:100%;height:100%;background:var(--card);border:1px solid var(--bar);border-radius:8px;display:flex;flex-direction:column;overflow:hidden}
+.src-fs-bar{display:flex;justify-content:space-between;align-items:center;padding:.4rem .8rem;border-bottom:1px solid var(--bar)}
+.src-fs-close{cursor:pointer;background:var(--bar);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.2rem .7rem;font-size:.9em}
+.src-fs-close:hover{background:var(--hl);color:#111}
+ .src-fs{flex:1;overflow:auto;background:var(--code);color:var(--src-tx);margin:0;padding:.6rem;font:.9em ui-monospace,Menlo,monospace}
+ footer{text-align:center;color:var(--mut);font-size:.72rem;padding:1.4rem 0 1.6rem;letter-spacing:.04em}
+ footer b{color:var(--hl);font-weight:700}
+#back-to-top{position:fixed;right:1.2rem;bottom:1.2rem;z-index:1000;width:42px;height:42px;border-radius:50%;border:1px solid var(--bar);background:var(--card);color:var(--tx);font-size:1.1em;line-height:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,.25);opacity:0;transform:translateY(20px);transition:opacity .25s,transform .25s;pointer-events:none}#back-to-top.visible{opacity:1;transform:translateY(0);pointer-events:auto}#back-to-top:hover{color:var(--hl);border-color:var(--hl)}</style></head><body><nav><a href="/" class="nav-home">Home</a><a href="../index.html">← Index</a><a href="../api.html">API</a><a href="../readme.html">README</a><a href="../changes.html">Changes</a><a href="../versions.html">Versions</a><select id="theme-select" title="Theme" style="background:var(--card);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.25rem .4rem;font-size:.85em;margin-left:.4rem;"><option value="dark">Dark</option><option value="light">Light</option><option value="contrast">Contrast</option></select></nav><div class="wrap"><header><h1><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON commands_registry</h1><p>src/commands_registry.py</p></header><section><div class="section-label">Types (0)</div></section><section><div class="section-label">Functions (11)</div><div class="api-entry" id="func-build_registry"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON build_registry</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def build_registry(self):
+	registry = {}
+	registry.update(_base_commands(self))
+	registry.update(_session_commands(self))
+	registry.update(_config_commands(self))
+	registry.update(_tips_commands(self))
+	registry.update(_persona_commands(self))
+	registry.update(_sites_commands(self))
+	registry.update(_plan_commands(self))
+	registry.update(_cache_commands(self))
+	registry.update(_timers_commands(self))
+	registry.update(_workers_commands(self))
+	return registry
+
+	#</pre></details></div>
+<div class="api-entry" id="func-_base_commands"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _base_commands</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _base_commands(self):
+	return {
+		&quot;HELP&quot;:{
+			&quot;name&quot;       :&quot;Help&quot;,
+			&quot;description&quot;:&quot;Display help and available commands.&quot;,
+			&quot;regex&quot;      :r&quot;^!HELP$&quot;,
+			&quot;usage&quot;      :&quot;!HELP&quot;,
+			&quot;func&quot;       :self.CMD_HELP,
+		},
+	}
+
+	#</pre></details></div>
+<div class="api-entry" id="func-_session_commands"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _session_commands</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _session_commands(self):
+	return {
+		&quot;NEW_SESSION&quot;:{
+			&quot;name&quot;       :&quot;New Session&quot;,
+			&quot;description&quot;:&quot;Reset everything and start fresh with Prepare().&quot;,
+			&quot;regex&quot;      :r&quot;^!NEW_SESSION$&quot;,
+			&quot;usage&quot;      :&quot;!NEW SESSION&quot;,
+			&quot;func&quot;       :self.CMD_NEW_SESSION,
+		},
+		&quot;CLEAR&quot;:{
+			&quot;name&quot;       :&quot;Clear History&quot;,
+			&quot;description&quot;:&quot;Clear chat history but keep system prompt and persona.&quot;,
+			&quot;regex&quot;      :r&quot;^!CLEAR$&quot;,
+			&quot;usage&quot;      :&quot;!CLEAR&quot;,
+			&quot;func&quot;       :self.CMD_CLEAR,
+		},
+		&quot;REHEAT&quot;:{
+			&quot;name&quot;       :&quot;Reheat&quot;,
+			&quot;description&quot;:&quot;Re-run the startup warm-up: refresh tool infos and reload saved tips.&quot;,
+			&quot;regex&quot;      :r&quot;^!REHEAT$&quot;,
+			&quot;usage&quot;      :&quot;!REHEAT&quot;,
+			&quot;func&quot;       :self.CMD_REHEAT,
+		},
+		&quot;REMOVE&quot;:{
+			&quot;name&quot;       :&quot;Remove Row&quot;,
+			&quot;description&quot;:&quot;Remove a row, or a range of rows (inclusive), from chat history (use !PH to see row numbers).&quot;,
+			&quot;regex&quot;      :r&quot;^!RH\s+\d+(\s+\d+)?$&quot;,
+			&quot;usage&quot;      :&quot;!RH &lt;row_num&gt; | !RH &lt;from_row&gt; &lt;to_row&gt;&quot;,
+			&quot;func&quot;       :self.CMD_REMOVE,
+		},
+		&quot;MOVE_HISTORY&quot;:{
+			&quot;name&quot;       :&quot;Move History Row&quot;,
+			&quot;description&quot;:&quot;Move a chat history row from one position to another (use !PH to see row numbers).&quot;,
+			&quot;regex&quot;      :r&quot;^!MH\s+\d+\s+\d+$&quot;,
+			&quot;usage&quot;      :&quot;!MH &lt;from_row&gt; &lt;to_row&gt;&quot;,
+			&quot;func&quot;       :self.CMD_MOVE_HISTORY,
+		},
+		&quot;SAVE_HISTORY&quot;:{
+			&quot;name&quot;       :&quot;Save History&quot;,
+			&quot;description&quot;:&quot;Save current chat history as a reloadable .dbk-style file in history/ and the framework root.&quot;,
+			&quot;regex&quot;      :r&quot;^!SAVE_HISTORY(\s+\S+)?$&quot;,
+			&quot;usage&quot;      :&quot;!SAVE_HISTORY [filename]&quot;,
+			&quot;func&quot;       :self.CMD_SAVE_HISTORY,
+		},
+		&quot;SUMMARIZE&quot;:{
+			&quot;name&quot;       :&quot;Summarize&quot;,
+			&quot;description&quot;:&quot;Clear chat history (keeps system messages), then warm up the model on available tools and tips.&quot;,
+			&quot;regex&quot;      :r&quot;^!SUMMARIZE$&quot;,
+			&quot;usage&quot;      :&quot;!SUMMARIZE&quot;,
+			&quot;func&quot;       :self.CMD_SUMMARIZE,
+		},
+		&quot;PREVIEW_HISTORY&quot;:{
+			&quot;name&quot;       :&quot;Preview History&quot;,
+			&quot;description&quot;:&quot;Preview current chat history (optionally a specific row)&quot;,
+			&quot;regex&quot;      :r&quot;^!PH(\s+\d+)?$&quot;,
+			&quot;usage&quot;      :&quot;!PH [number]&quot;,
+			&quot;func&quot;       :self.CMD_PREVIEW_HISTORY,
+		},
+		&quot;SH&quot;:{
+			&quot;name&quot;       :&quot;Search History&quot;,
+			&quot;description&quot;:&quot;Search chat history for a term; prints matching row numbers (use !PH &lt;N&gt; to view, !RH &lt;N&gt; to remove).&quot;,
+			&quot;regex&quot;      :r&quot;^!SH(\s+.+)?$&quot;,
+			&quot;usage&quot;      :&quot;!SH &lt;term&gt; | !SH -r &lt;regex&gt;&quot;,
+			&quot;func&quot;       :self.CMD_SEARCH_HISTORY,
+		},
+		&quot;NAME_HISTORY&quot;:{
+			&quot;name&quot;       :&quot;Name History&quot;,
+			&quot;description&quot;:&quot;Give a human-readable name to the current history session.&quot;,
+			&quot;regex&quot;      :r&quot;^!NH\s+.+$&quot;,
+			&quot;usage&quot;      :&quot;!NH &lt;name&gt;&quot;,
+			&quot;func&quot;       :self.CMD_NAME_HISTORY,
+		},
+		&quot;VIEW_HISTORY&quot;:{
+			&quot;name&quot;       :&quot;Available History&quot;,
+			&quot;description&quot;:&quot;List all available history files, or search by term (same as startup chooser search).&quot;,
+			&quot;regex&quot;      :r&quot;^!AH(\s+.+)?$&quot;,
+			&quot;usage&quot;      :&quot;!AH [search_term]&quot;,
+			&quot;func&quot;       :self.CMD_VIEW_HISTORY,
+		},
+		&quot;EXPORT_HISTORY&quot;:{
+			&quot;name&quot;       :&quot;Export History Row&quot;,
+			&quot;description&quot;:&quot;Export a specific chat history row (or row range) to a file — raw content only (no header, imported as user message).&quot;,
+			&quot;regex&quot;      :r&quot;^!EH(\s+\S+.*)?$&quot;,
+			&quot;usage&quot;      :&quot;!EH &lt;row&gt; [filename] | !EH &lt;from&gt; &lt;to&gt; [filename]&quot;,
+			&quot;func&quot;       :self.CMD_EXPORT_HISTORY,
+		},
+		&quot;EXPORT_HISTORY_HEADER&quot;:{
+			&quot;name&quot;       :&quot;Export History Row (with header)&quot;,
+			&quot;description&quot;:&quot;Export a specific chat history row (or row range) with markdown header and JSON metadata — importable via !IH.&quot;,
+			&quot;regex&quot;      :r&quot;^!EHH(\s+\S+.*)?$&quot;,
+			&quot;usage&quot;      :&quot;!EHH &lt;row&gt; [filename] | !EHH &lt;from&gt; &lt;to&gt; [filename]&quot;,
+			&quot;func&quot;       :self.CMD_EXPORT_HISTORY_HEADER,
+		},
+		&quot;IMPORT_HISTORY&quot;:{
+			&quot;name&quot;       :&quot;Import History Row&quot;,
+			&quot;description&quot;:&quot;Import messages from a file (exported via !EH/!EHH or raw .txt/.md) into chat history.&quot;,
+			&quot;regex&quot;      :r&quot;^!(IH|IMPORT)(\s+\S+.*)?$&quot;,
+			&quot;usage&quot;      :&quot;!IH &lt;filename&gt; [row] [--replace] | !IMPORT &lt;filename&gt; [row] [--replace]&quot;,
+			&quot;func&quot;       :self.CMD_IMPORT_HISTORY,
+		},
+		&quot;IMPORTANT_MARK&quot;:{
+			&quot;name&quot;       :&quot;Mark Important Rows&quot;,
+			&quot;description&quot;:&quot;Pin rows so !SUMMARIZE never removes them (per-message flag, ★ in !PH).&quot;,
+			&quot;regex&quot;      :r&quot;^!IM(\s+.*)?$&quot;,
+			&quot;usage&quot;      :&quot;!IM [rows] | !IM --clear [rows]  (rows: 10 12,15 17-20 — flexible)&quot;,
+			&quot;func&quot;       :self.CMD_IMPORTANT,
+		},
+		&quot;IMPORTANT_STAT&quot;:{
+			&quot;name&quot;       :&quot;Important Rows Status&quot;,
+			&quot;description&quot;:&quot;Show which rows are pinned as important (★) and per-role counts.&quot;,
+			&quot;regex&quot;      :r&quot;^!IMSTAT$&quot;,
+			&quot;usage&quot;      :&quot;!IMSTAT&quot;,
+			&quot;func&quot;       :self.CMD_IMSTAT,
+		},
+		&quot;IMPORTANT_REMOVE&quot;:{
+			&quot;name&quot;       :&quot;Unpin Important Rows&quot;,
+			&quot;description&quot;:&quot;Remove important flag from rows (shortcut for !IM --clear).&quot;,
+			&quot;regex&quot;      :r&quot;^!IR(\s+.*)?$&quot;,
+			&quot;usage&quot;      :&quot;!IR [rows] | !IR --all&quot;,
+			&quot;func&quot;       :self.CMD_IR,
+		},
+		&quot;UPDATE_HISTORY&quot;:{
+			&quot;name&quot;       :&quot;Update History Row&quot;,
+			&quot;description&quot;:&quot;Edit content of a history row (user/assistant). Shows row then prompts for new content (or use inline: !UH &lt;row&gt; &lt;new_content&gt;).&quot;,
+			&quot;regex&quot;      :r&quot;^!UH\s+\d+(\s+.*)?$&quot;,
+			&quot;usage&quot;      :&quot;!UH &lt;row&gt; [new_content]&quot;,
+			&quot;func&quot;       :self.CMD_UPDATE_HISTORY,
+		},
+		&quot;EXECUTE_HISTORY&quot;:{
+			&quot;name&quot;       :&quot;Execute History Row&quot;,
+			&quot;description&quot;:&quot;Re-execute a history row: re-send a user message to the AI or re-run an assistant&#x27;s tools.&quot;,
+			&quot;regex&quot;      :r&quot;^!XH\s+\d+$&quot;,
+			&quot;usage&quot;      :&quot;!XH &lt;row&gt;&quot;,
+			&quot;func&quot;       :self.CMD_EXECUTE_HISTORY,
+		},
+		&quot;UPDATE_HANDLE&quot;:{
+			&quot;name&quot;       :&quot;Update Handle&quot;,
+			&quot;description&quot;:&quot;Reinit code of program. Used after program update so there is no need to stop the program.&quot;,
+			&quot;regex&quot;      :r&quot;^!UPDATE_HANDLE$&quot;,
+			&quot;usage&quot;      :&quot;!UPDATE HANDLE&quot;,
+			&quot;func&quot;       :self.CMD_UPDATE_HANDLE,
+		},
+		&quot;PWD&quot;:{
+			&quot;name&quot;       :&quot;Print Working Directory&quot;,
+			&quot;description&quot;:&quot;Print current working directory (and project/framework dirs).&quot;,
+			&quot;regex&quot;      :r&quot;^!PWD$&quot;,
+			&quot;usage&quot;      :&quot;!PWD&quot;,
+			&quot;func&quot;       :self.CMD_PWD,
+		},
+		&quot;QUIT&quot;:{
+			&quot;name&quot;       :&quot;Quit&quot;,
+			&quot;description&quot;:&quot;Quit the program.&quot;,
+			&quot;regex&quot;      :r&quot;^!QUIT$&quot;,
+			&quot;usage&quot;      :&quot;!QUIT&quot;,
+			&quot;func&quot;       :self.CMD_QUIT,
+		},
+	}
+
+	#</pre></details></div>
+<div class="api-entry" id="func-_cache_commands"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _cache_commands</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _cache_commands(self):
+	return {
+		&quot;CACHE&quot;:{
+			&quot;name&quot;       :&quot;File Buffer Cache&quot;,
+			&quot;description&quot;:&quot;View / manage the write-tool file buffer cache (populated while a plan is active).&quot;,
+			&quot;regex&quot;      :r&quot;^!CACHE(\s+(SHOW|CLEAR)(\s+.+)?)?$&quot;,
+			&quot;usage&quot;      :&quot;!CACHE | !CACHE SHOW &lt;file&gt; | !CACHE CLEAR&quot;,
+			&quot;func&quot;       :self.CMD_CACHE,
+		},
+	}
+
+	#</pre></details></div>
+<div class="api-entry" id="func-_config_commands"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _config_commands</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _config_commands(self):
+	return {
+		&quot;STATS&quot;:{
+			&quot;name&quot;       :&quot;Stats&quot;,
+			&quot;description&quot;:&quot;Display statistics for program&quot;,
+			&quot;regex&quot;      :r&quot;^!STATS$&quot;,
+			&quot;usage&quot;      :&quot;!STATS&quot;,
+			&quot;func&quot;       :self.CMD_STATS,
+		},
+		&quot;MODE&quot;:{
+			&quot;name&quot;       :&quot;Mode&quot;,
+			&quot;description&quot;:&quot;Switch between plan and build mode. Shows current mode if no argument given.&quot;,
+			&quot;regex&quot;      :r&quot;^!MODE(\s+(plan|build))?$&quot;,
+			&quot;usage&quot;      :&quot;!MODE [plan|build]&quot;,
+			&quot;func&quot;       :self.CMD_MODE,
+		},
+		&quot;OLLAMA_LIST&quot;:{
+			&quot;name&quot;       :&quot;Models&quot;,
+			&quot;description&quot;:&quot;List models on the active backend, with previously used ones at top.&quot;,
+			&quot;regex&quot;      :r&quot;^!MODELS$&quot;,
+			&quot;usage&quot;      :&quot;!MODELS&quot;,
+			&quot;func&quot;       :self.CMD_OLLAMA_LIST,
+		},
+		&quot;MODEL&quot;:{
+			&quot;name&quot;       :&quot;Model&quot;,
+			&quot;description&quot;:&quot;Switch AI model. Shows current model if no argument.&quot;,
+			&quot;regex&quot;      :r&quot;^!MODEL(\s+\S+)?$&quot;,
+			&quot;usage&quot;      :&quot;!MODEL [model_name]&quot;,
+			&quot;func&quot;       :self.CMD_MODEL,
+		},
+		&quot;BACKEND&quot;:{
+			&quot;name&quot;       :&quot;Backend&quot;,
+			&quot;description&quot;:&quot;Switch LLM backend (ollama|vllm). Shows current backend if no argument.&quot;,
+			&quot;regex&quot;      :r&quot;^!BACKEND(\s+\S+)?$&quot;,
+			&quot;usage&quot;      :&quot;!BACKEND [ollama|vllm]&quot;,
+			&quot;func&quot;       :self.CMD_BACKEND,
+		},
+		&quot;SET&quot;:{
+			&quot;name&quot;       :&quot;Set Config&quot;,
+			&quot;description&quot;:&quot;Override any config option at runtime.&quot;,
+			&quot;regex&quot;      :r&quot;^!SET(\s+\S+.*)?$&quot;,
+			&quot;usage&quot;      :&quot;!SET &lt;key&gt; &lt;value&gt;  or  !SET (list all)&quot;,
+			&quot;func&quot;       :self.CMD_SET,
+		},
+		&quot;LOADSET&quot;:{
+			&quot;name&quot;       :&quot;Load Set File&quot;,
+			&quot;description&quot;:&quot;Bulk-load !SET directives from a file (comments/# allowed, --dry-run to preview).&quot;,
+			&quot;regex&quot;      :r&quot;^!LOAD_?SET(\s+.*)?$&quot;,
+			&quot;usage&quot;      :&quot;!LOADSET &lt;file&gt; [--dry-run]&quot;,
+			&quot;func&quot;       :self.CMD_LOADSET,
+		},
+		&quot;GET&quot;:{
+			&quot;name&quot;       :&quot;Get Config&quot;,
+			&quot;description&quot;:&quot;Show the value of a config option.&quot;,
+			&quot;regex&quot;      :r&quot;^!GET(\s+\S+.*)?$&quot;,
+			&quot;usage&quot;      :&quot;!GET &lt;key&gt;&quot;,
+			&quot;func&quot;       :self.CMD_GET,
+		},
+	}
+
+	#</pre></details></div>
+<div class="api-entry" id="func-_tips_commands"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _tips_commands</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _tips_commands(self):
+	return {
+		&quot;TIP_LIST&quot;:{
+			&quot;name&quot;       :&quot;Tip List&quot;,
+			&quot;description&quot;:&quot;List all saved tip titles with entry counts.&quot;,
+			&quot;regex&quot;      :r&quot;^!TL(\s+(user|model))?$&quot;,
+			&quot;usage&quot;      :&quot;!TL [user|model]&quot;,
+			&quot;func&quot;       :self.CMD_TIP_LIST,
+		},
+		&quot;TIP_SAVE&quot;:{
+			&quot;name&quot;       :&quot;Tip Save&quot;,
+			&quot;description&quot;:&quot;Save the last exchange or a specific history row as a tip under a title.&quot;,
+			&quot;regex&quot;      :r&quot;^!TS(\s+\d+)?\s+\S+$&quot;,
+			&quot;usage&quot;      :&quot;!TS [history_num] &lt;title&gt;&quot;,
+			&quot;func&quot;       :self.CMD_TIP_SAVE,
+		},
+		&quot;TIP_VIEW&quot;:{
+			&quot;name&quot;       :&quot;Tip View&quot;,
+			&quot;description&quot;:&quot;View saved tip entries under a title.&quot;,
+			&quot;regex&quot;      :r&quot;^!TV\s+\S+$&quot;,
+			&quot;usage&quot;      :&quot;!TV &lt;title&gt;&quot;,
+			&quot;func&quot;       :self.CMD_TIP_VIEW,
+		},
+		&quot;TIP_REINSERT&quot;:{
+			&quot;name&quot;       :&quot;Tip Reinsert&quot;,
+			&quot;description&quot;:&quot;Reinsert saved tip entries into current chat history.&quot;,
+			&quot;regex&quot;      :r&quot;^!TR\s+\S+$&quot;,
+			&quot;usage&quot;      :&quot;!TR &lt;title&gt;&quot;,
+			&quot;func&quot;       :self.CMD_TIP_REINSERT,
+		},
+		&quot;TIP_DELETE&quot;:{
+			&quot;name&quot;       :&quot;Tip Delete&quot;,
+			&quot;description&quot;:&quot;Delete all entries under a tip title.&quot;,
+			&quot;regex&quot;      :r&quot;^!TD\s+\S+$&quot;,
+			&quot;usage&quot;      :&quot;!TD &lt;title&gt;&quot;,
+			&quot;func&quot;       :self.CMD_TIP_DELETE,
+		},
+		&quot;TIP_DELETE_ENTRY&quot;:{
+			&quot;name&quot;       :&quot;Tip Delete Entry&quot;,
+			&quot;description&quot;:&quot;Delete a specific tip entry by number under a title.&quot;,
+			&quot;regex&quot;      :r&quot;^!TDR\s+\S+\s+\d+$&quot;,
+			&quot;usage&quot;      :&quot;!TDR &lt;title&gt; &lt;entry_num&gt;&quot;,
+			&quot;func&quot;       :self.CMD_TIP_DELETE_ENTRY,
+		},
+		&quot;TIP_DELETE_ALL&quot;:{
+			&quot;name&quot;       :&quot;Tip Delete All&quot;,
+			&quot;description&quot;:&quot;Delete all saved tips (optionally by source).&quot;,
+			&quot;regex&quot;      :r&quot;^!TDA(\s+(user|model))?$&quot;,
+			&quot;usage&quot;      :&quot;!TDA [user|model]&quot;,
+			&quot;func&quot;       :self.CMD_TIP_DELETE_ALL,
+		},
+		&quot;CACHE_CLEAR&quot;:{
+			&quot;name&quot;       :&quot;Clear Cache&quot;,
+			&quot;description&quot;:&quot;Clear all cached tool results.&quot;,
+			&quot;regex&quot;      :r&quot;^!CACHE_CLEAR$&quot;,
+			&quot;usage&quot;      :&quot;!CACHE_CLEAR&quot;,
+			&quot;func&quot;       :self.CMD_CACHE_CLEAR,
+		},
+	}
+
+	#</pre></details></div>
+<div class="api-entry" id="func-_persona_commands"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _persona_commands</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _persona_commands(self):
+	return {
+		&quot;INSTRUCT_LIST&quot;:{
+			&quot;name&quot;       :&quot;Instruct List&quot;,
+			&quot;description&quot;:&quot;List available instruct personas.&quot;,
+			&quot;regex&quot;      :r&quot;^!INSTRUCT_LIST$&quot;,
+			&quot;usage&quot;      :&quot;!INSTRUCT_LIST&quot;,
+			&quot;func&quot;       :self.CMD_INSTRUCT_LIST,
+		},
+		&quot;INSTRUCT_SWITCH&quot;:{
+			&quot;name&quot;       :&quot;Instruct Switch&quot;,
+			&quot;description&quot;:&quot;Switch to a different instruct persona without clearing history.&quot;,
+			&quot;regex&quot;      :r&quot;^!INSTRUCT_SWITCH\s+\S+$&quot;,
+			&quot;usage&quot;      :&quot;!INSTRUCT_SWITCH &lt;persona_name&gt;&quot;,
+			&quot;func&quot;       :self.CMD_INSTRUCT_SWITCH,
+		},
+		&quot;INSTALL_DEPS&quot;:{
+			&quot;name&quot;       :&quot;Install Persona Dependencies&quot;,
+			&quot;description&quot;:&quot;Install missing dependencies for the current persona.&quot;,
+			&quot;regex&quot;      :r&quot;^!INSTALL_DEPS(\s+\S+)?$&quot;,
+			&quot;usage&quot;      :&quot;!INSTALL_DEPS [persona_name]&quot;,
+			&quot;func&quot;       :self.CMD_INSTALL_DEPS,
+		},
+		&quot;PROJECT&quot;:{
+			&quot;name&quot;       :&quot;Project&quot;,
+			&quot;description&quot;:&quot;View or modify project path approvals (directories/files the model can access).&quot;,
+			&quot;regex&quot;      :r&quot;^!PROJECT(\s+(ADD|DENY|REMOVE|RESET)(\s+(DIR|FILE))?\s*.+)?$&quot;,
+			&quot;usage&quot;      :&quot;!PROJECT [ADD DIR|FILE &lt;path&gt;] [DENY &lt;path&gt;] [REMOVE DIR|FILE &lt;path&gt;] [RESET]&quot;,
+			&quot;func&quot;       :self.CMD_PROJECT,
+		},
+		&quot;BUILD_THINK&quot;:{
+			&quot;name&quot;       :&quot;Build Think&quot;,
+			&quot;description&quot;:&quot;Enable or disable thinking in build mode.&quot;,
+			&quot;regex&quot;      :r&quot;^!BUILD_THINK(\s+(true|false))?$&quot;,
+			&quot;usage&quot;      :&quot;!BUILD_THINK [true|false]&quot;,
+			&quot;func&quot;       :self.CMD_BUILD_THINK,
+		},
+		&quot;AUTO_CONTINUE&quot;:{
+			&quot;name&quot;       :&quot;Auto Continue&quot;,
+			&quot;description&quot;:&quot;Enable or disable auto-continue (re-enter AI loop when plan tasks remain)&quot;,
+			&quot;regex&quot;      :r&quot;^!AUTO_CONTINUE(\s+(true|false))?$&quot;,
+			&quot;usage&quot;      :&quot;!AUTO_CONTINUE [true|false]&quot;,
+			&quot;func&quot;       :self.CMD_AUTO_CONTINUE,
+		},
+		&quot;TOOLS&quot;:{
+			&quot;name&quot;       :&quot;Tools&quot;,
+			&quot;description&quot;:&quot;Show tool allow/disallow status.&quot;,
+			&quot;regex&quot;      :r&quot;^!TOOLS(\s+(ALLOWED|DISALLOWED))?$&quot;,
+			&quot;usage&quot;      :&quot;!TOOLS [ALLOWED|DISALLOWED]&quot;,
+			&quot;func&quot;       :self.CMD_TOOLS,
+		},
+		&quot;TOOL&quot;:{
+			&quot;name&quot;       :&quot;Tool Allow/Disallow&quot;,
+			&quot;description&quot;:&quot;Allow or disallow a specific tool.&quot;,
+			&quot;regex&quot;      :r&quot;^!TOOL\s+(ALLOW|DISALLOW)\s+(\S+)$&quot;,
+			&quot;usage&quot;      :&quot;!TOOL ALLOW|DISALLOW &lt;toolName&gt;&quot;,
+			&quot;func&quot;       :self.CMD_TOOL,
+		},
+	}
+
+	#</pre></details></div>
+<div class="api-entry" id="func-_sites_commands"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _sites_commands</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _sites_commands(self):
+	return {
+		&quot;SITE_LIST&quot;:{
+			&quot;name&quot;       :&quot;Site List&quot;,
+			&quot;description&quot;:&quot;List all websites with available JS support scripts.&quot;,
+			&quot;regex&quot;      :r&quot;^!SITE_LIST$&quot;,
+			&quot;usage&quot;      :&quot;!SITE_LIST&quot;,
+			&quot;func&quot;       :self.CMD_SITE_LIST,
+		},
+		&quot;SITE&quot;:{
+			&quot;name&quot;       :&quot;Site Info&quot;,
+			&quot;description&quot;:&quot;Show available scripts for a specific website domain. Usage: !SITE &lt;domain&gt; or !SITE &lt;url&gt;&quot;,
+			&quot;regex&quot;      :r&quot;^!SITE\s+.+$&quot;,
+			&quot;usage&quot;      :&quot;!SITE &lt;domain&gt;&quot;,
+			&quot;func&quot;       :self.CMD_SITE,
+		},
+		&quot;SITE_UPDATE&quot;:{
+			&quot;name&quot;       :&quot;Site Script Update&quot;,
+			&quot;description&quot;:&quot;Create or update a JS support script for a website. Usage: !SITE_UPDATE &lt;domain&gt; &lt;script_name&gt; [content or reads clipboard/file]&quot;,
+			&quot;regex&quot;      :r&quot;^!SITE_UPDATE\s+.+$&quot;,
+			&quot;usage&quot;      :&quot;!SITE_UPDATE &lt;domain&gt; &lt;script_name&gt;&quot;,
+			&quot;func&quot;       :self.CMD_SITE_UPDATE,
+		},
+	}
+
+	#</pre></details></div>
+<div class="api-entry" id="func-_plan_commands"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _plan_commands</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _plan_commands(self):
+	return {
+		&quot;PLAN_NEW&quot;:{
+			&quot;name&quot;       :&quot;New Plan&quot;,
+			&quot;description&quot;:&quot;Create a new plan. Supports :: or | to separate title and goal.&quot;,
+			&quot;regex&quot;      :r&quot;^!PLAN[_\s]+(NEW|CREATE)\b(\s+.*)?$&quot;,
+			&quot;usage&quot;      :&quot;!PLAN NEW &lt;title&gt; [:: goal] | !PLAN_CREATE &lt;title&gt; [:: goal]&quot;,
+			&quot;func&quot;       :self.CMD_PLAN_NEW,
+		},
+		&quot;PLAN_NEW_ALIAS&quot;:{
+			&quot;name&quot;       :&quot;New Plan (alias)&quot;,
+			&quot;description&quot;:&quot;Create a new plan (alias).&quot;,
+			&quot;regex&quot;      :r&quot;^!(CREATE_PLAN|NEW_PLAN|PLAN_CREATE|PLAN_NEW)(\s+.*)?$&quot;,
+			&quot;usage&quot;      :&quot;!CREATE_PLAN &lt;title&gt; [:: goal]&quot;,
+			&quot;func&quot;       :self.CMD_PLAN_NEW,
+		},
+		&quot;PLAN_ADD&quot;:{
+			&quot;name&quot;       :&quot;Add Task (plan)&quot;,
+			&quot;description&quot;:&quot;Add a task to the current plan.&quot;,
+			&quot;regex&quot;      :r&quot;^!PLAN[_\s]+ADD(\s+.*)?$&quot;,
+			&quot;usage&quot;      :&quot;!PLAN ADD &lt;instruction&gt; | !PLAN ADD &lt;title&gt; :: &lt;instruction&gt;&quot;,
+			&quot;func&quot;       :self.CMD_TASK_ADD,
+		},
+		&quot;TASK_ADD&quot;:{
+			&quot;name&quot;       :&quot;Add Task&quot;,
+			&quot;description&quot;:&quot;Add a task to the current plan.&quot;,
+			&quot;regex&quot;      :r&quot;^!TASK[_\s]+ADD(\s+.*)?$&quot;,
+			&quot;usage&quot;      :&quot;!TASK ADD &lt;instruction&gt; | !TASK ADD &lt;title&gt; :: &lt;instruction&gt;&quot;,
+			&quot;func&quot;       :self.CMD_TASK_ADD,
+		},
+		&quot;ADD&quot;:{
+			&quot;name&quot;       :&quot;Add Task (short)&quot;,
+			&quot;description&quot;:&quot;Add a task to the current plan (short alias).&quot;,
+			&quot;regex&quot;      :r&quot;^!ADD(\s+.*)?$&quot;,
+			&quot;usage&quot;      :&quot;!ADD &lt;instruction&gt; | !ADD &lt;title&gt; :: &lt;instruction&gt;&quot;,
+			&quot;func&quot;       :self.CMD_TASK_ADD,
+		},
+		&quot;PLAN&quot;:{
+			&quot;name&quot;       :&quot;Plan&quot;,
+			&quot;description&quot;:&quot;View or modify plan status. Use NEXT to advance the current task, LIST to see all plans, CLEAR/DELETE/RESET to remove, DONE to finalize.&quot;,
+			&quot;regex&quot;      :r&quot;^!PLAN(\s+[A-Za-z]+)?(\s+[\d\.]+)?$&quot;,
+			&quot;usage&quot;      :&quot;!PLAN [PREVIEW|VIEW|TASKS|STATUS|LIST|NEXT|CLEAR|DELETE|RESET|DONE]&quot;,
+			&quot;func&quot;       :self.CMD_PLAN,
+		},
+		&quot;START_BUILD&quot;:{
+			&quot;name&quot;       :&quot;Start Build&quot;,
+			&quot;description&quot;:&quot;Start building from current draft or specific plan by ID.&quot;,
+			&quot;regex&quot;      :r&quot;^!START_BUILD(\s+[\d\.]+)?$&quot;,
+			&quot;usage&quot;      :&quot;!START_BUILD [planId]&quot;,
+			&quot;func&quot;       :self.CMD_START_BUILD,
+		},
+	}
+
+	#</pre></details></div>
+<div class="api-entry" id="func-_timers_commands"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _timers_commands</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _timers_commands(self):
+	return {
+		&quot;TIMER_ONCE&quot;:{
+			&quot;name&quot;       :&quot;Timer Once&quot;,
+			&quot;description&quot;:&quot;Set a one-shot timer. Fires after delay, injects text into chat.&quot;,
+			&quot;regex&quot;      :r&quot;^!TIMER_ONCE\s+\S+&quot;,
+			&quot;usage&quot;      :&quot;!TIMER_ONCE &lt;time&gt; [text after newline]&quot;,
+			&quot;func&quot;       :self.CMD_TIMER_ONCE,
+		},
+		&quot;TIMER_REPEAT&quot;:{
+			&quot;name&quot;       :&quot;Timer Repeat&quot;,
+			&quot;description&quot;:&quot;Set a repeat timer. Fires N times at interval, injects text each time.&quot;,
+			&quot;regex&quot;      :r&quot;^!TIMER_REPEAT\s+\d+\s+\S+&quot;,
+			&quot;usage&quot;      :&quot;!TIMER_REPEAT &lt;count&gt; &lt;interval&gt; [text after newline]&quot;,
+			&quot;func&quot;       :self.CMD_TIMER_REPEAT,
+		},
+		&quot;TIMER_LOOP&quot;:{
+			&quot;name&quot;       :&quot;Timer Loop&quot;,
+			&quot;description&quot;:&quot;Set a loop timer. Fires at interval until stopped.&quot;,
+			&quot;regex&quot;      :r&quot;^!TIMER_LOOP(\s+\S+(\s+\S+)?)?&quot;,
+			&quot;usage&quot;      :&quot;!TIMER_LOOP [delay] [duration] [text after newline]&quot;,
+			&quot;func&quot;       :self.CMD_TIMER_LOOP,
+		},
+		&quot;TIMER_STOP&quot;:{
+			&quot;name&quot;       :&quot;Timer Stop&quot;,
+			&quot;description&quot;:&quot;Cancel a specific timer by index, or all if no index given.&quot;,
+			&quot;regex&quot;      :r&quot;^!TIMER_STOP(\s+\d+)?$&quot;,
+			&quot;usage&quot;      :&quot;!TIMER_STOP [index]&quot;,
+			&quot;func&quot;       :self.CMD_TIMER_STOP,
+		},
+		&quot;TIMER_LIST&quot;:{
+			&quot;name&quot;       :&quot;Timer List&quot;,
+			&quot;description&quot;:&quot;List all active timers with details.&quot;,
+			&quot;regex&quot;      :r&quot;^!TIMER_LIST$&quot;,
+			&quot;usage&quot;      :&quot;!TIMER_LIST&quot;,
+			&quot;func&quot;       :self.CMD_TIMER_LIST,
+		},
+	}
+
+	#</pre></details></div>
+<div class="api-entry" id="func-_workers_commands"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _workers_commands</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _workers_commands(self):
+	return {
+		&quot;WORKERS&quot;:{
+			&quot;name&quot;       :&quot;Workers&quot;,
+			&quot;description&quot;:&quot;List connected orchestra workers and their status.&quot;,
+			&quot;regex&quot;      :r&quot;^!WORKERS$&quot;,
+			&quot;usage&quot;      :&quot;!WORKERS&quot;,
+			&quot;func&quot;       :self.CMD_WORKERS,
+		},
+		&quot;DISPATCH&quot;:{
+			&quot;name&quot;       :&quot;Dispatch&quot;,
+			&quot;description&quot;:&quot;Dispatch pending tasks to orchestra workers.&quot;,
+			&quot;regex&quot;      :r&quot;^!DISPATCH$&quot;,
+			&quot;usage&quot;      :&quot;!DISPATCH&quot;,
+			&quot;func&quot;       :self.CMD_DISPATCH,
+		},
+		&quot;PLAN_WORKER&quot;:{
+			&quot;name&quot;       :&quot;Plan Worker&quot;,
+			&quot;description&quot;:&quot;Set or show which worker handles planning. Use &#x27;off&#x27; to plan locally.&quot;,
+			&quot;regex&quot;      :r&quot;^!PLAN_WORKER(\s+\S+)?$&quot;,
+			&quot;usage&quot;      :&quot;!PLAN_WORKER &lt;name|off&gt;&quot;,
+			&quot;func&quot;       :self.CMD_PLAN_WORKER,
+		},
+	}</pre></details></div></section></div><footer>Generated by <b>kosgendoc v1.0.0</b> on 2026-12-12 02:04:16</footer><button id="back-to-top" title="Back to top">&#8657;</button><script>
+(function(){
+  var KEY='kosgendoc-theme';
+  var THEMES=['dark','light','contrast'];
+  function curTheme(){return document.documentElement.getAttribute('data-theme');}
+  function apply(t){
+    t=THEMES.indexOf(t)>-1?t:null;
+    if(t){document.documentElement.setAttribute('data-theme',t);
+      try{localStorage.setItem(KEY,t);}catch(e){}}
+    else{document.documentElement.removeAttribute('data-theme');
+      try{localStorage.removeItem(KEY);}catch(e){}}
+  }
+  var saved=null;
+  try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved){
+    var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+    saved=dark?'dark':'light';
+  }
+  apply(saved);
+  var sel=document.querySelector('#theme-select');
+  if(sel){
+    sel.value=THEMES.indexOf(curTheme())>-1?curTheme():'light';
+    sel.addEventListener('change',function(){apply(sel.value);});
+  }
+})();
+
+(function(){
+  function openFullscreen(pre){
+    if(!pre)return;
+    var code=pre.innerHTML;
+    var overlay=document.createElement('div');
+    overlay.className='src-fs-overlay';
+    overlay.innerHTML=
+      '<div class="src-fs-inner">'
+      +'<div class="src-fs-bar"><span>Source</span>'
+      +'<button type="button" class="src-fs-close" title="Close">&#x2715;</button>'
+      +'</div>'
+      +'<pre class="src-fs">'+code+'</pre>'
+      +'</div>';
+    document.body.appendChild(overlay);
+    overlay.querySelector('.src-fs-close').addEventListener('click',function(){overlay.remove();});
+    overlay.addEventListener('click',function(e){if(e.target===overlay){overlay.remove();}});
+    document.addEventListener('keydown',function(k){if(k.key==='Escape'){overlay.remove();}}, {once:true});
+  }
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('.src-fs-btn');
+    if(btn){
+      e.preventDefault();
+      e.stopPropagation();
+      var dl=btn.closest('details');
+      var pre=dl?dl.querySelector('pre.src'):null;
+      openFullscreen(pre);
+    }
+  });
+})();
+(function(){var b=document.getElementById("back-to-top");if(!b){return;}var vis=false;function up(){var s=window.scrollY||document.documentElement.scrollTop;var v=s>1000;if(v!==vis){vis=v;b.classList.toggle("visible",v);}}window.addEventListener("scroll",up,{passive:true});up();b.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});})();</script></body></html>

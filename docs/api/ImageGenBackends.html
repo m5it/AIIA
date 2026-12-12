@@ -1,0 +1,443 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Module: ImageGenBackends</title><style>
+:root{--bg:#111827;--card:#1f2937;--bar:#374151;--tx:#e5e7eb;--mut:#9ca3af;
+--hl:#f59e0b;--code:#0d1117;--search:#1e293b;--add:#86efac;--rem:#fca5a5;--upd:#facc15;
+--src-tx:#d1d5db;--diff-before-bg:#3b1f1f;--diff-before-tx:#fca5a5;--diff-after-bg:#123b26;--diff-after-tx:#86efac}
+[data-theme="light"]{--bg:#f9fafb;--card:#ffffff;--bar:#e5e7eb;--tx:#111827;
+--mut:#6b7280;--hl:#b45309;--code:#f3f4f6;--search:#f3f4f6;--add:#15803d;--rem:#b91c1c;--upd:#92400e;
+--src-tx:#374151;--diff-before-bg:#fee2e2;--diff-before-tx:#b91c1c;--diff-after-bg:#dcfce7;--diff-after-tx:#15803d}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{font:16px/1.6 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx)}
+.wrap{max-width:960px;margin:0 auto;padding:0 1.5rem 4rem}
+nav{position:sticky;top:0;background:var(--card);padding:.6rem 1.5rem;
+display:flex;gap:1.2rem;z-index:10;border-bottom:1px solid var(--bar)}
+nav a{color:var(--mut);text-decoration:none;font-weight:600}
+nav a:hover{color:var(--hl)}
+nav a.nav-home{color:var(--hl);font-weight:700}
+header{text-align:center;padding:2rem 0 1.5rem}
+header h1{font-size:2.4rem;color:var(--hl)}
+header p{color:var(--mut);margin-top:.4rem}
+.badge{display:inline-block;padding:.2rem .7rem;border-radius:999px;
+font-size:.78rem;margin:.2rem .15rem 0;font-weight:600;color:#111}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem 1.4rem;
+ margin:.9rem 0 0}
+.stat{text-align:center}
+.stat b{display:block;font-size:1.5rem;color:var(--hl);font-weight:700}
+.stat span{font-size:.7rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}.stat a{display:block;font-size:1.5rem;color:var(--hl);font-weight:700;text-decoration:none}.stat a:hover{color:#fbbf24}
+.section-label{font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.4rem}.link-grid{display:flex;flex-wrap:wrap;gap:.4rem}.link-badge{display:inline-block;padding:.2rem .6rem;border:1px solid var(--bar);border-radius:6px;background:var(--card);color:var(--tx);text-decoration:none;font-size:.85em}.link-badge:hover{border-color:var(--hl);color:var(--hl)}
+section{margin:2.2rem 0}
+h2{font-size:1.35rem;margin-bottom:.9rem}
+h3{font-size:1.1rem;margin:.8rem 0 .3rem}
+pre,code{background:var(--code);padding:.35rem .55rem;border-radius:6px;
+font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+code{color:var(--hl)}
+table{width:100%;border-collapse:collapse;margin:.6rem 0}
+th,td{padding:.55rem .8rem;text-align:left;border-bottom:1px solid var(--bar)}
+th{background:var(--bar)}
+.tree{background:var(--code);padding:1rem;border-radius:6px;
+font:.88em ui-monospace,monospace;white-space:pre;max-height:30vh;overflow:auto}
+.api-entry{border:1px solid var(--bar);border-radius:8px;
+padding:1rem 1.2rem;margin:1rem 0;background:var(--card)}
+.search-box{max-width:640px;margin:1.5rem auto}
+.search-input{position:relative}
+.search-input input{width:100%;display:block;padding:.7rem 1rem .7rem 3.3rem;
+background:var(--search);border:1px solid var(--bar);border-radius:8px;
+color:var(--tx);font-size:1rem;outline:none}
+.search-input input:focus{border-color:var(--hl)}
+.search-input .search-ico{position:absolute;left:.7rem;top:50%;
+transform:translateY(-50%);color:var(--mut);font-size:.85em;
+pointer-events:none;white-space:nowrap}
+.search-results{color:var(--mut);font-size:.85rem;margin-top:.4rem}
+/* icon & results handled above */
+.hidden{display:none}
+.lang-dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;
+margin-right:.4rem;vertical-align:middle}
+.change-banner{background:var(--card);border:1px solid var(--bar);
+border-radius:8px;padding:1rem 1.2rem;margin:1.2rem auto;max-width:760px}
+.change-list{list-style:none;padding:0}
+.change{display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;background:var(--card);
+border:1px solid var(--bar);border-radius:8px;margin:.4rem 0;font-size:.95em;flex-wrap:wrap}
+.change-icon{min-width:1ch}
+.change-kind{font-weight:700;min-width:11ch}
+.change-path{color:var(--mut);font:.8em ui-monospace,monospace}
+.change-symbol{color:var(--tx);font-weight:600}
+.change-detail{color:var(--mut);font-size:.9em}
+.change-group{font-weight:700;margin:.4rem 0}
+.change-group b{color:var(--hl)}.vrow{border:1px solid var(--bar);border-radius:8px;background:var(--card);padding:.6rem .8rem;margin:.4rem 0}.vrow-top{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.vrow-delta{color:var(--mut);font-size:.85em;margin-top:.2rem}.v-badge{display:inline-block;padding:.1rem .5rem;border-radius:999px;font-size:.75em;font-weight:700}.v-link{color:var(--hl);font-size:.85em;text-decoration:none}.v-link:hover{color:#fbbf24}
+.diff{margin-top:.35rem}
+.diff-row{font:.85em ui-monospace,monospace;padding:.2rem .5rem;border-radius:6px;
+overflow-x:auto;max-width:100%}
+.diff-row.before{background:var(--diff-before-bg);color:var(--diff-before-tx)}
+.diff-row.after{background:var(--diff-after-bg);color:var(--diff-after-tx)}
+/* Source blocks */
+.src-details{border:1px solid var(--bar);border-radius:8px;background:var(--card)}
+.src-details summary{padding:.4rem .8rem;font-size:.95em}
+.src{margin:0;max-height:40vh;overflow:auto;background:var(--code);color:var(--src-tx)}
+.src-index{border:1px solid var(--bar);border-radius:8px;background:var(--card);
+ margin:.4rem 0;max-width:100%}
+.src-index summary{padding:.4rem .8rem;font-size:.95em;cursor:pointer;
+ font-weight:600;color:var(--hl);user-select:none}
+.src-fs-btn{background:var(--bar);color:var(--hl);border:1px solid var(--bar);border-radius:6px;padding:0 .4rem;font-size:.8em;cursor:pointer;margin-left:.5rem}
+.src-fs-btn:hover{background:var(--hl);color:#111}
+.src-fs-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:flex;padding:1rem}
+.src-fs-inner{position:relative;width:100%;height:100%;background:var(--card);border:1px solid var(--bar);border-radius:8px;display:flex;flex-direction:column;overflow:hidden}
+.src-fs-bar{display:flex;justify-content:space-between;align-items:center;padding:.4rem .8rem;border-bottom:1px solid var(--bar)}
+.src-fs-close{cursor:pointer;background:var(--bar);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.2rem .7rem;font-size:.9em}
+.src-fs-close:hover{background:var(--hl);color:#111}
+ .src-fs{flex:1;overflow:auto;background:var(--code);color:var(--src-tx);margin:0;padding:.6rem;font:.9em ui-monospace,Menlo,monospace}
+ footer{text-align:center;color:var(--mut);font-size:.72rem;padding:1.4rem 0 1.6rem;letter-spacing:.04em}
+ footer b{color:var(--hl);font-weight:700}
+#back-to-top{position:fixed;right:1.2rem;bottom:1.2rem;z-index:1000;width:42px;height:42px;border-radius:50%;border:1px solid var(--bar);background:var(--card);color:var(--tx);font-size:1.1em;line-height:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,.25);opacity:0;transform:translateY(20px);transition:opacity .25s,transform .25s;pointer-events:none}#back-to-top.visible{opacity:1;transform:translateY(0);pointer-events:auto}#back-to-top:hover{color:var(--hl);border-color:var(--hl)}</style></head><body><nav><a href="/" class="nav-home">Home</a><a href="../index.html">← Index</a><a href="../api.html">API</a><a href="../readme.html">README</a><a href="../changes.html">Changes</a><a href="../versions.html">Versions</a><select id="theme-select" title="Theme" style="background:var(--card);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.25rem .4rem;font-size:.85em;margin-left:.4rem;"><option value="dark">Dark</option><option value="light">Light</option><option value="contrast">Contrast</option></select></nav><div class="wrap"><header><h1><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON ImageGenBackends</h1><p>src/ImageGenBackends.py</p><p class="doc">Try each configured image backend in order until one produces an image.
+
+	Chain: primary (from AI_IMAGE_BACKEND / AI_BACKEND) → the other remote
+	backend → local diffusers. Returns a PIL Image, an error string, or None.</p></header><section><div class="section-label">Types (0)</div></section><section><div class="section-label">Functions (9)</div><div class="api-entry" id="func-generate_image"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON generate_image</h3><p class="doc">Try each configured image backend in order until one produces an image.
+
+	Chain: primary (from AI_IMAGE_BACKEND / AI_BACKEND) → the other remote
+	backend → local diffusers. Returns a PIL Image, an error string, or None.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def generate_image(model, prompt, width, height, steps, seed, handle, explicit_model=False):
+	&quot;&quot;&quot;Try each configured image backend in order until one produces an image.
+
+	Chain: primary (from AI_IMAGE_BACKEND / AI_BACKEND) → the other remote
+	backend → local diffusers. Returns a PIL Image, an error string, or None.&quot;&quot;&quot;
+	img = None
+	attempted = []
+	for backend in _resolve_image_backends(handle):
+		attempted.append(backend)
+		if backend == &#x27;vllm&#x27;:
+			print(&quot;GenerateImage: trying vLLM-Omni backend...&quot;)
+			img = _generate_vllm(model, prompt, width, height, steps, seed, handle, explicit_model)
+		elif backend == &#x27;ollama&#x27;:
+			print(&quot;GenerateImage: trying Ollama backend...&quot;)
+			img = _generate_ollama(model, prompt, width, height, steps, seed)
+		else:
+			print(&quot;GenerateImage: trying local diffusers backend...&quot;)
+			img = _generate_diffusers(model, prompt, width, height, steps, seed)
+		if img is not None and not isinstance(img, str):
+			break
+
+	if img is None:
+		return &quot;Image generation failed — tried backends: {}&quot;.format(&quot;, &quot;.join(attempted))
+	if isinstance(img, str):
+		return img
+	return img
+
+
+# ---------------------------------------------------------------------------
+# Backend resolution
+# ---------------------------------------------------------------------------</pre></details></div>
+<div class="api-entry" id="func-_resolve_image_backends"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _resolve_image_backends</h3><p class="doc">Return the ordered list of image-generation backends to try.
+
+	Primary comes from AI_IMAGE_BACKEND ("auto" follows AI_BACKEND), then the
+	other remote backend as a cross-backend fallback, then local diffusers.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _resolve_image_backends(handle):
+	&quot;&quot;&quot;Return the ordered list of image-generation backends to try.
+
+	Primary comes from AI_IMAGE_BACKEND (&quot;auto&quot; follows AI_BACKEND), then the
+	other remote backend as a cross-backend fallback, then local diffusers.&quot;&quot;&quot;
+	chat_backend = (handle.Options.get(&#x27;AI_BACKEND&#x27;) if handle else &#x27;ollama&#x27;) or &#x27;ollama&#x27;
+	chat_backend = chat_backend.lower()
+	image_backend = (handle.Options.get(&#x27;AI_IMAGE_BACKEND&#x27;) if handle else &#x27;auto&#x27;) or &#x27;auto&#x27;
+	image_backend = image_backend.lower()
+	if image_backend not in (&#x27;auto&#x27;, &#x27;ollama&#x27;, &#x27;vllm&#x27;, &#x27;local&#x27;):
+		image_backend = &#x27;auto&#x27;
+
+	if image_backend == &#x27;auto&#x27;:
+		primary = chat_backend if chat_backend in (&#x27;ollama&#x27;, &#x27;vllm&#x27;) else &#x27;ollama&#x27;
+	else:
+		primary = image_backend
+
+	if primary == &#x27;local&#x27;:
+		return [&#x27;local&#x27;]
+
+	chain = [primary]
+	chain.append(&#x27;vllm&#x27; if primary == &#x27;ollama&#x27; else &#x27;ollama&#x27;)
+	chain.append(&#x27;local&#x27;)
+	return chain
+
+
+# ---------------------------------------------------------------------------
+# Backends
+# ---------------------------------------------------------------------------</pre></details></div>
+<div class="api-entry" id="func-_generate_vllm"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _generate_vllm</h3><p class="doc">Generate via a vLLM-Omni image server (OpenAI DALL-E compatible API).
+
+	Endpoints: POST {VLLM_HOST}/images/generations. Each vLLM-Omni instance
+	serves a single diffusion model, so `model` is only sent when the user
+	explicitly requested one (mismatched names 400). Returns PIL Image on
+	success or None on failure (caller falls through to the next backend).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _generate_vllm(model, prompt, width, height, steps, seed, handle, explicit_model=False):
+	&quot;&quot;&quot;Generate via a vLLM-Omni image server (OpenAI DALL-E compatible API).
+
+	Endpoints: POST {VLLM_HOST}/images/generations. Each vLLM-Omni instance
+	serves a single diffusion model, so `model` is only sent when the user
+	explicitly requested one (mismatched names 400). Returns PIL Image on
+	success or None on failure (caller falls through to the next backend).&quot;&quot;&quot;
+	try:
+		import requests
+		host = (handle.Options.get(&#x27;VLLM_HOST&#x27;) if handle else &#x27;&#x27;) or &#x27;http://localhost:8000/v1&#x27;
+		api_key = handle.Options.get(&#x27;VLLM_API_KEY&#x27;) if handle else &#x27;&#x27;
+		timeout = (handle.Options.get(&#x27;VLLM_TIMEOUT&#x27;) if handle else None) or 120
+
+		headers = {&#x27;Content-Type&#x27;: &#x27;application/json&#x27;}
+		if api_key:
+			headers[&#x27;Authorization&#x27;] = &#x27;Bearer {}&#x27;.format(api_key)
+
+		body = {
+			&#x27;prompt&#x27;: prompt,
+			&#x27;size&#x27;: &#x27;{}x{}&#x27;.format(width, height),
+			&#x27;n&#x27;: 1,
+			&#x27;response_format&#x27;: &#x27;b64_json&#x27;,
+		}
+		if explicit_model:
+			body[&#x27;model&#x27;] = model
+		if steps is not None:
+			body[&#x27;num_inference_steps&#x27;] = steps
+		if seed is not None:
+			body[&#x27;seed&#x27;] = seed
+
+		resp = requests.post(
+			host.rstrip(&#x27;/&#x27;) + &#x27;/images/generations&#x27;,
+			json=body, headers=headers, timeout=timeout)
+		resp.raise_for_status()
+		items = resp.json().get(&#x27;data&#x27;) or []
+		if not items:
+			return None
+		b64 = items[0].get(&#x27;b64_json&#x27;)
+		if not b64:
+			return None
+		img = PILImage.open(BytesIO(base64.b64decode(b64)))
+		if img.mode in (&#x27;RGBA&#x27;, &#x27;LA&#x27;, &#x27;P&#x27;):
+			img = img.convert(&#x27;RGBA&#x27;)
+		return img
+	except Exception as e:
+		print(&quot;  vLLM image generation failed: {}&quot;.format(e))
+		return None</pre></details></div>
+<div class="api-entry" id="func-_generate_ollama"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _generate_ollama</h3><p class="doc">Try generating via Ollama Client.generate(). Returns PIL Image or None on failure.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _generate_ollama(model, prompt, width, height, steps, seed):
+	&quot;&quot;&quot;Try generating via Ollama Client.generate(). Returns PIL Image or None on failure.&quot;&quot;&quot;
+	# Ollama diffusion models require MLX (Apple) — skip on Linux, go straight to diffusers
+	if sys.platform.startswith(&#x27;linux&#x27;):
+		return None
+	# Stop any loaded ollama model that differs from the gen model (free GPU memory)
+	try:
+		import subprocess
+		r = subprocess.run([&#x27;ollama&#x27;, &#x27;ps&#x27;], capture_output=True, text=True, timeout=10)
+		if r.returncode == 0:
+			for line in r.stdout.strip().split(&#x27;\n&#x27;)[1:]:
+				parts = line.split()
+				if parts and parts[0] and parts[0] != model:
+					subprocess.run([&#x27;ollama&#x27;, &#x27;stop&#x27;, parts[0]], capture_output=True, timeout=10)
+					print(&quot;  Freed memory: stopped {}&quot;.format(parts[0]))
+	except Exception:
+		pass
+
+	try:
+		from ollama import Client
+		gen_options = {}
+		if seed is not None:
+			gen_options[&#x27;seed&#x27;] = seed
+		client = Client()
+		res = client.generate(
+			model=model,
+			prompt=prompt,
+			width=width,
+			height=height,
+			steps=steps,
+			options=gen_options if gen_options else None,
+		)
+	except Exception:
+		return None  # fall through to diffusers
+
+	if not res.image:
+		return None  # text response — not an image
+
+	try:
+		img_data = base64.b64decode(res.image)
+		img = PILImage.open(BytesIO(img_data))
+		if img.mode in (&#x27;RGBA&#x27;, &#x27;LA&#x27;, &#x27;P&#x27;):
+			img = img.convert(&#x27;RGBA&#x27;)
+		return img
+	except Exception:
+		return None</pre></details></div>
+<div class="api-entry" id="func-_generate_diffusers"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _generate_diffusers</h3><p class="doc">Fallback image generation via HuggingFace diffusers (Linux-compatible).
+	Returns PIL Image on success, or error string on failure.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _generate_diffusers(model, prompt, width, height, steps, seed):
+	&quot;&quot;&quot;Fallback image generation via HuggingFace diffusers (Linux-compatible).
+	Returns PIL Image on success, or error string on failure.&quot;&quot;&quot;
+	hf_model, err = _map_hf_model(model)
+	if err:
+		return err
+	pipe, err = _ensure_pipeline(hf_model)
+	if err:
+		return err
+
+	try:
+		import torch
+		generator = torch.Generator(device=&quot;cpu&quot;).manual_seed(seed) if seed is not None else None
+		result = pipe(
+			prompt=prompt,
+			width=width,
+			height=height,
+			num_inference_steps=steps or 4,
+			generator=generator,
+		)
+		img = result.images[0]
+		if img.mode in (&#x27;RGBA&#x27;, &#x27;LA&#x27;, &#x27;P&#x27;):
+			img = img.convert(&#x27;RGBA&#x27;)
+		return img
+	except Exception as e:
+		return &quot;Diffusers inference failed: {}&quot;.format(e)</pre></details></div>
+<div class="api-entry" id="func-_map_hf_model"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _map_hf_model</h3><p class="doc">Map an Ollama-style model name to a HuggingFace model ID.
+	Returns (hf_model, None) or (None, error_string).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _map_hf_model(model):
+	&quot;&quot;&quot;Map an Ollama-style model name to a HuggingFace model ID.
+	Returns (hf_model, None) or (None, error_string).&quot;&quot;&quot;
+	# Map Ollama model names to HuggingFace model IDs
+	# Note: black-forest-labs/FLUX.1-schnell is gated (requires HF login)
+	# Using open Stability AI models instead
+	HF_MODEL_MAP = {
+		&#x27;x/flux2-klein&#x27;: &#x27;stabilityai/sdxl-turbo&#x27;,
+		&#x27;x/z-image-turbo&#x27;: &#x27;stabilityai/sdxl-turbo&#x27;,
+		&#x27;flux-schnell&#x27;: &#x27;stabilityai/sdxl-turbo&#x27;,
+		&#x27;sdxl-turbo&#x27;: &#x27;stabilityai/sdxl-turbo&#x27;,
+	}
+	clean_model = model.split(&#x27;:&#x27;)[0]  # strip :latest etc.
+	hf_model = HF_MODEL_MAP.get(clean_model, clean_model)
+	if &#x27;/&#x27; not in hf_model:
+		return None, (&quot;Model &#x27;{}&#x27; not recognized for diffusers backend. &quot;
+			&quot;Use a HuggingFace model ID (e.g. &#x27;black-forest-labs/FLUX.1-schnell&#x27;)&quot;.format(model))
+	return hf_model, None</pre></details></div>
+<div class="api-entry" id="func-_ensure_pipeline"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _ensure_pipeline</h3><p class="doc">Load the diffusers pipeline for hf_model, reusing the cached
+	instance. Returns (pipe, None) or (None, error_string).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _ensure_pipeline(hf_model):
+	&quot;&quot;&quot;Load the diffusers pipeline for hf_model, reusing the cached
+	instance. Returns (pipe, None) or (None, error_string).&quot;&quot;&quot;
+	global _diffusers_pipeline, _diffusers_pipeline_model
+	try:
+		import torch
+		from diffusers import DiffusionPipeline
+	except ImportError:
+		return None, (&quot;diffusers backend not available. Install with:\n&quot;
+			&quot;  pip install diffusers torch transformers accelerate&quot;)
+
+	# Reuse cached pipeline if same model
+	if _diffusers_pipeline is None or _diffusers_pipeline_model != hf_model:
+		_diffusers_pipeline = None
+		_diffusers_pipeline_model = None
+		print(&quot;Loading diffusers pipeline: {} ...&quot;.format(hf_model))
+		try:
+			dtype = torch.float16 if torch.cuda.is_available() else torch.float32
+			pipe = DiffusionPipeline.from_pretrained(hf_model, torch_dtype=dtype)
+			if torch.cuda.is_available():
+				pipe = pipe.to(&quot;cuda&quot;)
+			_diffusers_pipeline = pipe
+			_diffusers_pipeline_model = hf_model
+		except Exception as e:
+			return None, &quot;Failed to load diffusers model &#x27;{}&#x27;: {}&quot;.format(hf_model, e)
+	return _diffusers_pipeline, None
+
+
+# ---------------------------------------------------------------------------
+# Save &amp; inject helper
+# ---------------------------------------------------------------------------</pre></details></div>
+<div class="api-entry" id="func-_save_and_inject"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _save_and_inject</h3><p class="doc">Save PIL Image to workout/, inject into conversation, return result string.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _save_and_inject(img, model, original_prompt, output, handle):
+	&quot;&quot;&quot;Save PIL Image to workout/, inject into conversation, return result string.&quot;&quot;&quot;
+	# Determine output filename
+	if output:
+		out_name = output
+		# Strip workout/ prefix to prevent path duplication
+		if out_name.startswith(&#x27;workout/&#x27;):
+			out_name = out_name[len(&#x27;workout/&#x27;):]
+	else:
+		ts = datetime.now().strftime(&#x27;%Y%m%d_%H%M%S&#x27;)
+		uid = uuid.uuid4().hex[:8]
+		out_name = &quot;gen_{}_{}.png&quot;.format(ts, uid)
+
+	# Ensure workout/ directory exists (always cwd-relative)
+	workout_dir = &#x27;workout&#x27;
+	os.makedirs(workout_dir, exist_ok=True)
+
+	out_path = os.path.join(workout_dir, out_name)
+
+	# Save image (PNG by default, or match extension if user provided one)
+	fmt = _guess_save_format(out_name)
+	img.save(out_path, fmt)
+	file_size = os.path.getsize(out_path)
+
+	# Encode saved image for conversation injection
+	with open(out_path, &#x27;rb&#x27;) as f:
+		b64_inject = base64.b64encode(f.read()).decode(&#x27;utf-8&#x27;)
+
+	# Inject into conversation as a user message
+	content = &quot;Generated image: {} ({}x{}, prompt: &#x27;{}&#x27;)&quot;.format(
+		out_name, img.width, img.height, original_prompt[:200])
+	if handle:
+		handle.Response(&#x27;user&#x27;, {
+			&#x27;content&#x27;: content,
+			&#x27;images&#x27;: [b64_inject],
+		})
+
+	return (
+		&quot;Image generated: {}\n&quot;
+		&quot;  Model: {}\n&quot;
+		&quot;  Dimensions: {}x{}\n&quot;
+		&quot;  File: {}\n&quot;
+		&quot;  Size: {} bytes\n&quot;
+		&quot;  Prompt: {}&quot;.format(out_name, model, img.width, img.height, out_path, file_size, original_prompt)
+	)</pre></details></div>
+<div class="api-entry" id="func-_guess_save_format"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _guess_save_format</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _guess_save_format(filename):
+	ext = os.path.splitext(filename)[1].lower()
+	return {
+		&#x27;.jpg&#x27;: &#x27;JPEG&#x27;, &#x27;.jpeg&#x27;: &#x27;JPEG&#x27;,
+		&#x27;.png&#x27;: &#x27;PNG&#x27;,
+		&#x27;.webp&#x27;: &#x27;WebP&#x27;,
+		&#x27;.bmp&#x27;: &#x27;BMP&#x27;,
+		&#x27;.gif&#x27;: &#x27;GIF&#x27;,
+		&#x27;.tiff&#x27;: &#x27;TIFF&#x27;, &#x27;.tif&#x27;: &#x27;TIFF&#x27;,
+	}.get(ext, &#x27;PNG&#x27;)</pre></details></div></section></div><footer>Generated by <b>kosgendoc v1.0.0</b> on 2026-12-12 02:04:16</footer><button id="back-to-top" title="Back to top">&#8657;</button><script>
+(function(){
+  var KEY='kosgendoc-theme';
+  var THEMES=['dark','light','contrast'];
+  function curTheme(){return document.documentElement.getAttribute('data-theme');}
+  function apply(t){
+    t=THEMES.indexOf(t)>-1?t:null;
+    if(t){document.documentElement.setAttribute('data-theme',t);
+      try{localStorage.setItem(KEY,t);}catch(e){}}
+    else{document.documentElement.removeAttribute('data-theme');
+      try{localStorage.removeItem(KEY);}catch(e){}}
+  }
+  var saved=null;
+  try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved){
+    var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+    saved=dark?'dark':'light';
+  }
+  apply(saved);
+  var sel=document.querySelector('#theme-select');
+  if(sel){
+    sel.value=THEMES.indexOf(curTheme())>-1?curTheme():'light';
+    sel.addEventListener('change',function(){apply(sel.value);});
+  }
+})();
+
+(function(){
+  function openFullscreen(pre){
+    if(!pre)return;
+    var code=pre.innerHTML;
+    var overlay=document.createElement('div');
+    overlay.className='src-fs-overlay';
+    overlay.innerHTML=
+      '<div class="src-fs-inner">'
+      +'<div class="src-fs-bar"><span>Source</span>'
+      +'<button type="button" class="src-fs-close" title="Close">&#x2715;</button>'
+      +'</div>'
+      +'<pre class="src-fs">'+code+'</pre>'
+      +'</div>';
+    document.body.appendChild(overlay);
+    overlay.querySelector('.src-fs-close').addEventListener('click',function(){overlay.remove();});
+    overlay.addEventListener('click',function(e){if(e.target===overlay){overlay.remove();}});
+    document.addEventListener('keydown',function(k){if(k.key==='Escape'){overlay.remove();}}, {once:true});
+  }
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('.src-fs-btn');
+    if(btn){
+      e.preventDefault();
+      e.stopPropagation();
+      var dl=btn.closest('details');
+      var pre=dl?dl.querySelector('pre.src'):null;
+      openFullscreen(pre);
+    }
+  });
+})();
+(function(){var b=document.getElementById("back-to-top");if(!b){return;}var vis=false;function up(){var s=window.scrollY||document.documentElement.scrollTop;var v=s>1000;if(v!==vis){vis=v;b.classList.toggle("visible",v);}}window.addEventListener("scroll",up,{passive:true});up();b.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});})();</script></body></html>

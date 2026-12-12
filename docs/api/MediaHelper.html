@@ -1,0 +1,481 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Module: MediaHelper</title><style>
+:root{--bg:#111827;--card:#1f2937;--bar:#374151;--tx:#e5e7eb;--mut:#9ca3af;
+--hl:#f59e0b;--code:#0d1117;--search:#1e293b;--add:#86efac;--rem:#fca5a5;--upd:#facc15;
+--src-tx:#d1d5db;--diff-before-bg:#3b1f1f;--diff-before-tx:#fca5a5;--diff-after-bg:#123b26;--diff-after-tx:#86efac}
+[data-theme="light"]{--bg:#f9fafb;--card:#ffffff;--bar:#e5e7eb;--tx:#111827;
+--mut:#6b7280;--hl:#b45309;--code:#f3f4f6;--search:#f3f4f6;--add:#15803d;--rem:#b91c1c;--upd:#92400e;
+--src-tx:#374151;--diff-before-bg:#fee2e2;--diff-before-tx:#b91c1c;--diff-after-bg:#dcfce7;--diff-after-tx:#15803d}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{font:16px/1.6 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx)}
+.wrap{max-width:960px;margin:0 auto;padding:0 1.5rem 4rem}
+nav{position:sticky;top:0;background:var(--card);padding:.6rem 1.5rem;
+display:flex;gap:1.2rem;z-index:10;border-bottom:1px solid var(--bar)}
+nav a{color:var(--mut);text-decoration:none;font-weight:600}
+nav a:hover{color:var(--hl)}
+nav a.nav-home{color:var(--hl);font-weight:700}
+header{text-align:center;padding:2rem 0 1.5rem}
+header h1{font-size:2.4rem;color:var(--hl)}
+header p{color:var(--mut);margin-top:.4rem}
+.badge{display:inline-block;padding:.2rem .7rem;border-radius:999px;
+font-size:.78rem;margin:.2rem .15rem 0;font-weight:600;color:#111}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem 1.4rem;
+ margin:.9rem 0 0}
+.stat{text-align:center}
+.stat b{display:block;font-size:1.5rem;color:var(--hl);font-weight:700}
+.stat span{font-size:.7rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}.stat a{display:block;font-size:1.5rem;color:var(--hl);font-weight:700;text-decoration:none}.stat a:hover{color:#fbbf24}
+.section-label{font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.4rem}.link-grid{display:flex;flex-wrap:wrap;gap:.4rem}.link-badge{display:inline-block;padding:.2rem .6rem;border:1px solid var(--bar);border-radius:6px;background:var(--card);color:var(--tx);text-decoration:none;font-size:.85em}.link-badge:hover{border-color:var(--hl);color:var(--hl)}
+section{margin:2.2rem 0}
+h2{font-size:1.35rem;margin-bottom:.9rem}
+h3{font-size:1.1rem;margin:.8rem 0 .3rem}
+pre,code{background:var(--code);padding:.35rem .55rem;border-radius:6px;
+font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+code{color:var(--hl)}
+table{width:100%;border-collapse:collapse;margin:.6rem 0}
+th,td{padding:.55rem .8rem;text-align:left;border-bottom:1px solid var(--bar)}
+th{background:var(--bar)}
+.tree{background:var(--code);padding:1rem;border-radius:6px;
+font:.88em ui-monospace,monospace;white-space:pre;max-height:30vh;overflow:auto}
+.api-entry{border:1px solid var(--bar);border-radius:8px;
+padding:1rem 1.2rem;margin:1rem 0;background:var(--card)}
+.search-box{max-width:640px;margin:1.5rem auto}
+.search-input{position:relative}
+.search-input input{width:100%;display:block;padding:.7rem 1rem .7rem 3.3rem;
+background:var(--search);border:1px solid var(--bar);border-radius:8px;
+color:var(--tx);font-size:1rem;outline:none}
+.search-input input:focus{border-color:var(--hl)}
+.search-input .search-ico{position:absolute;left:.7rem;top:50%;
+transform:translateY(-50%);color:var(--mut);font-size:.85em;
+pointer-events:none;white-space:nowrap}
+.search-results{color:var(--mut);font-size:.85rem;margin-top:.4rem}
+/* icon & results handled above */
+.hidden{display:none}
+.lang-dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;
+margin-right:.4rem;vertical-align:middle}
+.change-banner{background:var(--card);border:1px solid var(--bar);
+border-radius:8px;padding:1rem 1.2rem;margin:1.2rem auto;max-width:760px}
+.change-list{list-style:none;padding:0}
+.change{display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;background:var(--card);
+border:1px solid var(--bar);border-radius:8px;margin:.4rem 0;font-size:.95em;flex-wrap:wrap}
+.change-icon{min-width:1ch}
+.change-kind{font-weight:700;min-width:11ch}
+.change-path{color:var(--mut);font:.8em ui-monospace,monospace}
+.change-symbol{color:var(--tx);font-weight:600}
+.change-detail{color:var(--mut);font-size:.9em}
+.change-group{font-weight:700;margin:.4rem 0}
+.change-group b{color:var(--hl)}.vrow{border:1px solid var(--bar);border-radius:8px;background:var(--card);padding:.6rem .8rem;margin:.4rem 0}.vrow-top{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.vrow-delta{color:var(--mut);font-size:.85em;margin-top:.2rem}.v-badge{display:inline-block;padding:.1rem .5rem;border-radius:999px;font-size:.75em;font-weight:700}.v-link{color:var(--hl);font-size:.85em;text-decoration:none}.v-link:hover{color:#fbbf24}
+.diff{margin-top:.35rem}
+.diff-row{font:.85em ui-monospace,monospace;padding:.2rem .5rem;border-radius:6px;
+overflow-x:auto;max-width:100%}
+.diff-row.before{background:var(--diff-before-bg);color:var(--diff-before-tx)}
+.diff-row.after{background:var(--diff-after-bg);color:var(--diff-after-tx)}
+/* Source blocks */
+.src-details{border:1px solid var(--bar);border-radius:8px;background:var(--card)}
+.src-details summary{padding:.4rem .8rem;font-size:.95em}
+.src{margin:0;max-height:40vh;overflow:auto;background:var(--code);color:var(--src-tx)}
+.src-index{border:1px solid var(--bar);border-radius:8px;background:var(--card);
+ margin:.4rem 0;max-width:100%}
+.src-index summary{padding:.4rem .8rem;font-size:.95em;cursor:pointer;
+ font-weight:600;color:var(--hl);user-select:none}
+.src-fs-btn{background:var(--bar);color:var(--hl);border:1px solid var(--bar);border-radius:6px;padding:0 .4rem;font-size:.8em;cursor:pointer;margin-left:.5rem}
+.src-fs-btn:hover{background:var(--hl);color:#111}
+.src-fs-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:flex;padding:1rem}
+.src-fs-inner{position:relative;width:100%;height:100%;background:var(--card);border:1px solid var(--bar);border-radius:8px;display:flex;flex-direction:column;overflow:hidden}
+.src-fs-bar{display:flex;justify-content:space-between;align-items:center;padding:.4rem .8rem;border-bottom:1px solid var(--bar)}
+.src-fs-close{cursor:pointer;background:var(--bar);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.2rem .7rem;font-size:.9em}
+.src-fs-close:hover{background:var(--hl);color:#111}
+ .src-fs{flex:1;overflow:auto;background:var(--code);color:var(--src-tx);margin:0;padding:.6rem;font:.9em ui-monospace,Menlo,monospace}
+ footer{text-align:center;color:var(--mut);font-size:.72rem;padding:1.4rem 0 1.6rem;letter-spacing:.04em}
+ footer b{color:var(--hl);font-weight:700}
+#back-to-top{position:fixed;right:1.2rem;bottom:1.2rem;z-index:1000;width:42px;height:42px;border-radius:50%;border:1px solid var(--bar);background:var(--card);color:var(--tx);font-size:1.1em;line-height:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,.25);opacity:0;transform:translateY(20px);transition:opacity .25s,transform .25s;pointer-events:none}#back-to-top.visible{opacity:1;transform:translateY(0);pointer-events:auto}#back-to-top:hover{color:var(--hl);border-color:var(--hl)}</style></head><body><nav><a href="/" class="nav-home">Home</a><a href="../index.html">← Index</a><a href="../api.html">API</a><a href="../readme.html">README</a><a href="../changes.html">Changes</a><a href="../versions.html">Versions</a><select id="theme-select" title="Theme" style="background:var(--card);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.25rem .4rem;font-size:.85em;margin-left:.4rem;"><option value="dark">Dark</option><option value="light">Light</option><option value="contrast">Contrast</option></select></nav><div class="wrap"><header><h1><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON MediaHelper</h1><p>src/MediaHelper.py</p><p class="doc">MediaHelper - Utility for image/video encoding, metadata, and basic transforms</p></header><section><div class="section-label">Types (2)</div><div class="api-entry" id="class-MediaHelper"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: MediaHelper</h3><p class="doc">Read an image file and return (base64_str, mime_type).</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>encode_image((path))</code></td><td>Read an image file and return (base64_str, mime_type).</td></tr><tr><td><code>image_info((path))</code></td><td>Return image metadata dict: width, height, format, size, mode.</td></tr><tr><td><code>resize_image((path, max_width, max_height, out_path=None, keep_aspect=True))</code></td><td>Resize image, maintaining aspect ratio by default. Saves to out_path or overwrites.</td></tr><tr><td><code>crop_image((path, left, top, right, bottom, out_path=None))</code></td><td>Crop image to bounding box (left, top, right, bottom).</td></tr><tr><td><code>convert_image((path, out_format=&#x27;PNG&#x27;, out_path=None))</code></td><td>Convert image to another format. out_format: PNG, JPEG, WEBP, etc.</td></tr><tr><td><code>flip_image((path, direction=&#x27;horizontal&#x27;, out_path=None))</code></td><td>Flip image. direction: 'horizontal' or 'vertical'.</td></tr><tr><td><code>rotate_image((path, degrees, out_path=None, expand=True))</code></td><td>Rotate image by degrees clockwise.</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class MediaHelper:
+	@staticmethod
+	def encode_image(path):
+		&quot;&quot;&quot;Read an image file and return (base64_str, mime_type).&quot;&quot;&quot;
+		if not os.path.exists(path):
+			raise FileNotFoundError(&quot;Image not found: {}&quot;.format(path))
+		with open(path, &#x27;rb&#x27;) as f:
+			data = f.read()
+		mime = _guess_mime(path)
+		return base64.b64encode(data).decode(&#x27;utf-8&#x27;), mime
+
+	@staticmethod
+	def image_info(path):
+		&quot;&quot;&quot;Return image metadata dict: width, height, format, size, mode.&quot;&quot;&quot;
+		if not os.path.exists(path):
+			raise FileNotFoundError(&quot;Image not found: {}&quot;.format(path))
+		with PILImage.open(path) as img:
+			info = {
+				&#x27;width&#x27;: img.width,
+				&#x27;height&#x27;: img.height,
+				&#x27;format&#x27;: img.format,
+				&#x27;mode&#x27;: img.mode,
+				&#x27;file_size&#x27;: os.path.getsize(path),
+				&#x27;path&#x27;: os.path.abspath(path),
+			}
+		return info
+
+	@staticmethod
+	def resize_image(path, max_width, max_height, out_path=None, keep_aspect=True):
+		&quot;&quot;&quot;Resize image, maintaining aspect ratio by default. Saves to out_path or overwrites.&quot;&quot;&quot;
+		with PILImage.open(path) as img:
+			if keep_aspect:
+				img.thumbnail((max_width, max_height), PILImage.LANCZOS)
+			else:
+				img = img.resize((max_width, max_height), PILImage.LANCZOS)
+			save_path = out_path or path
+			img.save(save_path)
+			return save_path
+
+	@staticmethod
+	def crop_image(path, left, top, right, bottom, out_path=None):
+		&quot;&quot;&quot;Crop image to bounding box (left, top, right, bottom).&quot;&quot;&quot;
+		with PILImage.open(path) as img:
+			cropped = img.crop((left, top, right, bottom))
+			save_path = out_path or path
+			cropped.save(save_path)
+			return save_path
+
+	@staticmethod
+	def convert_image(path, out_format=&#x27;PNG&#x27;, out_path=None):
+		&quot;&quot;&quot;Convert image to another format. out_format: PNG, JPEG, WEBP, etc.&quot;&quot;&quot;
+		with PILImage.open(path) as img:
+			# Handle RGBA -&gt; RGB for JPEG
+			if out_format.upper() == &#x27;JPEG&#x27; and img.mode == &#x27;RGBA&#x27;:
+				img = img.convert(&#x27;RGB&#x27;)
+			save_path = out_path or _replace_ext(path, out_format.lower())
+			img.save(save_path, format=out_format)
+			return save_path
+
+	@staticmethod
+	def flip_image(path, direction=&#x27;horizontal&#x27;, out_path=None):
+		&quot;&quot;&quot;Flip image. direction: &#x27;horizontal&#x27; or &#x27;vertical&#x27;.&quot;&quot;&quot;
+		with PILImage.open(path) as img:
+			if direction == &#x27;horizontal&#x27;:
+				flipped = img.transpose(PILImage.FLIP_LEFT_RIGHT)
+			else:
+				flipped = img.transpose(PILImage.FLIP_TOP_BOTTOM)
+			save_path = out_path or path
+			flipped.save(save_path)
+			return save_path
+
+	@staticmethod
+	def rotate_image(path, degrees, out_path=None, expand=True):
+		&quot;&quot;&quot;Rotate image by degrees clockwise.&quot;&quot;&quot;
+		with PILImage.open(path) as img:
+			rotated = img.rotate(-degrees, expand=expand, resample=PILImage.LANCZOS)
+			save_path = out_path or path
+			rotated.save(save_path)
+			return save_path</pre></details></div>
+<div class="api-entry" id="class-ImageCache"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: ImageCache</h3><p class="doc">Cache image data on disk, reference by hash in chat history.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>get_cache_base((handle=None))</code></td><td>Return the image cache directory path.</td></tr><tr><td><code>save_to_cache((image_bytes, ext=&#x27;.png&#x27;))</code></td><td>Save image bytes to cache, return (sha256_hash, filename).</td></tr><tr><td><code>resolve_ref((hash_str))</code></td><td>Given a SHA256 hash, find the cached image and return (base64_str, mime_type).</td></tr><tr><td><code>resolve_all((msgs))</code></td><td>Iterate messages, resolve image_refs to actual images in-place.
+		Modifies the list in-place — intended for use on a deep copy.</td></tr><tr><td><code>cleanup((max_age_hours=24))</code></td><td>Remove cache files older than max_age_hours.</td></tr><tr><td><code>_guess_mime((path))</code></td><td>—</td></tr><tr><td><code>_replace_ext((path, new_ext))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class ImageCache:
+	&quot;&quot;&quot;Cache image data on disk, reference by hash in chat history.&quot;&quot;&quot;
+
+	@staticmethod
+	def get_cache_base(handle=None):
+		&quot;&quot;&quot;Return the image cache directory path.&quot;&quot;&quot;
+		if handle:
+			custom = handle.Options.get(&#x27;AI_IMAGE_CACHE_PATH&#x27;, &#x27;&#x27;)
+			if custom:
+				return custom
+		default = os.path.expanduser(&quot;~/.config/aiia/img_cache&quot;)
+		os.makedirs(default, exist_ok=True)
+		return default
+
+	@staticmethod
+	def save_to_cache(image_bytes, ext=&#x27;.png&#x27;):
+		&quot;&quot;&quot;Save image bytes to cache, return (sha256_hash, filename).&quot;&quot;&quot;
+		h = hashlib.sha256(image_bytes).hexdigest()
+		cache_dir = ImageCache.get_cache_base()
+		fname = &quot;{}{}&quot;.format(h, ext)
+		fpath = os.path.join(cache_dir, fname)
+		if not os.path.exists(fpath):
+			with open(fpath, &#x27;wb&#x27;) as f:
+				f.write(image_bytes)
+		return h, fname
+
+	@staticmethod
+	def resolve_ref(hash_str):
+		&quot;&quot;&quot;Given a SHA256 hash, find the cached image and return (base64_str, mime_type).&quot;&quot;&quot;
+		cache_dir = ImageCache.get_cache_base()
+		for fname in os.listdir(cache_dir):
+			if fname.startswith(hash_str):
+				fpath = os.path.join(cache_dir, fname)
+				with open(fpath, &#x27;rb&#x27;) as f:
+					data = f.read()
+				mime = _guess_mime(fname)
+				return base64.b64encode(data).decode(&#x27;utf-8&#x27;), mime
+		raise FileNotFoundError(&quot;Image cache entry not found: {}&quot;.format(hash_str))
+
+	@staticmethod
+	def resolve_all(msgs):
+		&quot;&quot;&quot;Iterate messages, resolve image_refs to actual images in-place.
+		Modifies the list in-place — intended for use on a deep copy.&quot;&quot;&quot;
+		for msg in msgs:
+			refs = msg.pop(&#x27;image_refs&#x27;, None)
+			if refs:
+				images = []
+				for ref in refs:
+					try:
+						b64, mime = ImageCache.resolve_ref(ref)
+						images.append(b64)
+					except FileNotFoundError:
+						continue
+				if images:
+					msg[&#x27;images&#x27;] = images
+
+	@staticmethod
+	def cleanup(max_age_hours=24):
+		&quot;&quot;&quot;Remove cache files older than max_age_hours.&quot;&quot;&quot;
+		cache_dir = ImageCache.get_cache_base()
+		now = time.time()
+		for fname in os.listdir(cache_dir):
+			fpath = os.path.join(cache_dir, fname)
+			if os.path.isfile(fpath) and now - os.path.getmtime(fpath) &gt; max_age_hours * 3600:
+				os.remove(fpath)</pre></details></div></section><section><div class="section-label">Functions (7)</div><div class="api-entry" id="func-get_cache_base"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON get_cache_base</h3><p class="doc">Return the image cache directory path.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def get_cache_base(handle=None):
+		&quot;&quot;&quot;Return the image cache directory path.&quot;&quot;&quot;
+		if handle:
+			custom = handle.Options.get(&#x27;AI_IMAGE_CACHE_PATH&#x27;, &#x27;&#x27;)
+			if custom:
+				return custom
+		default = os.path.expanduser(&quot;~/.config/aiia/img_cache&quot;)
+		os.makedirs(default, exist_ok=True)
+		return default
+
+	@staticmethod
+	def save_to_cache(image_bytes, ext=&#x27;.png&#x27;):
+		&quot;&quot;&quot;Save image bytes to cache, return (sha256_hash, filename).&quot;&quot;&quot;
+		h = hashlib.sha256(image_bytes).hexdigest()
+		cache_dir = ImageCache.get_cache_base()
+		fname = &quot;{}{}&quot;.format(h, ext)
+		fpath = os.path.join(cache_dir, fname)
+		if not os.path.exists(fpath):
+			with open(fpath, &#x27;wb&#x27;) as f:
+				f.write(image_bytes)
+		return h, fname
+
+	@staticmethod
+	def resolve_ref(hash_str):
+		&quot;&quot;&quot;Given a SHA256 hash, find the cached image and return (base64_str, mime_type).&quot;&quot;&quot;
+		cache_dir = ImageCache.get_cache_base()
+		for fname in os.listdir(cache_dir):
+			if fname.startswith(hash_str):
+				fpath = os.path.join(cache_dir, fname)
+				with open(fpath, &#x27;rb&#x27;) as f:
+					data = f.read()
+				mime = _guess_mime(fname)
+				return base64.b64encode(data).decode(&#x27;utf-8&#x27;), mime
+		raise FileNotFoundError(&quot;Image cache entry not found: {}&quot;.format(hash_str))
+
+	@staticmethod
+	def resolve_all(msgs):
+		&quot;&quot;&quot;Iterate messages, resolve image_refs to actual images in-place.
+		Modifies the list in-place — intended for use on a deep copy.&quot;&quot;&quot;
+		for msg in msgs:
+			refs = msg.pop(&#x27;image_refs&#x27;, None)
+			if refs:
+				images = []
+				for ref in refs:
+					try:
+						b64, mime = ImageCache.resolve_ref(ref)
+						images.append(b64)
+					except FileNotFoundError:
+						continue
+				if images:
+					msg[&#x27;images&#x27;] = images
+
+	@staticmethod
+	def cleanup(max_age_hours=24):
+		&quot;&quot;&quot;Remove cache files older than max_age_hours.&quot;&quot;&quot;
+		cache_dir = ImageCache.get_cache_base()
+		now = time.time()
+		for fname in os.listdir(cache_dir):
+			fpath = os.path.join(cache_dir, fname)
+			if os.path.isfile(fpath) and now - os.path.getmtime(fpath) &gt; max_age_hours * 3600:
+				os.remove(fpath)</pre></details></div>
+<div class="api-entry" id="func-save_to_cache"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON save_to_cache</h3><p class="doc">Save image bytes to cache, return (sha256_hash, filename).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def save_to_cache(image_bytes, ext=&#x27;.png&#x27;):
+		&quot;&quot;&quot;Save image bytes to cache, return (sha256_hash, filename).&quot;&quot;&quot;
+		h = hashlib.sha256(image_bytes).hexdigest()
+		cache_dir = ImageCache.get_cache_base()
+		fname = &quot;{}{}&quot;.format(h, ext)
+		fpath = os.path.join(cache_dir, fname)
+		if not os.path.exists(fpath):
+			with open(fpath, &#x27;wb&#x27;) as f:
+				f.write(image_bytes)
+		return h, fname
+
+	@staticmethod
+	def resolve_ref(hash_str):
+		&quot;&quot;&quot;Given a SHA256 hash, find the cached image and return (base64_str, mime_type).&quot;&quot;&quot;
+		cache_dir = ImageCache.get_cache_base()
+		for fname in os.listdir(cache_dir):
+			if fname.startswith(hash_str):
+				fpath = os.path.join(cache_dir, fname)
+				with open(fpath, &#x27;rb&#x27;) as f:
+					data = f.read()
+				mime = _guess_mime(fname)
+				return base64.b64encode(data).decode(&#x27;utf-8&#x27;), mime
+		raise FileNotFoundError(&quot;Image cache entry not found: {}&quot;.format(hash_str))
+
+	@staticmethod
+	def resolve_all(msgs):
+		&quot;&quot;&quot;Iterate messages, resolve image_refs to actual images in-place.
+		Modifies the list in-place — intended for use on a deep copy.&quot;&quot;&quot;
+		for msg in msgs:
+			refs = msg.pop(&#x27;image_refs&#x27;, None)
+			if refs:
+				images = []
+				for ref in refs:
+					try:
+						b64, mime = ImageCache.resolve_ref(ref)
+						images.append(b64)
+					except FileNotFoundError:
+						continue
+				if images:
+					msg[&#x27;images&#x27;] = images
+
+	@staticmethod
+	def cleanup(max_age_hours=24):
+		&quot;&quot;&quot;Remove cache files older than max_age_hours.&quot;&quot;&quot;
+		cache_dir = ImageCache.get_cache_base()
+		now = time.time()
+		for fname in os.listdir(cache_dir):
+			fpath = os.path.join(cache_dir, fname)
+			if os.path.isfile(fpath) and now - os.path.getmtime(fpath) &gt; max_age_hours * 3600:
+				os.remove(fpath)</pre></details></div>
+<div class="api-entry" id="func-resolve_ref"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON resolve_ref</h3><p class="doc">Given a SHA256 hash, find the cached image and return (base64_str, mime_type).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def resolve_ref(hash_str):
+		&quot;&quot;&quot;Given a SHA256 hash, find the cached image and return (base64_str, mime_type).&quot;&quot;&quot;
+		cache_dir = ImageCache.get_cache_base()
+		for fname in os.listdir(cache_dir):
+			if fname.startswith(hash_str):
+				fpath = os.path.join(cache_dir, fname)
+				with open(fpath, &#x27;rb&#x27;) as f:
+					data = f.read()
+				mime = _guess_mime(fname)
+				return base64.b64encode(data).decode(&#x27;utf-8&#x27;), mime
+		raise FileNotFoundError(&quot;Image cache entry not found: {}&quot;.format(hash_str))
+
+	@staticmethod
+	def resolve_all(msgs):
+		&quot;&quot;&quot;Iterate messages, resolve image_refs to actual images in-place.
+		Modifies the list in-place — intended for use on a deep copy.&quot;&quot;&quot;
+		for msg in msgs:
+			refs = msg.pop(&#x27;image_refs&#x27;, None)
+			if refs:
+				images = []
+				for ref in refs:
+					try:
+						b64, mime = ImageCache.resolve_ref(ref)
+						images.append(b64)
+					except FileNotFoundError:
+						continue
+				if images:
+					msg[&#x27;images&#x27;] = images
+
+	@staticmethod
+	def cleanup(max_age_hours=24):
+		&quot;&quot;&quot;Remove cache files older than max_age_hours.&quot;&quot;&quot;
+		cache_dir = ImageCache.get_cache_base()
+		now = time.time()
+		for fname in os.listdir(cache_dir):
+			fpath = os.path.join(cache_dir, fname)
+			if os.path.isfile(fpath) and now - os.path.getmtime(fpath) &gt; max_age_hours * 3600:
+				os.remove(fpath)</pre></details></div>
+<div class="api-entry" id="func-resolve_all"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON resolve_all</h3><p class="doc">Iterate messages, resolve image_refs to actual images in-place.
+		Modifies the list in-place — intended for use on a deep copy.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def resolve_all(msgs):
+		&quot;&quot;&quot;Iterate messages, resolve image_refs to actual images in-place.
+		Modifies the list in-place — intended for use on a deep copy.&quot;&quot;&quot;
+		for msg in msgs:
+			refs = msg.pop(&#x27;image_refs&#x27;, None)
+			if refs:
+				images = []
+				for ref in refs:
+					try:
+						b64, mime = ImageCache.resolve_ref(ref)
+						images.append(b64)
+					except FileNotFoundError:
+						continue
+				if images:
+					msg[&#x27;images&#x27;] = images
+
+	@staticmethod
+	def cleanup(max_age_hours=24):
+		&quot;&quot;&quot;Remove cache files older than max_age_hours.&quot;&quot;&quot;
+		cache_dir = ImageCache.get_cache_base()
+		now = time.time()
+		for fname in os.listdir(cache_dir):
+			fpath = os.path.join(cache_dir, fname)
+			if os.path.isfile(fpath) and now - os.path.getmtime(fpath) &gt; max_age_hours * 3600:
+				os.remove(fpath)</pre></details></div>
+<div class="api-entry" id="func-cleanup"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON cleanup</h3><p class="doc">Remove cache files older than max_age_hours.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def cleanup(max_age_hours=24):
+		&quot;&quot;&quot;Remove cache files older than max_age_hours.&quot;&quot;&quot;
+		cache_dir = ImageCache.get_cache_base()
+		now = time.time()
+		for fname in os.listdir(cache_dir):
+			fpath = os.path.join(cache_dir, fname)
+			if os.path.isfile(fpath) and now - os.path.getmtime(fpath) &gt; max_age_hours * 3600:
+				os.remove(fpath)</pre></details></div>
+<div class="api-entry" id="func-_guess_mime"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _guess_mime</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _guess_mime(path):
+	ext = os.path.splitext(path)[1].lower()
+	mime_map = {
+		&#x27;.png&#x27;: &#x27;image/png&#x27;, &#x27;.jpg&#x27;: &#x27;image/jpeg&#x27;, &#x27;.jpeg&#x27;: &#x27;image/jpeg&#x27;,
+		&#x27;.gif&#x27;: &#x27;image/gif&#x27;, &#x27;.webp&#x27;: &#x27;image/webp&#x27;, &#x27;.bmp&#x27;: &#x27;image/bmp&#x27;,
+		&#x27;.tiff&#x27;: &#x27;image/tiff&#x27;, &#x27;.tif&#x27;: &#x27;image/tiff&#x27;,
+	}
+	return mime_map.get(ext, &#x27;application/octet-stream&#x27;)</pre></details></div>
+<div class="api-entry" id="func-_replace_ext"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _replace_ext</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _replace_ext(path, new_ext):
+	base, _ = os.path.splitext(path)
+	return &quot;{}.{}&quot;.format(base, new_ext.lstrip(&#x27;.&#x27;))</pre></details></div></section></div><footer>Generated by <b>kosgendoc v1.0.0</b> on 2026-12-12 02:04:16</footer><button id="back-to-top" title="Back to top">&#8657;</button><script>
+(function(){
+  var KEY='kosgendoc-theme';
+  var THEMES=['dark','light','contrast'];
+  function curTheme(){return document.documentElement.getAttribute('data-theme');}
+  function apply(t){
+    t=THEMES.indexOf(t)>-1?t:null;
+    if(t){document.documentElement.setAttribute('data-theme',t);
+      try{localStorage.setItem(KEY,t);}catch(e){}}
+    else{document.documentElement.removeAttribute('data-theme');
+      try{localStorage.removeItem(KEY);}catch(e){}}
+  }
+  var saved=null;
+  try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved){
+    var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+    saved=dark?'dark':'light';
+  }
+  apply(saved);
+  var sel=document.querySelector('#theme-select');
+  if(sel){
+    sel.value=THEMES.indexOf(curTheme())>-1?curTheme():'light';
+    sel.addEventListener('change',function(){apply(sel.value);});
+  }
+})();
+
+(function(){
+  function openFullscreen(pre){
+    if(!pre)return;
+    var code=pre.innerHTML;
+    var overlay=document.createElement('div');
+    overlay.className='src-fs-overlay';
+    overlay.innerHTML=
+      '<div class="src-fs-inner">'
+      +'<div class="src-fs-bar"><span>Source</span>'
+      +'<button type="button" class="src-fs-close" title="Close">&#x2715;</button>'
+      +'</div>'
+      +'<pre class="src-fs">'+code+'</pre>'
+      +'</div>';
+    document.body.appendChild(overlay);
+    overlay.querySelector('.src-fs-close').addEventListener('click',function(){overlay.remove();});
+    overlay.addEventListener('click',function(e){if(e.target===overlay){overlay.remove();}});
+    document.addEventListener('keydown',function(k){if(k.key==='Escape'){overlay.remove();}}, {once:true});
+  }
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('.src-fs-btn');
+    if(btn){
+      e.preventDefault();
+      e.stopPropagation();
+      var dl=btn.closest('details');
+      var pre=dl?dl.querySelector('pre.src'):null;
+      openFullscreen(pre);
+    }
+  });
+})();
+(function(){var b=document.getElementById("back-to-top");if(!b){return;}var vis=false;function up(){var s=window.scrollY||document.documentElement.scrollTop;var v=s>1000;if(v!==vis){vis=v;b.classList.toggle("visible",v);}}window.addEventListener("scroll",up,{passive:true});up();b.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});})();</script></body></html>

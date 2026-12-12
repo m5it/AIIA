@@ -1,0 +1,2264 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Module: HandleStream</title><style>
+:root{--bg:#111827;--card:#1f2937;--bar:#374151;--tx:#e5e7eb;--mut:#9ca3af;
+--hl:#f59e0b;--code:#0d1117;--search:#1e293b;--add:#86efac;--rem:#fca5a5;--upd:#facc15;
+--src-tx:#d1d5db;--diff-before-bg:#3b1f1f;--diff-before-tx:#fca5a5;--diff-after-bg:#123b26;--diff-after-tx:#86efac}
+[data-theme="light"]{--bg:#f9fafb;--card:#ffffff;--bar:#e5e7eb;--tx:#111827;
+--mut:#6b7280;--hl:#b45309;--code:#f3f4f6;--search:#f3f4f6;--add:#15803d;--rem:#b91c1c;--upd:#92400e;
+--src-tx:#374151;--diff-before-bg:#fee2e2;--diff-before-tx:#b91c1c;--diff-after-bg:#dcfce7;--diff-after-tx:#15803d}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{font:16px/1.6 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx)}
+.wrap{max-width:960px;margin:0 auto;padding:0 1.5rem 4rem}
+nav{position:sticky;top:0;background:var(--card);padding:.6rem 1.5rem;
+display:flex;gap:1.2rem;z-index:10;border-bottom:1px solid var(--bar)}
+nav a{color:var(--mut);text-decoration:none;font-weight:600}
+nav a:hover{color:var(--hl)}
+nav a.nav-home{color:var(--hl);font-weight:700}
+header{text-align:center;padding:2rem 0 1.5rem}
+header h1{font-size:2.4rem;color:var(--hl)}
+header p{color:var(--mut);margin-top:.4rem}
+.badge{display:inline-block;padding:.2rem .7rem;border-radius:999px;
+font-size:.78rem;margin:.2rem .15rem 0;font-weight:600;color:#111}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem 1.4rem;
+ margin:.9rem 0 0}
+.stat{text-align:center}
+.stat b{display:block;font-size:1.5rem;color:var(--hl);font-weight:700}
+.stat span{font-size:.7rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}.stat a{display:block;font-size:1.5rem;color:var(--hl);font-weight:700;text-decoration:none}.stat a:hover{color:#fbbf24}
+.section-label{font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.4rem}.link-grid{display:flex;flex-wrap:wrap;gap:.4rem}.link-badge{display:inline-block;padding:.2rem .6rem;border:1px solid var(--bar);border-radius:6px;background:var(--card);color:var(--tx);text-decoration:none;font-size:.85em}.link-badge:hover{border-color:var(--hl);color:var(--hl)}
+section{margin:2.2rem 0}
+h2{font-size:1.35rem;margin-bottom:.9rem}
+h3{font-size:1.1rem;margin:.8rem 0 .3rem}
+pre,code{background:var(--code);padding:.35rem .55rem;border-radius:6px;
+font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+code{color:var(--hl)}
+table{width:100%;border-collapse:collapse;margin:.6rem 0}
+th,td{padding:.55rem .8rem;text-align:left;border-bottom:1px solid var(--bar)}
+th{background:var(--bar)}
+.tree{background:var(--code);padding:1rem;border-radius:6px;
+font:.88em ui-monospace,monospace;white-space:pre;max-height:30vh;overflow:auto}
+.api-entry{border:1px solid var(--bar);border-radius:8px;
+padding:1rem 1.2rem;margin:1rem 0;background:var(--card)}
+.search-box{max-width:640px;margin:1.5rem auto}
+.search-input{position:relative}
+.search-input input{width:100%;display:block;padding:.7rem 1rem .7rem 3.3rem;
+background:var(--search);border:1px solid var(--bar);border-radius:8px;
+color:var(--tx);font-size:1rem;outline:none}
+.search-input input:focus{border-color:var(--hl)}
+.search-input .search-ico{position:absolute;left:.7rem;top:50%;
+transform:translateY(-50%);color:var(--mut);font-size:.85em;
+pointer-events:none;white-space:nowrap}
+.search-results{color:var(--mut);font-size:.85rem;margin-top:.4rem}
+/* icon & results handled above */
+.hidden{display:none}
+.lang-dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;
+margin-right:.4rem;vertical-align:middle}
+.change-banner{background:var(--card);border:1px solid var(--bar);
+border-radius:8px;padding:1rem 1.2rem;margin:1.2rem auto;max-width:760px}
+.change-list{list-style:none;padding:0}
+.change{display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;background:var(--card);
+border:1px solid var(--bar);border-radius:8px;margin:.4rem 0;font-size:.95em;flex-wrap:wrap}
+.change-icon{min-width:1ch}
+.change-kind{font-weight:700;min-width:11ch}
+.change-path{color:var(--mut);font:.8em ui-monospace,monospace}
+.change-symbol{color:var(--tx);font-weight:600}
+.change-detail{color:var(--mut);font-size:.9em}
+.change-group{font-weight:700;margin:.4rem 0}
+.change-group b{color:var(--hl)}.vrow{border:1px solid var(--bar);border-radius:8px;background:var(--card);padding:.6rem .8rem;margin:.4rem 0}.vrow-top{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.vrow-delta{color:var(--mut);font-size:.85em;margin-top:.2rem}.v-badge{display:inline-block;padding:.1rem .5rem;border-radius:999px;font-size:.75em;font-weight:700}.v-link{color:var(--hl);font-size:.85em;text-decoration:none}.v-link:hover{color:#fbbf24}
+.diff{margin-top:.35rem}
+.diff-row{font:.85em ui-monospace,monospace;padding:.2rem .5rem;border-radius:6px;
+overflow-x:auto;max-width:100%}
+.diff-row.before{background:var(--diff-before-bg);color:var(--diff-before-tx)}
+.diff-row.after{background:var(--diff-after-bg);color:var(--diff-after-tx)}
+/* Source blocks */
+.src-details{border:1px solid var(--bar);border-radius:8px;background:var(--card)}
+.src-details summary{padding:.4rem .8rem;font-size:.95em}
+.src{margin:0;max-height:40vh;overflow:auto;background:var(--code);color:var(--src-tx)}
+.src-index{border:1px solid var(--bar);border-radius:8px;background:var(--card);
+ margin:.4rem 0;max-width:100%}
+.src-index summary{padding:.4rem .8rem;font-size:.95em;cursor:pointer;
+ font-weight:600;color:var(--hl);user-select:none}
+.src-fs-btn{background:var(--bar);color:var(--hl);border:1px solid var(--bar);border-radius:6px;padding:0 .4rem;font-size:.8em;cursor:pointer;margin-left:.5rem}
+.src-fs-btn:hover{background:var(--hl);color:#111}
+.src-fs-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:flex;padding:1rem}
+.src-fs-inner{position:relative;width:100%;height:100%;background:var(--card);border:1px solid var(--bar);border-radius:8px;display:flex;flex-direction:column;overflow:hidden}
+.src-fs-bar{display:flex;justify-content:space-between;align-items:center;padding:.4rem .8rem;border-bottom:1px solid var(--bar)}
+.src-fs-close{cursor:pointer;background:var(--bar);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.2rem .7rem;font-size:.9em}
+.src-fs-close:hover{background:var(--hl);color:#111}
+ .src-fs{flex:1;overflow:auto;background:var(--code);color:var(--src-tx);margin:0;padding:.6rem;font:.9em ui-monospace,Menlo,monospace}
+ footer{text-align:center;color:var(--mut);font-size:.72rem;padding:1.4rem 0 1.6rem;letter-spacing:.04em}
+ footer b{color:var(--hl);font-weight:700}
+#back-to-top{position:fixed;right:1.2rem;bottom:1.2rem;z-index:1000;width:42px;height:42px;border-radius:50%;border:1px solid var(--bar);background:var(--card);color:var(--tx);font-size:1.1em;line-height:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,.25);opacity:0;transform:translateY(20px);transition:opacity .25s,transform .25s;pointer-events:none}#back-to-top.visible{opacity:1;transform:translateY(0);pointer-events:auto}#back-to-top:hover{color:var(--hl);border-color:var(--hl)}</style></head><body><nav><a href="/" class="nav-home">Home</a><a href="../index.html">← Index</a><a href="../api.html">API</a><a href="../readme.html">README</a><a href="../changes.html">Changes</a><a href="../versions.html">Versions</a><select id="theme-select" title="Theme" style="background:var(--card);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.25rem .4rem;font-size:.85em;margin-left:.4rem;"><option value="dark">Dark</option><option value="light">Light</option><option value="contrast">Contrast</option></select></nav><div class="wrap"><header><h1><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON HandleStream</h1><p>src/HandleStream.py</p><p class="doc">Convert native Ollama tool calls to internal XML-like tool invocation format
+		Native format: tool_calls = [{&#x27;function&#x27;: {&#x27;name&#x27;: &#x27;tool_name&#x27;, &#x27;arguments&#x27;: {...}}}]
+		Internal format: [{&#x27;name&#x27;: &#x27;ToolName&#x27;, &#x27;params&#x27;: {...}}]</p></header><section><div class="section-label">Types (1)</div><div class="api-entry" id="class-HandleStream"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: HandleStream</h3><p class="doc">Convert native Ollama tool calls to internal XML-like tool invocation format
+		Native format: tool_calls = [{'function': {'name': 'tool_name', 'arguments': {...}}}]
+		Internal format: [{'name': 'ToolName', 'params': {...}}]</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>_convert_native_tool_calls((self, native_tool_calls))</code></td><td>Convert native Ollama tool calls to internal XML-like tool invocation format
+		Native format: tool_calls = [{'function': {'name': 'tool_name', 'arguments': {...}}}]
+		Internal format: [{'name': 'ToolName', 'params': {...}}]</td></tr><tr><td><code>_stream_with_timeout((self, iterator, chunk_timeout))</code></td><td>Yield items from `iterator` with a per-chunk timeout.
+		Emits a waiting notification every 15s while stalled.
+		If no chunk arrives within `chunk_timeout` seconds, raises
+		TimeoutError so the caller can abort gracefully.</td></tr><tr><td><code>_reader(())</code></td><td>Flush any buffered (unclosed <think>) text into the thinking buffer
+		at stream end — never into the answer content.</td></tr><tr><td><code>Stream((self, res, color, stream_callback=None))</code></td><td>Flush any buffered (unclosed <think>) text into the thinking buffer
+		at stream end — never into the answer content.</td></tr><tr><td><code>_flush_think_buffer((self, state))</code></td><td>Flush any buffered (unclosed <think>) text into the thinking buffer
+		at stream end — never into the answer content.</td></tr><tr><td><code>_check_periodic_interrupt((self, chunk_count, state, stream_callback))</code></td><td>Periodic Ctrl+D check during streaming (every 5 chunks).
+		Returns the early-return dict if interrupted, else _STREAM_CONTINUE.</td></tr><tr><td><code>_process_stream_chunk((self, chunk, state, color, stream_callback))</code></td><td>Process a single stream chunk: thinking, native tool calls, or
+		speaking. Mutates `state` (response, thinking, native_tool_calls,
+		if_thinking, if_speaking). Returns an abort_reason string for a
+		mid-stream tool-call abort, else None.</td></tr><tr><td><code>_split_content_think((self, part, state))</code></td><td>Split a content chunk into (answer, thinking) parts, pulling any
+		<think>...</think> blocks (which may span multiple chunks) out of the
+		answer stream.  Thinking text is returned separately and is never
+		added to state['response'].  Cross-chunk state is kept in
+		state['_think_pending'] / state['_in_think'].</td></tr><tr><td><code>_check_stream_abort((self, partial_response))</code></td><td>Check if the partial response contains a tool invocation that should
+		be aborted early. Returns a reason string or None.</td></tr><tr><td><code>_check_think_limit((self, state))</code></td><td>Return 'think_limit' if accumulated thinking exceeds AI_THINK_LIMIT.</td></tr><tr><td><code>_check_content_limit((self, state))</code></td><td>Return 'content_limit' if accumulated response content exceeds AI_MAX_CONTENT_LEN.</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class HandleStream():
+
+	#
+
+	def _convert_native_tool_calls(self, native_tool_calls):
+		&quot;&quot;&quot;
+		Convert native Ollama tool calls to internal XML-like tool invocation format
+		Native format: tool_calls = [{&#x27;function&#x27;: {&#x27;name&#x27;: &#x27;tool_name&#x27;, &#x27;arguments&#x27;: {...}}}]
+		Internal format: [{&#x27;name&#x27;: &#x27;ToolName&#x27;, &#x27;params&#x27;: {...}}]
+		&quot;&quot;&quot;
+		converted = []
+		for tool_call in native_tool_calls:
+			try:
+				# Extract function info from native tool call
+				if hasattr(tool_call, &#x27;function&#x27;):
+					func = tool_call.function
+					tool_name = func.name if hasattr(func, &#x27;name&#x27;) else str(func.get(&#x27;name&#x27;, &#x27;&#x27;))
+					
+					# Get arguments - might be dict or JSON string
+					args = {}
+					if hasattr(func, &#x27;arguments&#x27;):
+						args = func.arguments if isinstance(func.arguments, dict) else json.loads(func.arguments)
+					
+					# Convert to internal format (ToolParser expects &#x27;parameters&#x27;)
+					converted.append({
+						&#x27;name&#x27;: tool_name,
+						&#x27;parameters&#x27;: args
+					})
+					self.hLG.echo(&quot;Converted native tool call: {} with params: {}&quot;.format(tool_name, args), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+				elif isinstance(tool_call, dict):
+					# Handle dict format
+					func = tool_call.get(&#x27;function&#x27;, {})
+					tool_name = func.get(&#x27;name&#x27;, &#x27;&#x27;)
+					args = func.get(&#x27;arguments&#x27;, {})
+					if isinstance(args, str):
+						args = json.loads(args)
+					
+					converted.append({
+						&#x27;name&#x27;: tool_name,
+						&#x27;parameters&#x27;: args
+					})
+					self.hLG.echo(&quot;Converted native tool call (dict): {} with params: {}&quot;.format(tool_name, args), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+			except Exception as e:
+				self.hLG.echo(&quot;Error converting native tool call: {}&quot;.format(str(e)), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;red&#x27;,&#x27;debugOnly&#x27;:False,})
+				continue
+		
+		return converted
+
+	#
+
+	def _stream_with_timeout(self, iterator, chunk_timeout):
+		&quot;&quot;&quot;Yield items from `iterator` with a per-chunk timeout.
+		Emits a waiting notification every 15s while stalled.
+		If no chunk arrives within `chunk_timeout` seconds, raises
+		TimeoutError so the caller can abort gracefully.&quot;&quot;&quot;
+		q = queue.Queue()
+		def _reader():
+			try:
+				for item in iterator:
+					q.put(item)
+			except Exception as e:
+				q.put(e)
+			q.put(None)
+		t = threading.Thread(target=_reader, daemon=True)
+		t.start()
+		ping_interval = 15
+		while True:
+			try:
+				item = q.get(timeout=min(ping_interval, chunk_timeout))
+			except queue.Empty:
+				chunk_timeout -= ping_interval
+				if chunk_timeout &lt;= 0:
+					raise TimeoutError(
+						&quot;Stream stalled — no chunk received within {}s&quot;.format(
+							self.Options.get(&#x27;STREAM_CHUNK_TIMEOUT&#x27;, 120)))
+				self.hLG.echo(&quot;Stream waiting... ({}s left)&quot;.format(chunk_timeout),
+					{&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;yellow&#x27;, &#x27;debugOnly&#x27;:False})
+				continue
+			if item is None:
+				break
+			if isinstance(item, Exception):
+				raise item
+			yield item
+
+	#
+
+	def Stream(self, res, color, stream_callback=None):
+		response         = &quot;&quot; # speaking data
+		thinking         = &quot;&quot; # thinking data
+		native_tool_calls = []  # native Ollama tool calls
+		if_thinking      = False
+		if_speaking      = False
+		last_chunk       = None
+		abort_reason     = None
+		#
+		_stream_chunk_count = 0
+		chunk_timeout = self.Options.get(&#x27;STREAM_CHUNK_TIMEOUT&#x27;, 120)
+		state = {&#x27;response&#x27;: response, &#x27;thinking&#x27;: thinking,
+				&#x27;native_tool_calls&#x27;: native_tool_calls,
+				&#x27;if_thinking&#x27;: if_thinking, &#x27;if_speaking&#x27;: if_speaking}
+		try:
+			for chunk in self._stream_with_timeout(res, chunk_timeout):
+				_stream_chunk_count += 1
+				# Periodic Ctrl+D check during streaming (every 5 chunks)
+				_done = self._check_periodic_interrupt(_stream_chunk_count, state, stream_callback)
+				if _done is not _STREAM_CONTINUE:
+					return _done
+				last_chunk = chunk
+				# Process the chunk (thinking / native tool calls / speaking)
+				abort_reason = self._process_stream_chunk(chunk, state, color, stream_callback)
+				if abort_reason:
+					self.hLG.echo(&quot;\n[Aborted: {}]&quot;.format(abort_reason),
+						{&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;red&#x27;,&#x27;debugOnly&#x27;:False})
+					if stream_callback:
+						stream_callback({&#x27;type&#x27;:&#x27;abort&#x27;,&#x27;reason&#x27;:abort_reason})
+					break
+				# Extract token counts from final chunk (done=True)
+				prompt_tokens = 0
+				response_tokens = 0
+				if last_chunk and hasattr(last_chunk, &#x27;done&#x27;) and last_chunk.done:
+					prompt_tokens = last_chunk.prompt_eval_count or 0
+					response_tokens = last_chunk.eval_count or 0
+		except Exception as e:
+			self.hLG.echo(&quot;Stream error: {}&quot;.format(str(e)), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;red&#x27;,&#x27;debugOnly&#x27;:False,})
+			self.bg_log(&quot;Stream error: {} (got {} chunks, {} response chars)&quot;.format(
+				str(e), _stream_chunk_count, len(state[&#x27;response&#x27;])), &quot;WARN&quot;)
+			self._flush_think_buffer(state)
+			return {&#x27;content&#x27;:state[&#x27;response&#x27;], &#x27;thinking&#x27;:state[&#x27;thinking&#x27;], &#x27;native_tool_calls&#x27;:state[&#x27;native_tool_calls&#x27;], &#x27;prompt_tokens&#x27;:0, &#x27;response_tokens&#x27;:0, &#x27;error&#x27;:str(e), &#x27;early_abort&#x27;:abort_reason}
+		self._flush_think_buffer(state)
+		return {&#x27;content&#x27;:state[&#x27;response&#x27;], &#x27;thinking&#x27;:state[&#x27;thinking&#x27;], &#x27;native_tool_calls&#x27;:state[&#x27;native_tool_calls&#x27;], &#x27;prompt_tokens&#x27;:prompt_tokens, &#x27;response_tokens&#x27;:response_tokens, &#x27;early_abort&#x27;:abort_reason}
+
+	#
+
+	def _flush_think_buffer(self, state):
+		&quot;&quot;&quot;Flush any buffered (unclosed &lt;think&gt;) text into the thinking buffer
+		at stream end — never into the answer content.&quot;&quot;&quot;
+		pending = state.get(&#x27;_think_pending&#x27;, &#x27;&#x27;)
+		if pending:
+			state[&#x27;thinking&#x27;] = state.get(&#x27;thinking&#x27;, &#x27;&#x27;) + pending
+			state[&#x27;_think_pending&#x27;] = &#x27;&#x27;
+		state[&#x27;_in_think&#x27;] = False
+
+	#
+
+	def _check_periodic_interrupt(self, chunk_count, state, stream_callback):
+		&quot;&quot;&quot;Periodic Ctrl+D check during streaming (every 5 chunks).
+		Returns the early-return dict if interrupted, else _STREAM_CONTINUE.&quot;&quot;&quot;
+		if chunk_count % 5 != 0:
+			return _STREAM_CONTINUE
+		if not self._check_ai_interrupt():
+			return _STREAM_CONTINUE
+		self.hLG.echo(&quot;\n[Ctrl+D detected — stream interrupted]&quot;,
+			{&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;blue&#x27;,&#x27;debugOnly&#x27;:False})
+		if stream_callback:
+			stream_callback({&#x27;type&#x27;:&#x27;interrupt&#x27;,&#x27;reason&#x27;:&#x27;ctrl_d&#x27;})
+		self._flush_think_buffer(state)
+		return {&#x27;content&#x27;: state[&#x27;response&#x27;], &#x27;thinking&#x27;: state[&#x27;thinking&#x27;],
+				&#x27;native_tool_calls&#x27;: state[&#x27;native_tool_calls&#x27;],
+				&#x27;prompt_tokens&#x27;: 0, &#x27;response_tokens&#x27;: 0,
+				&#x27;ctrl_d_interrupt&#x27;: True}
+
+	#
+
+	def _process_stream_chunk(self, chunk, state, color, stream_callback):
+		&quot;&quot;&quot;Process a single stream chunk: thinking, native tool calls, or
+		speaking. Mutates `state` (response, thinking, native_tool_calls,
+		if_thinking, if_speaking). Returns an abort_reason string for a
+		mid-stream tool-call abort, else None.&quot;&quot;&quot;
+		abort_reason = None
+		# thinking
+		if chunk.message.thinking:
+			#
+			if not state[&#x27;if_thinking&#x27;]:
+				state[&#x27;if_thinking&#x27;] = True
+				if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+					print(&#x27;Thinking:\n&#x27;, end=&#x27;&#x27;)
+			#
+			part = chunk.message.thinking
+			state[&#x27;thinking&#x27;] += part
+			if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+				print(part, end=&#x27;&#x27;, flush=True)
+			if stream_callback:
+				stream_callback({&#x27;type&#x27;:&#x27;thinking&#x27;,&#x27;text&#x27;:part})
+			abort_reason = self._check_think_limit(state)
+			if abort_reason:
+				return abort_reason
+		# Check for native tool calls
+		elif hasattr(chunk.message, &#x27;tool_calls&#x27;) and chunk.message.tool_calls:
+			# Collect native Ollama tool calls
+			for tool_call in chunk.message.tool_calls:
+				if tool_call not in state[&#x27;native_tool_calls&#x27;]:
+					state[&#x27;native_tool_calls&#x27;].append(tool_call)
+			# Don&#x27;t print tool calls, just collect them
+		# speaking
+		elif chunk.message.content:
+			part = chunk.message.content
+			# Split &lt;think&gt;...&lt;/think&gt; blocks out of the content stream — cloud
+			# models often write their reasoning into content wrapped in think
+			# tags.  Route those to the gray thinking display instead of the
+			# answer output.
+			answer, think_part = self._split_content_think(part, state)
+			if think_part:
+				if not state[&#x27;if_thinking&#x27;]:
+					state[&#x27;if_thinking&#x27;] = True
+					if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+						print(&#x27;Thinking:\n&#x27;, end=&#x27;&#x27;)
+				state[&#x27;thinking&#x27;] += think_part
+				if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+					self.hLG.echo(think_part, {&#x27;color&#x27;:True,&#x27;colorValue&#x27;:&#x27;gray&#x27;,&#x27;end&#x27;:&#x27;&#x27;,&#x27;flush&#x27;:True,&#x27;debugOnly&#x27;:False})
+				if stream_callback:
+					stream_callback({&#x27;type&#x27;:&#x27;thinking&#x27;,&#x27;text&#x27;:think_part})
+				abort_reason = self._check_think_limit(state)
+				if abort_reason:
+					return abort_reason
+			if answer:
+				#
+				if not state[&#x27;if_speaking&#x27;]:
+					print(&#x27;\n\nAnswer:\n&#x27;, end=&#x27;&#x27;)
+					state[&#x27;if_thinking&#x27;] = False
+					state[&#x27;if_speaking&#x27;] = True
+				#
+				state[&#x27;response&#x27;] += answer
+				# Early abort: detect misguided tool calls mid-stream
+				abort_reason = self._check_stream_abort(state[&#x27;response&#x27;])
+				if abort_reason:
+					return abort_reason
+				# Content limit: stop runaway assistant responses
+				abort_reason = self._check_content_limit(state)
+				if abort_reason:
+					return abort_reason
+				if stream_callback:
+					stream_callback({&#x27;type&#x27;:&#x27;token&#x27;,&#x27;text&#x27;:answer})
+				self.hLG.echo(answer,{&#x27;color&#x27;:color,&#x27;end&#x27;:&#x27;&#x27;,&#x27;flush&#x27;:True, &#x27;debugOnly&#x27;:False, &#x27;echoByNewLine&#x27;:True,&#x27;speak&#x27;:True})
+		return abort_reason
+
+	#
+
+	def _split_content_think(self, part, state):
+		&quot;&quot;&quot;Split a content chunk into (answer, thinking) parts, pulling any
+		&lt;think&gt;...&lt;/think&gt; blocks (which may span multiple chunks) out of the
+		answer stream.  Thinking text is returned separately and is never
+		added to state[&#x27;response&#x27;].  Cross-chunk state is kept in
+		state[&#x27;_think_pending&#x27;] / state[&#x27;_in_think&#x27;].&quot;&quot;&quot;
+		pending = state.get(&#x27;_think_pending&#x27;, &#x27;&#x27;) + part
+		state[&#x27;_think_pending&#x27;] = &#x27;&#x27;
+		in_think = state.get(&#x27;_in_think&#x27;, False)
+		answer = []
+		thinking = []
+		pos = 0
+		while True:
+			m = re.search(r&#x27;&lt;think\b[^&gt;]*&gt;|&lt;/think\s*&gt;&#x27;, pending[pos:], re.I)
+			if not m:
+				break
+			seg = pending[pos:pos + m.start()]
+			if in_think:
+				thinking.append(seg)
+			else:
+				answer.append(seg)
+			tag = m.group(0)
+			if tag.lower().startswith(&#x27;&lt;/&#x27;):
+				if in_think:
+					in_think = False
+				# orphan &lt;/think&gt; (no opener) — drop it
+			else:
+				in_think = True
+			pos += m.end()
+		if in_think:
+			thinking.append(pending[pos:])
+			state[&#x27;_in_think&#x27;] = True
+			state[&#x27;_think_pending&#x27;] = &#x27;&#x27;.join(thinking)
+			thinking = []
+		else:
+			answer.append(pending[pos:])
+			state[&#x27;_in_think&#x27;] = False
+		return &#x27;&#x27;.join(answer), &#x27;&#x27;.join(thinking)
+
+	#
+
+	def _check_stream_abort(self, partial_response):
+		&quot;&quot;&quot;Check if the partial response contains a tool invocation that should
+		be aborted early. Returns a reason string or None.&quot;&quot;&quot;
+		mode = self.Options.get(&#x27;MODE&#x27;, &#x27;&#x27;)
+
+		# User-blocked tools — abort in both plan and build modes
+		user_blocked = set(self.Options.get(&#x27;TOOL_BLOCKED&#x27;, []))
+		if user_blocked:
+			for m in re.finditer(r&#x27;&lt;(\w+)[\s&gt;]&#x27;, partial_response):
+				name = m.group(1)
+				if name in user_blocked:
+					return &quot;&#x27;{}&#x27; is disallowed by user configuration&quot;.format(name)
+
+		# In PLAN mode, abort on opening tag of blocked execution tools
+		# (user&#x27;s TOOL_ALLOWED overrides plan blocking)
+		user_allowed = set(self.Options.get(&#x27;TOOL_ALLOWED&#x27;, []))
+		if mode == &#x27;plan&#x27;:
+			for m in re.finditer(r&#x27;&lt;(\w+)[\s&gt;]&#x27;, partial_response):
+				name = m.group(1)
+				if name in self.hTP._plan_blocked and name not in user_allowed:
+					return &quot;&#x27;{}&#x27; cannot be used in PLAN mode&quot;.format(name)
+
+		return None
+
+	#
+
+	def _check_think_limit(self, state):
+		&quot;&quot;&quot;Return &#x27;think_limit&#x27; if accumulated thinking exceeds AI_THINK_LIMIT.&quot;&quot;&quot;
+		limit = self.Options.get(&#x27;AI_THINK_LIMIT&#x27;, 0)
+		if limit and len(state.get(&#x27;thinking&#x27;, &#x27;&#x27;)) &gt; limit:
+			self.hLG.echo(&quot;\n[Thinking limit exceeded: {} chars]&quot;.format(limit),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;, &#x27;debugOnly&#x27;: False})
+			return &#x27;think_limit&#x27;
+		return None
+
+	def _check_content_limit(self, state):
+		&quot;&quot;&quot;Return &#x27;content_limit&#x27; if accumulated response content exceeds AI_MAX_CONTENT_LEN.&quot;&quot;&quot;
+		limit = self.Options.get(&#x27;AI_MAX_CONTENT_LEN&#x27;, 0)
+		if limit and len(state.get(&#x27;response&#x27;, &#x27;&#x27;)) &gt; limit:
+			self.hLG.echo(&quot;\n[Response limit exceeded: {} chars]&quot;.format(limit),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;, &#x27;debugOnly&#x27;: False})
+			return &#x27;content_limit&#x27;
+		return None</pre></details></div></section><section><div class="section-label">Functions (11)</div><div class="api-entry" id="func-_convert_native_tool_calls"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _convert_native_tool_calls</h3><p class="doc">Convert native Ollama tool calls to internal XML-like tool invocation format
+		Native format: tool_calls = [{'function': {'name': 'tool_name', 'arguments': {...}}}]
+		Internal format: [{'name': 'ToolName', 'params': {...}}]</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _convert_native_tool_calls(self, native_tool_calls):
+		&quot;&quot;&quot;
+		Convert native Ollama tool calls to internal XML-like tool invocation format
+		Native format: tool_calls = [{&#x27;function&#x27;: {&#x27;name&#x27;: &#x27;tool_name&#x27;, &#x27;arguments&#x27;: {...}}}]
+		Internal format: [{&#x27;name&#x27;: &#x27;ToolName&#x27;, &#x27;params&#x27;: {...}}]
+		&quot;&quot;&quot;
+		converted = []
+		for tool_call in native_tool_calls:
+			try:
+				# Extract function info from native tool call
+				if hasattr(tool_call, &#x27;function&#x27;):
+					func = tool_call.function
+					tool_name = func.name if hasattr(func, &#x27;name&#x27;) else str(func.get(&#x27;name&#x27;, &#x27;&#x27;))
+					
+					# Get arguments - might be dict or JSON string
+					args = {}
+					if hasattr(func, &#x27;arguments&#x27;):
+						args = func.arguments if isinstance(func.arguments, dict) else json.loads(func.arguments)
+					
+					# Convert to internal format (ToolParser expects &#x27;parameters&#x27;)
+					converted.append({
+						&#x27;name&#x27;: tool_name,
+						&#x27;parameters&#x27;: args
+					})
+					self.hLG.echo(&quot;Converted native tool call: {} with params: {}&quot;.format(tool_name, args), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+				elif isinstance(tool_call, dict):
+					# Handle dict format
+					func = tool_call.get(&#x27;function&#x27;, {})
+					tool_name = func.get(&#x27;name&#x27;, &#x27;&#x27;)
+					args = func.get(&#x27;arguments&#x27;, {})
+					if isinstance(args, str):
+						args = json.loads(args)
+					
+					converted.append({
+						&#x27;name&#x27;: tool_name,
+						&#x27;parameters&#x27;: args
+					})
+					self.hLG.echo(&quot;Converted native tool call (dict): {} with params: {}&quot;.format(tool_name, args), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+			except Exception as e:
+				self.hLG.echo(&quot;Error converting native tool call: {}&quot;.format(str(e)), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;red&#x27;,&#x27;debugOnly&#x27;:False,})
+				continue
+		
+		return converted
+
+	#
+
+	def _stream_with_timeout(self, iterator, chunk_timeout):
+		&quot;&quot;&quot;Yield items from `iterator` with a per-chunk timeout.
+		Emits a waiting notification every 15s while stalled.
+		If no chunk arrives within `chunk_timeout` seconds, raises
+		TimeoutError so the caller can abort gracefully.&quot;&quot;&quot;
+		q = queue.Queue()
+		def _reader():
+			try:
+				for item in iterator:
+					q.put(item)
+			except Exception as e:
+				q.put(e)
+			q.put(None)
+		t = threading.Thread(target=_reader, daemon=True)
+		t.start()
+		ping_interval = 15
+		while True:
+			try:
+				item = q.get(timeout=min(ping_interval, chunk_timeout))
+			except queue.Empty:
+				chunk_timeout -= ping_interval
+				if chunk_timeout &lt;= 0:
+					raise TimeoutError(
+						&quot;Stream stalled — no chunk received within {}s&quot;.format(
+							self.Options.get(&#x27;STREAM_CHUNK_TIMEOUT&#x27;, 120)))
+				self.hLG.echo(&quot;Stream waiting... ({}s left)&quot;.format(chunk_timeout),
+					{&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;yellow&#x27;, &#x27;debugOnly&#x27;:False})
+				continue
+			if item is None:
+				break
+			if isinstance(item, Exception):
+				raise item
+			yield item
+
+	#
+
+	def Stream(self, res, color, stream_callback=None):
+		response         = &quot;&quot; # speaking data
+		thinking         = &quot;&quot; # thinking data
+		native_tool_calls = []  # native Ollama tool calls
+		if_thinking      = False
+		if_speaking      = False
+		last_chunk       = None
+		abort_reason     = None
+		#
+		_stream_chunk_count = 0
+		chunk_timeout = self.Options.get(&#x27;STREAM_CHUNK_TIMEOUT&#x27;, 120)
+		state = {&#x27;response&#x27;: response, &#x27;thinking&#x27;: thinking,
+				&#x27;native_tool_calls&#x27;: native_tool_calls,
+				&#x27;if_thinking&#x27;: if_thinking, &#x27;if_speaking&#x27;: if_speaking}
+		try:
+			for chunk in self._stream_with_timeout(res, chunk_timeout):
+				_stream_chunk_count += 1
+				# Periodic Ctrl+D check during streaming (every 5 chunks)
+				_done = self._check_periodic_interrupt(_stream_chunk_count, state, stream_callback)
+				if _done is not _STREAM_CONTINUE:
+					return _done
+				last_chunk = chunk
+				# Process the chunk (thinking / native tool calls / speaking)
+				abort_reason = self._process_stream_chunk(chunk, state, color, stream_callback)
+				if abort_reason:
+					self.hLG.echo(&quot;\n[Aborted: {}]&quot;.format(abort_reason),
+						{&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;red&#x27;,&#x27;debugOnly&#x27;:False})
+					if stream_callback:
+						stream_callback({&#x27;type&#x27;:&#x27;abort&#x27;,&#x27;reason&#x27;:abort_reason})
+					break
+				# Extract token counts from final chunk (done=True)
+				prompt_tokens = 0
+				response_tokens = 0
+				if last_chunk and hasattr(last_chunk, &#x27;done&#x27;) and last_chunk.done:
+					prompt_tokens = last_chunk.prompt_eval_count or 0
+					response_tokens = last_chunk.eval_count or 0
+		except Exception as e:
+			self.hLG.echo(&quot;Stream error: {}&quot;.format(str(e)), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;red&#x27;,&#x27;debugOnly&#x27;:False,})
+			self.bg_log(&quot;Stream error: {} (got {} chunks, {} response chars)&quot;.format(
+				str(e), _stream_chunk_count, len(state[&#x27;response&#x27;])), &quot;WARN&quot;)
+			self._flush_think_buffer(state)
+			return {&#x27;content&#x27;:state[&#x27;response&#x27;], &#x27;thinking&#x27;:state[&#x27;thinking&#x27;], &#x27;native_tool_calls&#x27;:state[&#x27;native_tool_calls&#x27;], &#x27;prompt_tokens&#x27;:0, &#x27;response_tokens&#x27;:0, &#x27;error&#x27;:str(e), &#x27;early_abort&#x27;:abort_reason}
+		self._flush_think_buffer(state)
+		return {&#x27;content&#x27;:state[&#x27;response&#x27;], &#x27;thinking&#x27;:state[&#x27;thinking&#x27;], &#x27;native_tool_calls&#x27;:state[&#x27;native_tool_calls&#x27;], &#x27;prompt_tokens&#x27;:prompt_tokens, &#x27;response_tokens&#x27;:response_tokens, &#x27;early_abort&#x27;:abort_reason}
+
+	#
+
+	def _flush_think_buffer(self, state):
+		&quot;&quot;&quot;Flush any buffered (unclosed &lt;think&gt;) text into the thinking buffer
+		at stream end — never into the answer content.&quot;&quot;&quot;
+		pending = state.get(&#x27;_think_pending&#x27;, &#x27;&#x27;)
+		if pending:
+			state[&#x27;thinking&#x27;] = state.get(&#x27;thinking&#x27;, &#x27;&#x27;) + pending
+			state[&#x27;_think_pending&#x27;] = &#x27;&#x27;
+		state[&#x27;_in_think&#x27;] = False
+
+	#
+
+	def _check_periodic_interrupt(self, chunk_count, state, stream_callback):
+		&quot;&quot;&quot;Periodic Ctrl+D check during streaming (every 5 chunks).
+		Returns the early-return dict if interrupted, else _STREAM_CONTINUE.&quot;&quot;&quot;
+		if chunk_count % 5 != 0:
+			return _STREAM_CONTINUE
+		if not self._check_ai_interrupt():
+			return _STREAM_CONTINUE
+		self.hLG.echo(&quot;\n[Ctrl+D detected — stream interrupted]&quot;,
+			{&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;blue&#x27;,&#x27;debugOnly&#x27;:False})
+		if stream_callback:
+			stream_callback({&#x27;type&#x27;:&#x27;interrupt&#x27;,&#x27;reason&#x27;:&#x27;ctrl_d&#x27;})
+		self._flush_think_buffer(state)
+		return {&#x27;content&#x27;: state[&#x27;response&#x27;], &#x27;thinking&#x27;: state[&#x27;thinking&#x27;],
+				&#x27;native_tool_calls&#x27;: state[&#x27;native_tool_calls&#x27;],
+				&#x27;prompt_tokens&#x27;: 0, &#x27;response_tokens&#x27;: 0,
+				&#x27;ctrl_d_interrupt&#x27;: True}
+
+	#
+
+	def _process_stream_chunk(self, chunk, state, color, stream_callback):
+		&quot;&quot;&quot;Process a single stream chunk: thinking, native tool calls, or
+		speaking. Mutates `state` (response, thinking, native_tool_calls,
+		if_thinking, if_speaking). Returns an abort_reason string for a
+		mid-stream tool-call abort, else None.&quot;&quot;&quot;
+		abort_reason = None
+		# thinking
+		if chunk.message.thinking:
+			#
+			if not state[&#x27;if_thinking&#x27;]:
+				state[&#x27;if_thinking&#x27;] = True
+				if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+					print(&#x27;Thinking:\n&#x27;, end=&#x27;&#x27;)
+			#
+			part = chunk.message.thinking
+			state[&#x27;thinking&#x27;] += part
+			if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+				print(part, end=&#x27;&#x27;, flush=True)
+			if stream_callback:
+				stream_callback({&#x27;type&#x27;:&#x27;thinking&#x27;,&#x27;text&#x27;:part})
+			abort_reason = self._check_think_limit(state)
+			if abort_reason:
+				return abort_reason
+		# Check for native tool calls
+		elif hasattr(chunk.message, &#x27;tool_calls&#x27;) and chunk.message.tool_calls:
+			# Collect native Ollama tool calls
+			for tool_call in chunk.message.tool_calls:
+				if tool_call not in state[&#x27;native_tool_calls&#x27;]:
+					state[&#x27;native_tool_calls&#x27;].append(tool_call)
+			# Don&#x27;t print tool calls, just collect them
+		# speaking
+		elif chunk.message.content:
+			part = chunk.message.content
+			# Split &lt;think&gt;...&lt;/think&gt; blocks out of the content stream — cloud
+			# models often write their reasoning into content wrapped in think
+			# tags.  Route those to the gray thinking display instead of the
+			# answer output.
+			answer, think_part = self._split_content_think(part, state)
+			if think_part:
+				if not state[&#x27;if_thinking&#x27;]:
+					state[&#x27;if_thinking&#x27;] = True
+					if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+						print(&#x27;Thinking:\n&#x27;, end=&#x27;&#x27;)
+				state[&#x27;thinking&#x27;] += think_part
+				if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+					self.hLG.echo(think_part, {&#x27;color&#x27;:True,&#x27;colorValue&#x27;:&#x27;gray&#x27;,&#x27;end&#x27;:&#x27;&#x27;,&#x27;flush&#x27;:True,&#x27;debugOnly&#x27;:False})
+				if stream_callback:
+					stream_callback({&#x27;type&#x27;:&#x27;thinking&#x27;,&#x27;text&#x27;:think_part})
+				abort_reason = self._check_think_limit(state)
+				if abort_reason:
+					return abort_reason
+			if answer:
+				#
+				if not state[&#x27;if_speaking&#x27;]:
+					print(&#x27;\n\nAnswer:\n&#x27;, end=&#x27;&#x27;)
+					state[&#x27;if_thinking&#x27;] = False
+					state[&#x27;if_speaking&#x27;] = True
+				#
+				state[&#x27;response&#x27;] += answer
+				# Early abort: detect misguided tool calls mid-stream
+				abort_reason = self._check_stream_abort(state[&#x27;response&#x27;])
+				if abort_reason:
+					return abort_reason
+				# Content limit: stop runaway assistant responses
+				abort_reason = self._check_content_limit(state)
+				if abort_reason:
+					return abort_reason
+				if stream_callback:
+					stream_callback({&#x27;type&#x27;:&#x27;token&#x27;,&#x27;text&#x27;:answer})
+				self.hLG.echo(answer,{&#x27;color&#x27;:color,&#x27;end&#x27;:&#x27;&#x27;,&#x27;flush&#x27;:True, &#x27;debugOnly&#x27;:False, &#x27;echoByNewLine&#x27;:True,&#x27;speak&#x27;:True})
+		return abort_reason
+
+	#
+
+	def _split_content_think(self, part, state):
+		&quot;&quot;&quot;Split a content chunk into (answer, thinking) parts, pulling any
+		&lt;think&gt;...&lt;/think&gt; blocks (which may span multiple chunks) out of the
+		answer stream.  Thinking text is returned separately and is never
+		added to state[&#x27;response&#x27;].  Cross-chunk state is kept in
+		state[&#x27;_think_pending&#x27;] / state[&#x27;_in_think&#x27;].&quot;&quot;&quot;
+		pending = state.get(&#x27;_think_pending&#x27;, &#x27;&#x27;) + part
+		state[&#x27;_think_pending&#x27;] = &#x27;&#x27;
+		in_think = state.get(&#x27;_in_think&#x27;, False)
+		answer = []
+		thinking = []
+		pos = 0
+		while True:
+			m = re.search(r&#x27;&lt;think\b[^&gt;]*&gt;|&lt;/think\s*&gt;&#x27;, pending[pos:], re.I)
+			if not m:
+				break
+			seg = pending[pos:pos + m.start()]
+			if in_think:
+				thinking.append(seg)
+			else:
+				answer.append(seg)
+			tag = m.group(0)
+			if tag.lower().startswith(&#x27;&lt;/&#x27;):
+				if in_think:
+					in_think = False
+				# orphan &lt;/think&gt; (no opener) — drop it
+			else:
+				in_think = True
+			pos += m.end()
+		if in_think:
+			thinking.append(pending[pos:])
+			state[&#x27;_in_think&#x27;] = True
+			state[&#x27;_think_pending&#x27;] = &#x27;&#x27;.join(thinking)
+			thinking = []
+		else:
+			answer.append(pending[pos:])
+			state[&#x27;_in_think&#x27;] = False
+		return &#x27;&#x27;.join(answer), &#x27;&#x27;.join(thinking)
+
+	#
+
+	def _check_stream_abort(self, partial_response):
+		&quot;&quot;&quot;Check if the partial response contains a tool invocation that should
+		be aborted early. Returns a reason string or None.&quot;&quot;&quot;
+		mode = self.Options.get(&#x27;MODE&#x27;, &#x27;&#x27;)
+
+		# User-blocked tools — abort in both plan and build modes
+		user_blocked = set(self.Options.get(&#x27;TOOL_BLOCKED&#x27;, []))
+		if user_blocked:
+			for m in re.finditer(r&#x27;&lt;(\w+)[\s&gt;]&#x27;, partial_response):
+				name = m.group(1)
+				if name in user_blocked:
+					return &quot;&#x27;{}&#x27; is disallowed by user configuration&quot;.format(name)
+
+		# In PLAN mode, abort on opening tag of blocked execution tools
+		# (user&#x27;s TOOL_ALLOWED overrides plan blocking)
+		user_allowed = set(self.Options.get(&#x27;TOOL_ALLOWED&#x27;, []))
+		if mode == &#x27;plan&#x27;:
+			for m in re.finditer(r&#x27;&lt;(\w+)[\s&gt;]&#x27;, partial_response):
+				name = m.group(1)
+				if name in self.hTP._plan_blocked and name not in user_allowed:
+					return &quot;&#x27;{}&#x27; cannot be used in PLAN mode&quot;.format(name)
+
+		return None
+
+	#
+
+	def _check_think_limit(self, state):
+		&quot;&quot;&quot;Return &#x27;think_limit&#x27; if accumulated thinking exceeds AI_THINK_LIMIT.&quot;&quot;&quot;
+		limit = self.Options.get(&#x27;AI_THINK_LIMIT&#x27;, 0)
+		if limit and len(state.get(&#x27;thinking&#x27;, &#x27;&#x27;)) &gt; limit:
+			self.hLG.echo(&quot;\n[Thinking limit exceeded: {} chars]&quot;.format(limit),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;, &#x27;debugOnly&#x27;: False})
+			return &#x27;think_limit&#x27;
+		return None
+
+	def _check_content_limit(self, state):
+		&quot;&quot;&quot;Return &#x27;content_limit&#x27; if accumulated response content exceeds AI_MAX_CONTENT_LEN.&quot;&quot;&quot;
+		limit = self.Options.get(&#x27;AI_MAX_CONTENT_LEN&#x27;, 0)
+		if limit and len(state.get(&#x27;response&#x27;, &#x27;&#x27;)) &gt; limit:
+			self.hLG.echo(&quot;\n[Response limit exceeded: {} chars]&quot;.format(limit),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;, &#x27;debugOnly&#x27;: False})
+			return &#x27;content_limit&#x27;
+		return None</pre></details></div>
+<div class="api-entry" id="func-_stream_with_timeout"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _stream_with_timeout</h3><p class="doc">Yield items from `iterator` with a per-chunk timeout.
+		Emits a waiting notification every 15s while stalled.
+		If no chunk arrives within `chunk_timeout` seconds, raises
+		TimeoutError so the caller can abort gracefully.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _stream_with_timeout(self, iterator, chunk_timeout):
+		&quot;&quot;&quot;Yield items from `iterator` with a per-chunk timeout.
+		Emits a waiting notification every 15s while stalled.
+		If no chunk arrives within `chunk_timeout` seconds, raises
+		TimeoutError so the caller can abort gracefully.&quot;&quot;&quot;
+		q = queue.Queue()
+		def _reader():
+			try:
+				for item in iterator:
+					q.put(item)
+			except Exception as e:
+				q.put(e)
+			q.put(None)
+		t = threading.Thread(target=_reader, daemon=True)
+		t.start()
+		ping_interval = 15
+		while True:
+			try:
+				item = q.get(timeout=min(ping_interval, chunk_timeout))
+			except queue.Empty:
+				chunk_timeout -= ping_interval
+				if chunk_timeout &lt;= 0:
+					raise TimeoutError(
+						&quot;Stream stalled — no chunk received within {}s&quot;.format(
+							self.Options.get(&#x27;STREAM_CHUNK_TIMEOUT&#x27;, 120)))
+				self.hLG.echo(&quot;Stream waiting... ({}s left)&quot;.format(chunk_timeout),
+					{&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;yellow&#x27;, &#x27;debugOnly&#x27;:False})
+				continue
+			if item is None:
+				break
+			if isinstance(item, Exception):
+				raise item
+			yield item
+
+	#
+
+	def Stream(self, res, color, stream_callback=None):
+		response         = &quot;&quot; # speaking data
+		thinking         = &quot;&quot; # thinking data
+		native_tool_calls = []  # native Ollama tool calls
+		if_thinking      = False
+		if_speaking      = False
+		last_chunk       = None
+		abort_reason     = None
+		#
+		_stream_chunk_count = 0
+		chunk_timeout = self.Options.get(&#x27;STREAM_CHUNK_TIMEOUT&#x27;, 120)
+		state = {&#x27;response&#x27;: response, &#x27;thinking&#x27;: thinking,
+				&#x27;native_tool_calls&#x27;: native_tool_calls,
+				&#x27;if_thinking&#x27;: if_thinking, &#x27;if_speaking&#x27;: if_speaking}
+		try:
+			for chunk in self._stream_with_timeout(res, chunk_timeout):
+				_stream_chunk_count += 1
+				# Periodic Ctrl+D check during streaming (every 5 chunks)
+				_done = self._check_periodic_interrupt(_stream_chunk_count, state, stream_callback)
+				if _done is not _STREAM_CONTINUE:
+					return _done
+				last_chunk = chunk
+				# Process the chunk (thinking / native tool calls / speaking)
+				abort_reason = self._process_stream_chunk(chunk, state, color, stream_callback)
+				if abort_reason:
+					self.hLG.echo(&quot;\n[Aborted: {}]&quot;.format(abort_reason),
+						{&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;red&#x27;,&#x27;debugOnly&#x27;:False})
+					if stream_callback:
+						stream_callback({&#x27;type&#x27;:&#x27;abort&#x27;,&#x27;reason&#x27;:abort_reason})
+					break
+				# Extract token counts from final chunk (done=True)
+				prompt_tokens = 0
+				response_tokens = 0
+				if last_chunk and hasattr(last_chunk, &#x27;done&#x27;) and last_chunk.done:
+					prompt_tokens = last_chunk.prompt_eval_count or 0
+					response_tokens = last_chunk.eval_count or 0
+		except Exception as e:
+			self.hLG.echo(&quot;Stream error: {}&quot;.format(str(e)), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;red&#x27;,&#x27;debugOnly&#x27;:False,})
+			self.bg_log(&quot;Stream error: {} (got {} chunks, {} response chars)&quot;.format(
+				str(e), _stream_chunk_count, len(state[&#x27;response&#x27;])), &quot;WARN&quot;)
+			self._flush_think_buffer(state)
+			return {&#x27;content&#x27;:state[&#x27;response&#x27;], &#x27;thinking&#x27;:state[&#x27;thinking&#x27;], &#x27;native_tool_calls&#x27;:state[&#x27;native_tool_calls&#x27;], &#x27;prompt_tokens&#x27;:0, &#x27;response_tokens&#x27;:0, &#x27;error&#x27;:str(e), &#x27;early_abort&#x27;:abort_reason}
+		self._flush_think_buffer(state)
+		return {&#x27;content&#x27;:state[&#x27;response&#x27;], &#x27;thinking&#x27;:state[&#x27;thinking&#x27;], &#x27;native_tool_calls&#x27;:state[&#x27;native_tool_calls&#x27;], &#x27;prompt_tokens&#x27;:prompt_tokens, &#x27;response_tokens&#x27;:response_tokens, &#x27;early_abort&#x27;:abort_reason}
+
+	#
+
+	def _flush_think_buffer(self, state):
+		&quot;&quot;&quot;Flush any buffered (unclosed &lt;think&gt;) text into the thinking buffer
+		at stream end — never into the answer content.&quot;&quot;&quot;
+		pending = state.get(&#x27;_think_pending&#x27;, &#x27;&#x27;)
+		if pending:
+			state[&#x27;thinking&#x27;] = state.get(&#x27;thinking&#x27;, &#x27;&#x27;) + pending
+			state[&#x27;_think_pending&#x27;] = &#x27;&#x27;
+		state[&#x27;_in_think&#x27;] = False
+
+	#
+
+	def _check_periodic_interrupt(self, chunk_count, state, stream_callback):
+		&quot;&quot;&quot;Periodic Ctrl+D check during streaming (every 5 chunks).
+		Returns the early-return dict if interrupted, else _STREAM_CONTINUE.&quot;&quot;&quot;
+		if chunk_count % 5 != 0:
+			return _STREAM_CONTINUE
+		if not self._check_ai_interrupt():
+			return _STREAM_CONTINUE
+		self.hLG.echo(&quot;\n[Ctrl+D detected — stream interrupted]&quot;,
+			{&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;blue&#x27;,&#x27;debugOnly&#x27;:False})
+		if stream_callback:
+			stream_callback({&#x27;type&#x27;:&#x27;interrupt&#x27;,&#x27;reason&#x27;:&#x27;ctrl_d&#x27;})
+		self._flush_think_buffer(state)
+		return {&#x27;content&#x27;: state[&#x27;response&#x27;], &#x27;thinking&#x27;: state[&#x27;thinking&#x27;],
+				&#x27;native_tool_calls&#x27;: state[&#x27;native_tool_calls&#x27;],
+				&#x27;prompt_tokens&#x27;: 0, &#x27;response_tokens&#x27;: 0,
+				&#x27;ctrl_d_interrupt&#x27;: True}
+
+	#
+
+	def _process_stream_chunk(self, chunk, state, color, stream_callback):
+		&quot;&quot;&quot;Process a single stream chunk: thinking, native tool calls, or
+		speaking. Mutates `state` (response, thinking, native_tool_calls,
+		if_thinking, if_speaking). Returns an abort_reason string for a
+		mid-stream tool-call abort, else None.&quot;&quot;&quot;
+		abort_reason = None
+		# thinking
+		if chunk.message.thinking:
+			#
+			if not state[&#x27;if_thinking&#x27;]:
+				state[&#x27;if_thinking&#x27;] = True
+				if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+					print(&#x27;Thinking:\n&#x27;, end=&#x27;&#x27;)
+			#
+			part = chunk.message.thinking
+			state[&#x27;thinking&#x27;] += part
+			if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+				print(part, end=&#x27;&#x27;, flush=True)
+			if stream_callback:
+				stream_callback({&#x27;type&#x27;:&#x27;thinking&#x27;,&#x27;text&#x27;:part})
+			abort_reason = self._check_think_limit(state)
+			if abort_reason:
+				return abort_reason
+		# Check for native tool calls
+		elif hasattr(chunk.message, &#x27;tool_calls&#x27;) and chunk.message.tool_calls:
+			# Collect native Ollama tool calls
+			for tool_call in chunk.message.tool_calls:
+				if tool_call not in state[&#x27;native_tool_calls&#x27;]:
+					state[&#x27;native_tool_calls&#x27;].append(tool_call)
+			# Don&#x27;t print tool calls, just collect them
+		# speaking
+		elif chunk.message.content:
+			part = chunk.message.content
+			# Split &lt;think&gt;...&lt;/think&gt; blocks out of the content stream — cloud
+			# models often write their reasoning into content wrapped in think
+			# tags.  Route those to the gray thinking display instead of the
+			# answer output.
+			answer, think_part = self._split_content_think(part, state)
+			if think_part:
+				if not state[&#x27;if_thinking&#x27;]:
+					state[&#x27;if_thinking&#x27;] = True
+					if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+						print(&#x27;Thinking:\n&#x27;, end=&#x27;&#x27;)
+				state[&#x27;thinking&#x27;] += think_part
+				if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+					self.hLG.echo(think_part, {&#x27;color&#x27;:True,&#x27;colorValue&#x27;:&#x27;gray&#x27;,&#x27;end&#x27;:&#x27;&#x27;,&#x27;flush&#x27;:True,&#x27;debugOnly&#x27;:False})
+				if stream_callback:
+					stream_callback({&#x27;type&#x27;:&#x27;thinking&#x27;,&#x27;text&#x27;:think_part})
+				abort_reason = self._check_think_limit(state)
+				if abort_reason:
+					return abort_reason
+			if answer:
+				#
+				if not state[&#x27;if_speaking&#x27;]:
+					print(&#x27;\n\nAnswer:\n&#x27;, end=&#x27;&#x27;)
+					state[&#x27;if_thinking&#x27;] = False
+					state[&#x27;if_speaking&#x27;] = True
+				#
+				state[&#x27;response&#x27;] += answer
+				# Early abort: detect misguided tool calls mid-stream
+				abort_reason = self._check_stream_abort(state[&#x27;response&#x27;])
+				if abort_reason:
+					return abort_reason
+				# Content limit: stop runaway assistant responses
+				abort_reason = self._check_content_limit(state)
+				if abort_reason:
+					return abort_reason
+				if stream_callback:
+					stream_callback({&#x27;type&#x27;:&#x27;token&#x27;,&#x27;text&#x27;:answer})
+				self.hLG.echo(answer,{&#x27;color&#x27;:color,&#x27;end&#x27;:&#x27;&#x27;,&#x27;flush&#x27;:True, &#x27;debugOnly&#x27;:False, &#x27;echoByNewLine&#x27;:True,&#x27;speak&#x27;:True})
+		return abort_reason
+
+	#
+
+	def _split_content_think(self, part, state):
+		&quot;&quot;&quot;Split a content chunk into (answer, thinking) parts, pulling any
+		&lt;think&gt;...&lt;/think&gt; blocks (which may span multiple chunks) out of the
+		answer stream.  Thinking text is returned separately and is never
+		added to state[&#x27;response&#x27;].  Cross-chunk state is kept in
+		state[&#x27;_think_pending&#x27;] / state[&#x27;_in_think&#x27;].&quot;&quot;&quot;
+		pending = state.get(&#x27;_think_pending&#x27;, &#x27;&#x27;) + part
+		state[&#x27;_think_pending&#x27;] = &#x27;&#x27;
+		in_think = state.get(&#x27;_in_think&#x27;, False)
+		answer = []
+		thinking = []
+		pos = 0
+		while True:
+			m = re.search(r&#x27;&lt;think\b[^&gt;]*&gt;|&lt;/think\s*&gt;&#x27;, pending[pos:], re.I)
+			if not m:
+				break
+			seg = pending[pos:pos + m.start()]
+			if in_think:
+				thinking.append(seg)
+			else:
+				answer.append(seg)
+			tag = m.group(0)
+			if tag.lower().startswith(&#x27;&lt;/&#x27;):
+				if in_think:
+					in_think = False
+				# orphan &lt;/think&gt; (no opener) — drop it
+			else:
+				in_think = True
+			pos += m.end()
+		if in_think:
+			thinking.append(pending[pos:])
+			state[&#x27;_in_think&#x27;] = True
+			state[&#x27;_think_pending&#x27;] = &#x27;&#x27;.join(thinking)
+			thinking = []
+		else:
+			answer.append(pending[pos:])
+			state[&#x27;_in_think&#x27;] = False
+		return &#x27;&#x27;.join(answer), &#x27;&#x27;.join(thinking)
+
+	#
+
+	def _check_stream_abort(self, partial_response):
+		&quot;&quot;&quot;Check if the partial response contains a tool invocation that should
+		be aborted early. Returns a reason string or None.&quot;&quot;&quot;
+		mode = self.Options.get(&#x27;MODE&#x27;, &#x27;&#x27;)
+
+		# User-blocked tools — abort in both plan and build modes
+		user_blocked = set(self.Options.get(&#x27;TOOL_BLOCKED&#x27;, []))
+		if user_blocked:
+			for m in re.finditer(r&#x27;&lt;(\w+)[\s&gt;]&#x27;, partial_response):
+				name = m.group(1)
+				if name in user_blocked:
+					return &quot;&#x27;{}&#x27; is disallowed by user configuration&quot;.format(name)
+
+		# In PLAN mode, abort on opening tag of blocked execution tools
+		# (user&#x27;s TOOL_ALLOWED overrides plan blocking)
+		user_allowed = set(self.Options.get(&#x27;TOOL_ALLOWED&#x27;, []))
+		if mode == &#x27;plan&#x27;:
+			for m in re.finditer(r&#x27;&lt;(\w+)[\s&gt;]&#x27;, partial_response):
+				name = m.group(1)
+				if name in self.hTP._plan_blocked and name not in user_allowed:
+					return &quot;&#x27;{}&#x27; cannot be used in PLAN mode&quot;.format(name)
+
+		return None
+
+	#
+
+	def _check_think_limit(self, state):
+		&quot;&quot;&quot;Return &#x27;think_limit&#x27; if accumulated thinking exceeds AI_THINK_LIMIT.&quot;&quot;&quot;
+		limit = self.Options.get(&#x27;AI_THINK_LIMIT&#x27;, 0)
+		if limit and len(state.get(&#x27;thinking&#x27;, &#x27;&#x27;)) &gt; limit:
+			self.hLG.echo(&quot;\n[Thinking limit exceeded: {} chars]&quot;.format(limit),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;, &#x27;debugOnly&#x27;: False})
+			return &#x27;think_limit&#x27;
+		return None
+
+	def _check_content_limit(self, state):
+		&quot;&quot;&quot;Return &#x27;content_limit&#x27; if accumulated response content exceeds AI_MAX_CONTENT_LEN.&quot;&quot;&quot;
+		limit = self.Options.get(&#x27;AI_MAX_CONTENT_LEN&#x27;, 0)
+		if limit and len(state.get(&#x27;response&#x27;, &#x27;&#x27;)) &gt; limit:
+			self.hLG.echo(&quot;\n[Response limit exceeded: {} chars]&quot;.format(limit),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;, &#x27;debugOnly&#x27;: False})
+			return &#x27;content_limit&#x27;
+		return None</pre></details></div>
+<div class="api-entry" id="func-_reader"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _reader</h3><p class="doc">Flush any buffered (unclosed <think>) text into the thinking buffer
+		at stream end — never into the answer content.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _reader():
+			try:
+				for item in iterator:
+					q.put(item)
+			except Exception as e:
+				q.put(e)
+			q.put(None)
+		t = threading.Thread(target=_reader, daemon=True)
+		t.start()
+		ping_interval = 15
+		while True:
+			try:
+				item = q.get(timeout=min(ping_interval, chunk_timeout))
+			except queue.Empty:
+				chunk_timeout -= ping_interval
+				if chunk_timeout &lt;= 0:
+					raise TimeoutError(
+						&quot;Stream stalled — no chunk received within {}s&quot;.format(
+							self.Options.get(&#x27;STREAM_CHUNK_TIMEOUT&#x27;, 120)))
+				self.hLG.echo(&quot;Stream waiting... ({}s left)&quot;.format(chunk_timeout),
+					{&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;yellow&#x27;, &#x27;debugOnly&#x27;:False})
+				continue
+			if item is None:
+				break
+			if isinstance(item, Exception):
+				raise item
+			yield item
+
+	#
+
+	def Stream(self, res, color, stream_callback=None):
+		response         = &quot;&quot; # speaking data
+		thinking         = &quot;&quot; # thinking data
+		native_tool_calls = []  # native Ollama tool calls
+		if_thinking      = False
+		if_speaking      = False
+		last_chunk       = None
+		abort_reason     = None
+		#
+		_stream_chunk_count = 0
+		chunk_timeout = self.Options.get(&#x27;STREAM_CHUNK_TIMEOUT&#x27;, 120)
+		state = {&#x27;response&#x27;: response, &#x27;thinking&#x27;: thinking,
+				&#x27;native_tool_calls&#x27;: native_tool_calls,
+				&#x27;if_thinking&#x27;: if_thinking, &#x27;if_speaking&#x27;: if_speaking}
+		try:
+			for chunk in self._stream_with_timeout(res, chunk_timeout):
+				_stream_chunk_count += 1
+				# Periodic Ctrl+D check during streaming (every 5 chunks)
+				_done = self._check_periodic_interrupt(_stream_chunk_count, state, stream_callback)
+				if _done is not _STREAM_CONTINUE:
+					return _done
+				last_chunk = chunk
+				# Process the chunk (thinking / native tool calls / speaking)
+				abort_reason = self._process_stream_chunk(chunk, state, color, stream_callback)
+				if abort_reason:
+					self.hLG.echo(&quot;\n[Aborted: {}]&quot;.format(abort_reason),
+						{&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;red&#x27;,&#x27;debugOnly&#x27;:False})
+					if stream_callback:
+						stream_callback({&#x27;type&#x27;:&#x27;abort&#x27;,&#x27;reason&#x27;:abort_reason})
+					break
+				# Extract token counts from final chunk (done=True)
+				prompt_tokens = 0
+				response_tokens = 0
+				if last_chunk and hasattr(last_chunk, &#x27;done&#x27;) and last_chunk.done:
+					prompt_tokens = last_chunk.prompt_eval_count or 0
+					response_tokens = last_chunk.eval_count or 0
+		except Exception as e:
+			self.hLG.echo(&quot;Stream error: {}&quot;.format(str(e)), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;red&#x27;,&#x27;debugOnly&#x27;:False,})
+			self.bg_log(&quot;Stream error: {} (got {} chunks, {} response chars)&quot;.format(
+				str(e), _stream_chunk_count, len(state[&#x27;response&#x27;])), &quot;WARN&quot;)
+			self._flush_think_buffer(state)
+			return {&#x27;content&#x27;:state[&#x27;response&#x27;], &#x27;thinking&#x27;:state[&#x27;thinking&#x27;], &#x27;native_tool_calls&#x27;:state[&#x27;native_tool_calls&#x27;], &#x27;prompt_tokens&#x27;:0, &#x27;response_tokens&#x27;:0, &#x27;error&#x27;:str(e), &#x27;early_abort&#x27;:abort_reason}
+		self._flush_think_buffer(state)
+		return {&#x27;content&#x27;:state[&#x27;response&#x27;], &#x27;thinking&#x27;:state[&#x27;thinking&#x27;], &#x27;native_tool_calls&#x27;:state[&#x27;native_tool_calls&#x27;], &#x27;prompt_tokens&#x27;:prompt_tokens, &#x27;response_tokens&#x27;:response_tokens, &#x27;early_abort&#x27;:abort_reason}
+
+	#
+
+	def _flush_think_buffer(self, state):
+		&quot;&quot;&quot;Flush any buffered (unclosed &lt;think&gt;) text into the thinking buffer
+		at stream end — never into the answer content.&quot;&quot;&quot;
+		pending = state.get(&#x27;_think_pending&#x27;, &#x27;&#x27;)
+		if pending:
+			state[&#x27;thinking&#x27;] = state.get(&#x27;thinking&#x27;, &#x27;&#x27;) + pending
+			state[&#x27;_think_pending&#x27;] = &#x27;&#x27;
+		state[&#x27;_in_think&#x27;] = False
+
+	#
+
+	def _check_periodic_interrupt(self, chunk_count, state, stream_callback):
+		&quot;&quot;&quot;Periodic Ctrl+D check during streaming (every 5 chunks).
+		Returns the early-return dict if interrupted, else _STREAM_CONTINUE.&quot;&quot;&quot;
+		if chunk_count % 5 != 0:
+			return _STREAM_CONTINUE
+		if not self._check_ai_interrupt():
+			return _STREAM_CONTINUE
+		self.hLG.echo(&quot;\n[Ctrl+D detected — stream interrupted]&quot;,
+			{&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;blue&#x27;,&#x27;debugOnly&#x27;:False})
+		if stream_callback:
+			stream_callback({&#x27;type&#x27;:&#x27;interrupt&#x27;,&#x27;reason&#x27;:&#x27;ctrl_d&#x27;})
+		self._flush_think_buffer(state)
+		return {&#x27;content&#x27;: state[&#x27;response&#x27;], &#x27;thinking&#x27;: state[&#x27;thinking&#x27;],
+				&#x27;native_tool_calls&#x27;: state[&#x27;native_tool_calls&#x27;],
+				&#x27;prompt_tokens&#x27;: 0, &#x27;response_tokens&#x27;: 0,
+				&#x27;ctrl_d_interrupt&#x27;: True}
+
+	#
+
+	def _process_stream_chunk(self, chunk, state, color, stream_callback):
+		&quot;&quot;&quot;Process a single stream chunk: thinking, native tool calls, or
+		speaking. Mutates `state` (response, thinking, native_tool_calls,
+		if_thinking, if_speaking). Returns an abort_reason string for a
+		mid-stream tool-call abort, else None.&quot;&quot;&quot;
+		abort_reason = None
+		# thinking
+		if chunk.message.thinking:
+			#
+			if not state[&#x27;if_thinking&#x27;]:
+				state[&#x27;if_thinking&#x27;] = True
+				if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+					print(&#x27;Thinking:\n&#x27;, end=&#x27;&#x27;)
+			#
+			part = chunk.message.thinking
+			state[&#x27;thinking&#x27;] += part
+			if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+				print(part, end=&#x27;&#x27;, flush=True)
+			if stream_callback:
+				stream_callback({&#x27;type&#x27;:&#x27;thinking&#x27;,&#x27;text&#x27;:part})
+			abort_reason = self._check_think_limit(state)
+			if abort_reason:
+				return abort_reason
+		# Check for native tool calls
+		elif hasattr(chunk.message, &#x27;tool_calls&#x27;) and chunk.message.tool_calls:
+			# Collect native Ollama tool calls
+			for tool_call in chunk.message.tool_calls:
+				if tool_call not in state[&#x27;native_tool_calls&#x27;]:
+					state[&#x27;native_tool_calls&#x27;].append(tool_call)
+			# Don&#x27;t print tool calls, just collect them
+		# speaking
+		elif chunk.message.content:
+			part = chunk.message.content
+			# Split &lt;think&gt;...&lt;/think&gt; blocks out of the content stream — cloud
+			# models often write their reasoning into content wrapped in think
+			# tags.  Route those to the gray thinking display instead of the
+			# answer output.
+			answer, think_part = self._split_content_think(part, state)
+			if think_part:
+				if not state[&#x27;if_thinking&#x27;]:
+					state[&#x27;if_thinking&#x27;] = True
+					if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+						print(&#x27;Thinking:\n&#x27;, end=&#x27;&#x27;)
+				state[&#x27;thinking&#x27;] += think_part
+				if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+					self.hLG.echo(think_part, {&#x27;color&#x27;:True,&#x27;colorValue&#x27;:&#x27;gray&#x27;,&#x27;end&#x27;:&#x27;&#x27;,&#x27;flush&#x27;:True,&#x27;debugOnly&#x27;:False})
+				if stream_callback:
+					stream_callback({&#x27;type&#x27;:&#x27;thinking&#x27;,&#x27;text&#x27;:think_part})
+				abort_reason = self._check_think_limit(state)
+				if abort_reason:
+					return abort_reason
+			if answer:
+				#
+				if not state[&#x27;if_speaking&#x27;]:
+					print(&#x27;\n\nAnswer:\n&#x27;, end=&#x27;&#x27;)
+					state[&#x27;if_thinking&#x27;] = False
+					state[&#x27;if_speaking&#x27;] = True
+				#
+				state[&#x27;response&#x27;] += answer
+				# Early abort: detect misguided tool calls mid-stream
+				abort_reason = self._check_stream_abort(state[&#x27;response&#x27;])
+				if abort_reason:
+					return abort_reason
+				# Content limit: stop runaway assistant responses
+				abort_reason = self._check_content_limit(state)
+				if abort_reason:
+					return abort_reason
+				if stream_callback:
+					stream_callback({&#x27;type&#x27;:&#x27;token&#x27;,&#x27;text&#x27;:answer})
+				self.hLG.echo(answer,{&#x27;color&#x27;:color,&#x27;end&#x27;:&#x27;&#x27;,&#x27;flush&#x27;:True, &#x27;debugOnly&#x27;:False, &#x27;echoByNewLine&#x27;:True,&#x27;speak&#x27;:True})
+		return abort_reason
+
+	#
+
+	def _split_content_think(self, part, state):
+		&quot;&quot;&quot;Split a content chunk into (answer, thinking) parts, pulling any
+		&lt;think&gt;...&lt;/think&gt; blocks (which may span multiple chunks) out of the
+		answer stream.  Thinking text is returned separately and is never
+		added to state[&#x27;response&#x27;].  Cross-chunk state is kept in
+		state[&#x27;_think_pending&#x27;] / state[&#x27;_in_think&#x27;].&quot;&quot;&quot;
+		pending = state.get(&#x27;_think_pending&#x27;, &#x27;&#x27;) + part
+		state[&#x27;_think_pending&#x27;] = &#x27;&#x27;
+		in_think = state.get(&#x27;_in_think&#x27;, False)
+		answer = []
+		thinking = []
+		pos = 0
+		while True:
+			m = re.search(r&#x27;&lt;think\b[^&gt;]*&gt;|&lt;/think\s*&gt;&#x27;, pending[pos:], re.I)
+			if not m:
+				break
+			seg = pending[pos:pos + m.start()]
+			if in_think:
+				thinking.append(seg)
+			else:
+				answer.append(seg)
+			tag = m.group(0)
+			if tag.lower().startswith(&#x27;&lt;/&#x27;):
+				if in_think:
+					in_think = False
+				# orphan &lt;/think&gt; (no opener) — drop it
+			else:
+				in_think = True
+			pos += m.end()
+		if in_think:
+			thinking.append(pending[pos:])
+			state[&#x27;_in_think&#x27;] = True
+			state[&#x27;_think_pending&#x27;] = &#x27;&#x27;.join(thinking)
+			thinking = []
+		else:
+			answer.append(pending[pos:])
+			state[&#x27;_in_think&#x27;] = False
+		return &#x27;&#x27;.join(answer), &#x27;&#x27;.join(thinking)
+
+	#
+
+	def _check_stream_abort(self, partial_response):
+		&quot;&quot;&quot;Check if the partial response contains a tool invocation that should
+		be aborted early. Returns a reason string or None.&quot;&quot;&quot;
+		mode = self.Options.get(&#x27;MODE&#x27;, &#x27;&#x27;)
+
+		# User-blocked tools — abort in both plan and build modes
+		user_blocked = set(self.Options.get(&#x27;TOOL_BLOCKED&#x27;, []))
+		if user_blocked:
+			for m in re.finditer(r&#x27;&lt;(\w+)[\s&gt;]&#x27;, partial_response):
+				name = m.group(1)
+				if name in user_blocked:
+					return &quot;&#x27;{}&#x27; is disallowed by user configuration&quot;.format(name)
+
+		# In PLAN mode, abort on opening tag of blocked execution tools
+		# (user&#x27;s TOOL_ALLOWED overrides plan blocking)
+		user_allowed = set(self.Options.get(&#x27;TOOL_ALLOWED&#x27;, []))
+		if mode == &#x27;plan&#x27;:
+			for m in re.finditer(r&#x27;&lt;(\w+)[\s&gt;]&#x27;, partial_response):
+				name = m.group(1)
+				if name in self.hTP._plan_blocked and name not in user_allowed:
+					return &quot;&#x27;{}&#x27; cannot be used in PLAN mode&quot;.format(name)
+
+		return None
+
+	#
+
+	def _check_think_limit(self, state):
+		&quot;&quot;&quot;Return &#x27;think_limit&#x27; if accumulated thinking exceeds AI_THINK_LIMIT.&quot;&quot;&quot;
+		limit = self.Options.get(&#x27;AI_THINK_LIMIT&#x27;, 0)
+		if limit and len(state.get(&#x27;thinking&#x27;, &#x27;&#x27;)) &gt; limit:
+			self.hLG.echo(&quot;\n[Thinking limit exceeded: {} chars]&quot;.format(limit),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;, &#x27;debugOnly&#x27;: False})
+			return &#x27;think_limit&#x27;
+		return None
+
+	def _check_content_limit(self, state):
+		&quot;&quot;&quot;Return &#x27;content_limit&#x27; if accumulated response content exceeds AI_MAX_CONTENT_LEN.&quot;&quot;&quot;
+		limit = self.Options.get(&#x27;AI_MAX_CONTENT_LEN&#x27;, 0)
+		if limit and len(state.get(&#x27;response&#x27;, &#x27;&#x27;)) &gt; limit:
+			self.hLG.echo(&quot;\n[Response limit exceeded: {} chars]&quot;.format(limit),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;, &#x27;debugOnly&#x27;: False})
+			return &#x27;content_limit&#x27;
+		return None</pre></details></div>
+<div class="api-entry" id="func-Stream"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON Stream</h3><p class="doc">Flush any buffered (unclosed <think>) text into the thinking buffer
+		at stream end — never into the answer content.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def Stream(self, res, color, stream_callback=None):
+		response         = &quot;&quot; # speaking data
+		thinking         = &quot;&quot; # thinking data
+		native_tool_calls = []  # native Ollama tool calls
+		if_thinking      = False
+		if_speaking      = False
+		last_chunk       = None
+		abort_reason     = None
+		#
+		_stream_chunk_count = 0
+		chunk_timeout = self.Options.get(&#x27;STREAM_CHUNK_TIMEOUT&#x27;, 120)
+		state = {&#x27;response&#x27;: response, &#x27;thinking&#x27;: thinking,
+				&#x27;native_tool_calls&#x27;: native_tool_calls,
+				&#x27;if_thinking&#x27;: if_thinking, &#x27;if_speaking&#x27;: if_speaking}
+		try:
+			for chunk in self._stream_with_timeout(res, chunk_timeout):
+				_stream_chunk_count += 1
+				# Periodic Ctrl+D check during streaming (every 5 chunks)
+				_done = self._check_periodic_interrupt(_stream_chunk_count, state, stream_callback)
+				if _done is not _STREAM_CONTINUE:
+					return _done
+				last_chunk = chunk
+				# Process the chunk (thinking / native tool calls / speaking)
+				abort_reason = self._process_stream_chunk(chunk, state, color, stream_callback)
+				if abort_reason:
+					self.hLG.echo(&quot;\n[Aborted: {}]&quot;.format(abort_reason),
+						{&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;red&#x27;,&#x27;debugOnly&#x27;:False})
+					if stream_callback:
+						stream_callback({&#x27;type&#x27;:&#x27;abort&#x27;,&#x27;reason&#x27;:abort_reason})
+					break
+				# Extract token counts from final chunk (done=True)
+				prompt_tokens = 0
+				response_tokens = 0
+				if last_chunk and hasattr(last_chunk, &#x27;done&#x27;) and last_chunk.done:
+					prompt_tokens = last_chunk.prompt_eval_count or 0
+					response_tokens = last_chunk.eval_count or 0
+		except Exception as e:
+			self.hLG.echo(&quot;Stream error: {}&quot;.format(str(e)), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;red&#x27;,&#x27;debugOnly&#x27;:False,})
+			self.bg_log(&quot;Stream error: {} (got {} chunks, {} response chars)&quot;.format(
+				str(e), _stream_chunk_count, len(state[&#x27;response&#x27;])), &quot;WARN&quot;)
+			self._flush_think_buffer(state)
+			return {&#x27;content&#x27;:state[&#x27;response&#x27;], &#x27;thinking&#x27;:state[&#x27;thinking&#x27;], &#x27;native_tool_calls&#x27;:state[&#x27;native_tool_calls&#x27;], &#x27;prompt_tokens&#x27;:0, &#x27;response_tokens&#x27;:0, &#x27;error&#x27;:str(e), &#x27;early_abort&#x27;:abort_reason}
+		self._flush_think_buffer(state)
+		return {&#x27;content&#x27;:state[&#x27;response&#x27;], &#x27;thinking&#x27;:state[&#x27;thinking&#x27;], &#x27;native_tool_calls&#x27;:state[&#x27;native_tool_calls&#x27;], &#x27;prompt_tokens&#x27;:prompt_tokens, &#x27;response_tokens&#x27;:response_tokens, &#x27;early_abort&#x27;:abort_reason}
+
+	#
+
+	def _flush_think_buffer(self, state):
+		&quot;&quot;&quot;Flush any buffered (unclosed &lt;think&gt;) text into the thinking buffer
+		at stream end — never into the answer content.&quot;&quot;&quot;
+		pending = state.get(&#x27;_think_pending&#x27;, &#x27;&#x27;)
+		if pending:
+			state[&#x27;thinking&#x27;] = state.get(&#x27;thinking&#x27;, &#x27;&#x27;) + pending
+			state[&#x27;_think_pending&#x27;] = &#x27;&#x27;
+		state[&#x27;_in_think&#x27;] = False
+
+	#
+
+	def _check_periodic_interrupt(self, chunk_count, state, stream_callback):
+		&quot;&quot;&quot;Periodic Ctrl+D check during streaming (every 5 chunks).
+		Returns the early-return dict if interrupted, else _STREAM_CONTINUE.&quot;&quot;&quot;
+		if chunk_count % 5 != 0:
+			return _STREAM_CONTINUE
+		if not self._check_ai_interrupt():
+			return _STREAM_CONTINUE
+		self.hLG.echo(&quot;\n[Ctrl+D detected — stream interrupted]&quot;,
+			{&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;blue&#x27;,&#x27;debugOnly&#x27;:False})
+		if stream_callback:
+			stream_callback({&#x27;type&#x27;:&#x27;interrupt&#x27;,&#x27;reason&#x27;:&#x27;ctrl_d&#x27;})
+		self._flush_think_buffer(state)
+		return {&#x27;content&#x27;: state[&#x27;response&#x27;], &#x27;thinking&#x27;: state[&#x27;thinking&#x27;],
+				&#x27;native_tool_calls&#x27;: state[&#x27;native_tool_calls&#x27;],
+				&#x27;prompt_tokens&#x27;: 0, &#x27;response_tokens&#x27;: 0,
+				&#x27;ctrl_d_interrupt&#x27;: True}
+
+	#
+
+	def _process_stream_chunk(self, chunk, state, color, stream_callback):
+		&quot;&quot;&quot;Process a single stream chunk: thinking, native tool calls, or
+		speaking. Mutates `state` (response, thinking, native_tool_calls,
+		if_thinking, if_speaking). Returns an abort_reason string for a
+		mid-stream tool-call abort, else None.&quot;&quot;&quot;
+		abort_reason = None
+		# thinking
+		if chunk.message.thinking:
+			#
+			if not state[&#x27;if_thinking&#x27;]:
+				state[&#x27;if_thinking&#x27;] = True
+				if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+					print(&#x27;Thinking:\n&#x27;, end=&#x27;&#x27;)
+			#
+			part = chunk.message.thinking
+			state[&#x27;thinking&#x27;] += part
+			if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+				print(part, end=&#x27;&#x27;, flush=True)
+			if stream_callback:
+				stream_callback({&#x27;type&#x27;:&#x27;thinking&#x27;,&#x27;text&#x27;:part})
+			abort_reason = self._check_think_limit(state)
+			if abort_reason:
+				return abort_reason
+		# Check for native tool calls
+		elif hasattr(chunk.message, &#x27;tool_calls&#x27;) and chunk.message.tool_calls:
+			# Collect native Ollama tool calls
+			for tool_call in chunk.message.tool_calls:
+				if tool_call not in state[&#x27;native_tool_calls&#x27;]:
+					state[&#x27;native_tool_calls&#x27;].append(tool_call)
+			# Don&#x27;t print tool calls, just collect them
+		# speaking
+		elif chunk.message.content:
+			part = chunk.message.content
+			# Split &lt;think&gt;...&lt;/think&gt; blocks out of the content stream — cloud
+			# models often write their reasoning into content wrapped in think
+			# tags.  Route those to the gray thinking display instead of the
+			# answer output.
+			answer, think_part = self._split_content_think(part, state)
+			if think_part:
+				if not state[&#x27;if_thinking&#x27;]:
+					state[&#x27;if_thinking&#x27;] = True
+					if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+						print(&#x27;Thinking:\n&#x27;, end=&#x27;&#x27;)
+				state[&#x27;thinking&#x27;] += think_part
+				if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+					self.hLG.echo(think_part, {&#x27;color&#x27;:True,&#x27;colorValue&#x27;:&#x27;gray&#x27;,&#x27;end&#x27;:&#x27;&#x27;,&#x27;flush&#x27;:True,&#x27;debugOnly&#x27;:False})
+				if stream_callback:
+					stream_callback({&#x27;type&#x27;:&#x27;thinking&#x27;,&#x27;text&#x27;:think_part})
+				abort_reason = self._check_think_limit(state)
+				if abort_reason:
+					return abort_reason
+			if answer:
+				#
+				if not state[&#x27;if_speaking&#x27;]:
+					print(&#x27;\n\nAnswer:\n&#x27;, end=&#x27;&#x27;)
+					state[&#x27;if_thinking&#x27;] = False
+					state[&#x27;if_speaking&#x27;] = True
+				#
+				state[&#x27;response&#x27;] += answer
+				# Early abort: detect misguided tool calls mid-stream
+				abort_reason = self._check_stream_abort(state[&#x27;response&#x27;])
+				if abort_reason:
+					return abort_reason
+				# Content limit: stop runaway assistant responses
+				abort_reason = self._check_content_limit(state)
+				if abort_reason:
+					return abort_reason
+				if stream_callback:
+					stream_callback({&#x27;type&#x27;:&#x27;token&#x27;,&#x27;text&#x27;:answer})
+				self.hLG.echo(answer,{&#x27;color&#x27;:color,&#x27;end&#x27;:&#x27;&#x27;,&#x27;flush&#x27;:True, &#x27;debugOnly&#x27;:False, &#x27;echoByNewLine&#x27;:True,&#x27;speak&#x27;:True})
+		return abort_reason
+
+	#
+
+	def _split_content_think(self, part, state):
+		&quot;&quot;&quot;Split a content chunk into (answer, thinking) parts, pulling any
+		&lt;think&gt;...&lt;/think&gt; blocks (which may span multiple chunks) out of the
+		answer stream.  Thinking text is returned separately and is never
+		added to state[&#x27;response&#x27;].  Cross-chunk state is kept in
+		state[&#x27;_think_pending&#x27;] / state[&#x27;_in_think&#x27;].&quot;&quot;&quot;
+		pending = state.get(&#x27;_think_pending&#x27;, &#x27;&#x27;) + part
+		state[&#x27;_think_pending&#x27;] = &#x27;&#x27;
+		in_think = state.get(&#x27;_in_think&#x27;, False)
+		answer = []
+		thinking = []
+		pos = 0
+		while True:
+			m = re.search(r&#x27;&lt;think\b[^&gt;]*&gt;|&lt;/think\s*&gt;&#x27;, pending[pos:], re.I)
+			if not m:
+				break
+			seg = pending[pos:pos + m.start()]
+			if in_think:
+				thinking.append(seg)
+			else:
+				answer.append(seg)
+			tag = m.group(0)
+			if tag.lower().startswith(&#x27;&lt;/&#x27;):
+				if in_think:
+					in_think = False
+				# orphan &lt;/think&gt; (no opener) — drop it
+			else:
+				in_think = True
+			pos += m.end()
+		if in_think:
+			thinking.append(pending[pos:])
+			state[&#x27;_in_think&#x27;] = True
+			state[&#x27;_think_pending&#x27;] = &#x27;&#x27;.join(thinking)
+			thinking = []
+		else:
+			answer.append(pending[pos:])
+			state[&#x27;_in_think&#x27;] = False
+		return &#x27;&#x27;.join(answer), &#x27;&#x27;.join(thinking)
+
+	#
+
+	def _check_stream_abort(self, partial_response):
+		&quot;&quot;&quot;Check if the partial response contains a tool invocation that should
+		be aborted early. Returns a reason string or None.&quot;&quot;&quot;
+		mode = self.Options.get(&#x27;MODE&#x27;, &#x27;&#x27;)
+
+		# User-blocked tools — abort in both plan and build modes
+		user_blocked = set(self.Options.get(&#x27;TOOL_BLOCKED&#x27;, []))
+		if user_blocked:
+			for m in re.finditer(r&#x27;&lt;(\w+)[\s&gt;]&#x27;, partial_response):
+				name = m.group(1)
+				if name in user_blocked:
+					return &quot;&#x27;{}&#x27; is disallowed by user configuration&quot;.format(name)
+
+		# In PLAN mode, abort on opening tag of blocked execution tools
+		# (user&#x27;s TOOL_ALLOWED overrides plan blocking)
+		user_allowed = set(self.Options.get(&#x27;TOOL_ALLOWED&#x27;, []))
+		if mode == &#x27;plan&#x27;:
+			for m in re.finditer(r&#x27;&lt;(\w+)[\s&gt;]&#x27;, partial_response):
+				name = m.group(1)
+				if name in self.hTP._plan_blocked and name not in user_allowed:
+					return &quot;&#x27;{}&#x27; cannot be used in PLAN mode&quot;.format(name)
+
+		return None
+
+	#
+
+	def _check_think_limit(self, state):
+		&quot;&quot;&quot;Return &#x27;think_limit&#x27; if accumulated thinking exceeds AI_THINK_LIMIT.&quot;&quot;&quot;
+		limit = self.Options.get(&#x27;AI_THINK_LIMIT&#x27;, 0)
+		if limit and len(state.get(&#x27;thinking&#x27;, &#x27;&#x27;)) &gt; limit:
+			self.hLG.echo(&quot;\n[Thinking limit exceeded: {} chars]&quot;.format(limit),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;, &#x27;debugOnly&#x27;: False})
+			return &#x27;think_limit&#x27;
+		return None
+
+	def _check_content_limit(self, state):
+		&quot;&quot;&quot;Return &#x27;content_limit&#x27; if accumulated response content exceeds AI_MAX_CONTENT_LEN.&quot;&quot;&quot;
+		limit = self.Options.get(&#x27;AI_MAX_CONTENT_LEN&#x27;, 0)
+		if limit and len(state.get(&#x27;response&#x27;, &#x27;&#x27;)) &gt; limit:
+			self.hLG.echo(&quot;\n[Response limit exceeded: {} chars]&quot;.format(limit),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;, &#x27;debugOnly&#x27;: False})
+			return &#x27;content_limit&#x27;
+		return None</pre></details></div>
+<div class="api-entry" id="func-_flush_think_buffer"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _flush_think_buffer</h3><p class="doc">Flush any buffered (unclosed <think>) text into the thinking buffer
+		at stream end — never into the answer content.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _flush_think_buffer(self, state):
+		&quot;&quot;&quot;Flush any buffered (unclosed &lt;think&gt;) text into the thinking buffer
+		at stream end — never into the answer content.&quot;&quot;&quot;
+		pending = state.get(&#x27;_think_pending&#x27;, &#x27;&#x27;)
+		if pending:
+			state[&#x27;thinking&#x27;] = state.get(&#x27;thinking&#x27;, &#x27;&#x27;) + pending
+			state[&#x27;_think_pending&#x27;] = &#x27;&#x27;
+		state[&#x27;_in_think&#x27;] = False
+
+	#
+
+	def _check_periodic_interrupt(self, chunk_count, state, stream_callback):
+		&quot;&quot;&quot;Periodic Ctrl+D check during streaming (every 5 chunks).
+		Returns the early-return dict if interrupted, else _STREAM_CONTINUE.&quot;&quot;&quot;
+		if chunk_count % 5 != 0:
+			return _STREAM_CONTINUE
+		if not self._check_ai_interrupt():
+			return _STREAM_CONTINUE
+		self.hLG.echo(&quot;\n[Ctrl+D detected — stream interrupted]&quot;,
+			{&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;blue&#x27;,&#x27;debugOnly&#x27;:False})
+		if stream_callback:
+			stream_callback({&#x27;type&#x27;:&#x27;interrupt&#x27;,&#x27;reason&#x27;:&#x27;ctrl_d&#x27;})
+		self._flush_think_buffer(state)
+		return {&#x27;content&#x27;: state[&#x27;response&#x27;], &#x27;thinking&#x27;: state[&#x27;thinking&#x27;],
+				&#x27;native_tool_calls&#x27;: state[&#x27;native_tool_calls&#x27;],
+				&#x27;prompt_tokens&#x27;: 0, &#x27;response_tokens&#x27;: 0,
+				&#x27;ctrl_d_interrupt&#x27;: True}
+
+	#
+
+	def _process_stream_chunk(self, chunk, state, color, stream_callback):
+		&quot;&quot;&quot;Process a single stream chunk: thinking, native tool calls, or
+		speaking. Mutates `state` (response, thinking, native_tool_calls,
+		if_thinking, if_speaking). Returns an abort_reason string for a
+		mid-stream tool-call abort, else None.&quot;&quot;&quot;
+		abort_reason = None
+		# thinking
+		if chunk.message.thinking:
+			#
+			if not state[&#x27;if_thinking&#x27;]:
+				state[&#x27;if_thinking&#x27;] = True
+				if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+					print(&#x27;Thinking:\n&#x27;, end=&#x27;&#x27;)
+			#
+			part = chunk.message.thinking
+			state[&#x27;thinking&#x27;] += part
+			if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+				print(part, end=&#x27;&#x27;, flush=True)
+			if stream_callback:
+				stream_callback({&#x27;type&#x27;:&#x27;thinking&#x27;,&#x27;text&#x27;:part})
+			abort_reason = self._check_think_limit(state)
+			if abort_reason:
+				return abort_reason
+		# Check for native tool calls
+		elif hasattr(chunk.message, &#x27;tool_calls&#x27;) and chunk.message.tool_calls:
+			# Collect native Ollama tool calls
+			for tool_call in chunk.message.tool_calls:
+				if tool_call not in state[&#x27;native_tool_calls&#x27;]:
+					state[&#x27;native_tool_calls&#x27;].append(tool_call)
+			# Don&#x27;t print tool calls, just collect them
+		# speaking
+		elif chunk.message.content:
+			part = chunk.message.content
+			# Split &lt;think&gt;...&lt;/think&gt; blocks out of the content stream — cloud
+			# models often write their reasoning into content wrapped in think
+			# tags.  Route those to the gray thinking display instead of the
+			# answer output.
+			answer, think_part = self._split_content_think(part, state)
+			if think_part:
+				if not state[&#x27;if_thinking&#x27;]:
+					state[&#x27;if_thinking&#x27;] = True
+					if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+						print(&#x27;Thinking:\n&#x27;, end=&#x27;&#x27;)
+				state[&#x27;thinking&#x27;] += think_part
+				if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+					self.hLG.echo(think_part, {&#x27;color&#x27;:True,&#x27;colorValue&#x27;:&#x27;gray&#x27;,&#x27;end&#x27;:&#x27;&#x27;,&#x27;flush&#x27;:True,&#x27;debugOnly&#x27;:False})
+				if stream_callback:
+					stream_callback({&#x27;type&#x27;:&#x27;thinking&#x27;,&#x27;text&#x27;:think_part})
+				abort_reason = self._check_think_limit(state)
+				if abort_reason:
+					return abort_reason
+			if answer:
+				#
+				if not state[&#x27;if_speaking&#x27;]:
+					print(&#x27;\n\nAnswer:\n&#x27;, end=&#x27;&#x27;)
+					state[&#x27;if_thinking&#x27;] = False
+					state[&#x27;if_speaking&#x27;] = True
+				#
+				state[&#x27;response&#x27;] += answer
+				# Early abort: detect misguided tool calls mid-stream
+				abort_reason = self._check_stream_abort(state[&#x27;response&#x27;])
+				if abort_reason:
+					return abort_reason
+				# Content limit: stop runaway assistant responses
+				abort_reason = self._check_content_limit(state)
+				if abort_reason:
+					return abort_reason
+				if stream_callback:
+					stream_callback({&#x27;type&#x27;:&#x27;token&#x27;,&#x27;text&#x27;:answer})
+				self.hLG.echo(answer,{&#x27;color&#x27;:color,&#x27;end&#x27;:&#x27;&#x27;,&#x27;flush&#x27;:True, &#x27;debugOnly&#x27;:False, &#x27;echoByNewLine&#x27;:True,&#x27;speak&#x27;:True})
+		return abort_reason
+
+	#
+
+	def _split_content_think(self, part, state):
+		&quot;&quot;&quot;Split a content chunk into (answer, thinking) parts, pulling any
+		&lt;think&gt;...&lt;/think&gt; blocks (which may span multiple chunks) out of the
+		answer stream.  Thinking text is returned separately and is never
+		added to state[&#x27;response&#x27;].  Cross-chunk state is kept in
+		state[&#x27;_think_pending&#x27;] / state[&#x27;_in_think&#x27;].&quot;&quot;&quot;
+		pending = state.get(&#x27;_think_pending&#x27;, &#x27;&#x27;) + part
+		state[&#x27;_think_pending&#x27;] = &#x27;&#x27;
+		in_think = state.get(&#x27;_in_think&#x27;, False)
+		answer = []
+		thinking = []
+		pos = 0
+		while True:
+			m = re.search(r&#x27;&lt;think\b[^&gt;]*&gt;|&lt;/think\s*&gt;&#x27;, pending[pos:], re.I)
+			if not m:
+				break
+			seg = pending[pos:pos + m.start()]
+			if in_think:
+				thinking.append(seg)
+			else:
+				answer.append(seg)
+			tag = m.group(0)
+			if tag.lower().startswith(&#x27;&lt;/&#x27;):
+				if in_think:
+					in_think = False
+				# orphan &lt;/think&gt; (no opener) — drop it
+			else:
+				in_think = True
+			pos += m.end()
+		if in_think:
+			thinking.append(pending[pos:])
+			state[&#x27;_in_think&#x27;] = True
+			state[&#x27;_think_pending&#x27;] = &#x27;&#x27;.join(thinking)
+			thinking = []
+		else:
+			answer.append(pending[pos:])
+			state[&#x27;_in_think&#x27;] = False
+		return &#x27;&#x27;.join(answer), &#x27;&#x27;.join(thinking)
+
+	#
+
+	def _check_stream_abort(self, partial_response):
+		&quot;&quot;&quot;Check if the partial response contains a tool invocation that should
+		be aborted early. Returns a reason string or None.&quot;&quot;&quot;
+		mode = self.Options.get(&#x27;MODE&#x27;, &#x27;&#x27;)
+
+		# User-blocked tools — abort in both plan and build modes
+		user_blocked = set(self.Options.get(&#x27;TOOL_BLOCKED&#x27;, []))
+		if user_blocked:
+			for m in re.finditer(r&#x27;&lt;(\w+)[\s&gt;]&#x27;, partial_response):
+				name = m.group(1)
+				if name in user_blocked:
+					return &quot;&#x27;{}&#x27; is disallowed by user configuration&quot;.format(name)
+
+		# In PLAN mode, abort on opening tag of blocked execution tools
+		# (user&#x27;s TOOL_ALLOWED overrides plan blocking)
+		user_allowed = set(self.Options.get(&#x27;TOOL_ALLOWED&#x27;, []))
+		if mode == &#x27;plan&#x27;:
+			for m in re.finditer(r&#x27;&lt;(\w+)[\s&gt;]&#x27;, partial_response):
+				name = m.group(1)
+				if name in self.hTP._plan_blocked and name not in user_allowed:
+					return &quot;&#x27;{}&#x27; cannot be used in PLAN mode&quot;.format(name)
+
+		return None
+
+	#
+
+	def _check_think_limit(self, state):
+		&quot;&quot;&quot;Return &#x27;think_limit&#x27; if accumulated thinking exceeds AI_THINK_LIMIT.&quot;&quot;&quot;
+		limit = self.Options.get(&#x27;AI_THINK_LIMIT&#x27;, 0)
+		if limit and len(state.get(&#x27;thinking&#x27;, &#x27;&#x27;)) &gt; limit:
+			self.hLG.echo(&quot;\n[Thinking limit exceeded: {} chars]&quot;.format(limit),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;, &#x27;debugOnly&#x27;: False})
+			return &#x27;think_limit&#x27;
+		return None
+
+	def _check_content_limit(self, state):
+		&quot;&quot;&quot;Return &#x27;content_limit&#x27; if accumulated response content exceeds AI_MAX_CONTENT_LEN.&quot;&quot;&quot;
+		limit = self.Options.get(&#x27;AI_MAX_CONTENT_LEN&#x27;, 0)
+		if limit and len(state.get(&#x27;response&#x27;, &#x27;&#x27;)) &gt; limit:
+			self.hLG.echo(&quot;\n[Response limit exceeded: {} chars]&quot;.format(limit),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;, &#x27;debugOnly&#x27;: False})
+			return &#x27;content_limit&#x27;
+		return None</pre></details></div>
+<div class="api-entry" id="func-_check_periodic_interrupt"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _check_periodic_interrupt</h3><p class="doc">Periodic Ctrl+D check during streaming (every 5 chunks).
+		Returns the early-return dict if interrupted, else _STREAM_CONTINUE.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _check_periodic_interrupt(self, chunk_count, state, stream_callback):
+		&quot;&quot;&quot;Periodic Ctrl+D check during streaming (every 5 chunks).
+		Returns the early-return dict if interrupted, else _STREAM_CONTINUE.&quot;&quot;&quot;
+		if chunk_count % 5 != 0:
+			return _STREAM_CONTINUE
+		if not self._check_ai_interrupt():
+			return _STREAM_CONTINUE
+		self.hLG.echo(&quot;\n[Ctrl+D detected — stream interrupted]&quot;,
+			{&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;blue&#x27;,&#x27;debugOnly&#x27;:False})
+		if stream_callback:
+			stream_callback({&#x27;type&#x27;:&#x27;interrupt&#x27;,&#x27;reason&#x27;:&#x27;ctrl_d&#x27;})
+		self._flush_think_buffer(state)
+		return {&#x27;content&#x27;: state[&#x27;response&#x27;], &#x27;thinking&#x27;: state[&#x27;thinking&#x27;],
+				&#x27;native_tool_calls&#x27;: state[&#x27;native_tool_calls&#x27;],
+				&#x27;prompt_tokens&#x27;: 0, &#x27;response_tokens&#x27;: 0,
+				&#x27;ctrl_d_interrupt&#x27;: True}
+
+	#
+
+	def _process_stream_chunk(self, chunk, state, color, stream_callback):
+		&quot;&quot;&quot;Process a single stream chunk: thinking, native tool calls, or
+		speaking. Mutates `state` (response, thinking, native_tool_calls,
+		if_thinking, if_speaking). Returns an abort_reason string for a
+		mid-stream tool-call abort, else None.&quot;&quot;&quot;
+		abort_reason = None
+		# thinking
+		if chunk.message.thinking:
+			#
+			if not state[&#x27;if_thinking&#x27;]:
+				state[&#x27;if_thinking&#x27;] = True
+				if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+					print(&#x27;Thinking:\n&#x27;, end=&#x27;&#x27;)
+			#
+			part = chunk.message.thinking
+			state[&#x27;thinking&#x27;] += part
+			if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+				print(part, end=&#x27;&#x27;, flush=True)
+			if stream_callback:
+				stream_callback({&#x27;type&#x27;:&#x27;thinking&#x27;,&#x27;text&#x27;:part})
+			abort_reason = self._check_think_limit(state)
+			if abort_reason:
+				return abort_reason
+		# Check for native tool calls
+		elif hasattr(chunk.message, &#x27;tool_calls&#x27;) and chunk.message.tool_calls:
+			# Collect native Ollama tool calls
+			for tool_call in chunk.message.tool_calls:
+				if tool_call not in state[&#x27;native_tool_calls&#x27;]:
+					state[&#x27;native_tool_calls&#x27;].append(tool_call)
+			# Don&#x27;t print tool calls, just collect them
+		# speaking
+		elif chunk.message.content:
+			part = chunk.message.content
+			# Split &lt;think&gt;...&lt;/think&gt; blocks out of the content stream — cloud
+			# models often write their reasoning into content wrapped in think
+			# tags.  Route those to the gray thinking display instead of the
+			# answer output.
+			answer, think_part = self._split_content_think(part, state)
+			if think_part:
+				if not state[&#x27;if_thinking&#x27;]:
+					state[&#x27;if_thinking&#x27;] = True
+					if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+						print(&#x27;Thinking:\n&#x27;, end=&#x27;&#x27;)
+				state[&#x27;thinking&#x27;] += think_part
+				if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+					self.hLG.echo(think_part, {&#x27;color&#x27;:True,&#x27;colorValue&#x27;:&#x27;gray&#x27;,&#x27;end&#x27;:&#x27;&#x27;,&#x27;flush&#x27;:True,&#x27;debugOnly&#x27;:False})
+				if stream_callback:
+					stream_callback({&#x27;type&#x27;:&#x27;thinking&#x27;,&#x27;text&#x27;:think_part})
+				abort_reason = self._check_think_limit(state)
+				if abort_reason:
+					return abort_reason
+			if answer:
+				#
+				if not state[&#x27;if_speaking&#x27;]:
+					print(&#x27;\n\nAnswer:\n&#x27;, end=&#x27;&#x27;)
+					state[&#x27;if_thinking&#x27;] = False
+					state[&#x27;if_speaking&#x27;] = True
+				#
+				state[&#x27;response&#x27;] += answer
+				# Early abort: detect misguided tool calls mid-stream
+				abort_reason = self._check_stream_abort(state[&#x27;response&#x27;])
+				if abort_reason:
+					return abort_reason
+				# Content limit: stop runaway assistant responses
+				abort_reason = self._check_content_limit(state)
+				if abort_reason:
+					return abort_reason
+				if stream_callback:
+					stream_callback({&#x27;type&#x27;:&#x27;token&#x27;,&#x27;text&#x27;:answer})
+				self.hLG.echo(answer,{&#x27;color&#x27;:color,&#x27;end&#x27;:&#x27;&#x27;,&#x27;flush&#x27;:True, &#x27;debugOnly&#x27;:False, &#x27;echoByNewLine&#x27;:True,&#x27;speak&#x27;:True})
+		return abort_reason
+
+	#
+
+	def _split_content_think(self, part, state):
+		&quot;&quot;&quot;Split a content chunk into (answer, thinking) parts, pulling any
+		&lt;think&gt;...&lt;/think&gt; blocks (which may span multiple chunks) out of the
+		answer stream.  Thinking text is returned separately and is never
+		added to state[&#x27;response&#x27;].  Cross-chunk state is kept in
+		state[&#x27;_think_pending&#x27;] / state[&#x27;_in_think&#x27;].&quot;&quot;&quot;
+		pending = state.get(&#x27;_think_pending&#x27;, &#x27;&#x27;) + part
+		state[&#x27;_think_pending&#x27;] = &#x27;&#x27;
+		in_think = state.get(&#x27;_in_think&#x27;, False)
+		answer = []
+		thinking = []
+		pos = 0
+		while True:
+			m = re.search(r&#x27;&lt;think\b[^&gt;]*&gt;|&lt;/think\s*&gt;&#x27;, pending[pos:], re.I)
+			if not m:
+				break
+			seg = pending[pos:pos + m.start()]
+			if in_think:
+				thinking.append(seg)
+			else:
+				answer.append(seg)
+			tag = m.group(0)
+			if tag.lower().startswith(&#x27;&lt;/&#x27;):
+				if in_think:
+					in_think = False
+				# orphan &lt;/think&gt; (no opener) — drop it
+			else:
+				in_think = True
+			pos += m.end()
+		if in_think:
+			thinking.append(pending[pos:])
+			state[&#x27;_in_think&#x27;] = True
+			state[&#x27;_think_pending&#x27;] = &#x27;&#x27;.join(thinking)
+			thinking = []
+		else:
+			answer.append(pending[pos:])
+			state[&#x27;_in_think&#x27;] = False
+		return &#x27;&#x27;.join(answer), &#x27;&#x27;.join(thinking)
+
+	#
+
+	def _check_stream_abort(self, partial_response):
+		&quot;&quot;&quot;Check if the partial response contains a tool invocation that should
+		be aborted early. Returns a reason string or None.&quot;&quot;&quot;
+		mode = self.Options.get(&#x27;MODE&#x27;, &#x27;&#x27;)
+
+		# User-blocked tools — abort in both plan and build modes
+		user_blocked = set(self.Options.get(&#x27;TOOL_BLOCKED&#x27;, []))
+		if user_blocked:
+			for m in re.finditer(r&#x27;&lt;(\w+)[\s&gt;]&#x27;, partial_response):
+				name = m.group(1)
+				if name in user_blocked:
+					return &quot;&#x27;{}&#x27; is disallowed by user configuration&quot;.format(name)
+
+		# In PLAN mode, abort on opening tag of blocked execution tools
+		# (user&#x27;s TOOL_ALLOWED overrides plan blocking)
+		user_allowed = set(self.Options.get(&#x27;TOOL_ALLOWED&#x27;, []))
+		if mode == &#x27;plan&#x27;:
+			for m in re.finditer(r&#x27;&lt;(\w+)[\s&gt;]&#x27;, partial_response):
+				name = m.group(1)
+				if name in self.hTP._plan_blocked and name not in user_allowed:
+					return &quot;&#x27;{}&#x27; cannot be used in PLAN mode&quot;.format(name)
+
+		return None
+
+	#
+
+	def _check_think_limit(self, state):
+		&quot;&quot;&quot;Return &#x27;think_limit&#x27; if accumulated thinking exceeds AI_THINK_LIMIT.&quot;&quot;&quot;
+		limit = self.Options.get(&#x27;AI_THINK_LIMIT&#x27;, 0)
+		if limit and len(state.get(&#x27;thinking&#x27;, &#x27;&#x27;)) &gt; limit:
+			self.hLG.echo(&quot;\n[Thinking limit exceeded: {} chars]&quot;.format(limit),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;, &#x27;debugOnly&#x27;: False})
+			return &#x27;think_limit&#x27;
+		return None
+
+	def _check_content_limit(self, state):
+		&quot;&quot;&quot;Return &#x27;content_limit&#x27; if accumulated response content exceeds AI_MAX_CONTENT_LEN.&quot;&quot;&quot;
+		limit = self.Options.get(&#x27;AI_MAX_CONTENT_LEN&#x27;, 0)
+		if limit and len(state.get(&#x27;response&#x27;, &#x27;&#x27;)) &gt; limit:
+			self.hLG.echo(&quot;\n[Response limit exceeded: {} chars]&quot;.format(limit),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;, &#x27;debugOnly&#x27;: False})
+			return &#x27;content_limit&#x27;
+		return None</pre></details></div>
+<div class="api-entry" id="func-_process_stream_chunk"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _process_stream_chunk</h3><p class="doc">Process a single stream chunk: thinking, native tool calls, or
+		speaking. Mutates `state` (response, thinking, native_tool_calls,
+		if_thinking, if_speaking). Returns an abort_reason string for a
+		mid-stream tool-call abort, else None.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _process_stream_chunk(self, chunk, state, color, stream_callback):
+		&quot;&quot;&quot;Process a single stream chunk: thinking, native tool calls, or
+		speaking. Mutates `state` (response, thinking, native_tool_calls,
+		if_thinking, if_speaking). Returns an abort_reason string for a
+		mid-stream tool-call abort, else None.&quot;&quot;&quot;
+		abort_reason = None
+		# thinking
+		if chunk.message.thinking:
+			#
+			if not state[&#x27;if_thinking&#x27;]:
+				state[&#x27;if_thinking&#x27;] = True
+				if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+					print(&#x27;Thinking:\n&#x27;, end=&#x27;&#x27;)
+			#
+			part = chunk.message.thinking
+			state[&#x27;thinking&#x27;] += part
+			if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+				print(part, end=&#x27;&#x27;, flush=True)
+			if stream_callback:
+				stream_callback({&#x27;type&#x27;:&#x27;thinking&#x27;,&#x27;text&#x27;:part})
+			abort_reason = self._check_think_limit(state)
+			if abort_reason:
+				return abort_reason
+		# Check for native tool calls
+		elif hasattr(chunk.message, &#x27;tool_calls&#x27;) and chunk.message.tool_calls:
+			# Collect native Ollama tool calls
+			for tool_call in chunk.message.tool_calls:
+				if tool_call not in state[&#x27;native_tool_calls&#x27;]:
+					state[&#x27;native_tool_calls&#x27;].append(tool_call)
+			# Don&#x27;t print tool calls, just collect them
+		# speaking
+		elif chunk.message.content:
+			part = chunk.message.content
+			# Split &lt;think&gt;...&lt;/think&gt; blocks out of the content stream — cloud
+			# models often write their reasoning into content wrapped in think
+			# tags.  Route those to the gray thinking display instead of the
+			# answer output.
+			answer, think_part = self._split_content_think(part, state)
+			if think_part:
+				if not state[&#x27;if_thinking&#x27;]:
+					state[&#x27;if_thinking&#x27;] = True
+					if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+						print(&#x27;Thinking:\n&#x27;, end=&#x27;&#x27;)
+				state[&#x27;thinking&#x27;] += think_part
+				if not self.Options.get(&#x27;BUILD_THINKING_DISABLED&#x27;, False):
+					self.hLG.echo(think_part, {&#x27;color&#x27;:True,&#x27;colorValue&#x27;:&#x27;gray&#x27;,&#x27;end&#x27;:&#x27;&#x27;,&#x27;flush&#x27;:True,&#x27;debugOnly&#x27;:False})
+				if stream_callback:
+					stream_callback({&#x27;type&#x27;:&#x27;thinking&#x27;,&#x27;text&#x27;:think_part})
+				abort_reason = self._check_think_limit(state)
+				if abort_reason:
+					return abort_reason
+			if answer:
+				#
+				if not state[&#x27;if_speaking&#x27;]:
+					print(&#x27;\n\nAnswer:\n&#x27;, end=&#x27;&#x27;)
+					state[&#x27;if_thinking&#x27;] = False
+					state[&#x27;if_speaking&#x27;] = True
+				#
+				state[&#x27;response&#x27;] += answer
+				# Early abort: detect misguided tool calls mid-stream
+				abort_reason = self._check_stream_abort(state[&#x27;response&#x27;])
+				if abort_reason:
+					return abort_reason
+				# Content limit: stop runaway assistant responses
+				abort_reason = self._check_content_limit(state)
+				if abort_reason:
+					return abort_reason
+				if stream_callback:
+					stream_callback({&#x27;type&#x27;:&#x27;token&#x27;,&#x27;text&#x27;:answer})
+				self.hLG.echo(answer,{&#x27;color&#x27;:color,&#x27;end&#x27;:&#x27;&#x27;,&#x27;flush&#x27;:True, &#x27;debugOnly&#x27;:False, &#x27;echoByNewLine&#x27;:True,&#x27;speak&#x27;:True})
+		return abort_reason
+
+	#
+
+	def _split_content_think(self, part, state):
+		&quot;&quot;&quot;Split a content chunk into (answer, thinking) parts, pulling any
+		&lt;think&gt;...&lt;/think&gt; blocks (which may span multiple chunks) out of the
+		answer stream.  Thinking text is returned separately and is never
+		added to state[&#x27;response&#x27;].  Cross-chunk state is kept in
+		state[&#x27;_think_pending&#x27;] / state[&#x27;_in_think&#x27;].&quot;&quot;&quot;
+		pending = state.get(&#x27;_think_pending&#x27;, &#x27;&#x27;) + part
+		state[&#x27;_think_pending&#x27;] = &#x27;&#x27;
+		in_think = state.get(&#x27;_in_think&#x27;, False)
+		answer = []
+		thinking = []
+		pos = 0
+		while True:
+			m = re.search(r&#x27;&lt;think\b[^&gt;]*&gt;|&lt;/think\s*&gt;&#x27;, pending[pos:], re.I)
+			if not m:
+				break
+			seg = pending[pos:pos + m.start()]
+			if in_think:
+				thinking.append(seg)
+			else:
+				answer.append(seg)
+			tag = m.group(0)
+			if tag.lower().startswith(&#x27;&lt;/&#x27;):
+				if in_think:
+					in_think = False
+				# orphan &lt;/think&gt; (no opener) — drop it
+			else:
+				in_think = True
+			pos += m.end()
+		if in_think:
+			thinking.append(pending[pos:])
+			state[&#x27;_in_think&#x27;] = True
+			state[&#x27;_think_pending&#x27;] = &#x27;&#x27;.join(thinking)
+			thinking = []
+		else:
+			answer.append(pending[pos:])
+			state[&#x27;_in_think&#x27;] = False
+		return &#x27;&#x27;.join(answer), &#x27;&#x27;.join(thinking)
+
+	#
+
+	def _check_stream_abort(self, partial_response):
+		&quot;&quot;&quot;Check if the partial response contains a tool invocation that should
+		be aborted early. Returns a reason string or None.&quot;&quot;&quot;
+		mode = self.Options.get(&#x27;MODE&#x27;, &#x27;&#x27;)
+
+		# User-blocked tools — abort in both plan and build modes
+		user_blocked = set(self.Options.get(&#x27;TOOL_BLOCKED&#x27;, []))
+		if user_blocked:
+			for m in re.finditer(r&#x27;&lt;(\w+)[\s&gt;]&#x27;, partial_response):
+				name = m.group(1)
+				if name in user_blocked:
+					return &quot;&#x27;{}&#x27; is disallowed by user configuration&quot;.format(name)
+
+		# In PLAN mode, abort on opening tag of blocked execution tools
+		# (user&#x27;s TOOL_ALLOWED overrides plan blocking)
+		user_allowed = set(self.Options.get(&#x27;TOOL_ALLOWED&#x27;, []))
+		if mode == &#x27;plan&#x27;:
+			for m in re.finditer(r&#x27;&lt;(\w+)[\s&gt;]&#x27;, partial_response):
+				name = m.group(1)
+				if name in self.hTP._plan_blocked and name not in user_allowed:
+					return &quot;&#x27;{}&#x27; cannot be used in PLAN mode&quot;.format(name)
+
+		return None
+
+	#
+
+	def _check_think_limit(self, state):
+		&quot;&quot;&quot;Return &#x27;think_limit&#x27; if accumulated thinking exceeds AI_THINK_LIMIT.&quot;&quot;&quot;
+		limit = self.Options.get(&#x27;AI_THINK_LIMIT&#x27;, 0)
+		if limit and len(state.get(&#x27;thinking&#x27;, &#x27;&#x27;)) &gt; limit:
+			self.hLG.echo(&quot;\n[Thinking limit exceeded: {} chars]&quot;.format(limit),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;, &#x27;debugOnly&#x27;: False})
+			return &#x27;think_limit&#x27;
+		return None
+
+	def _check_content_limit(self, state):
+		&quot;&quot;&quot;Return &#x27;content_limit&#x27; if accumulated response content exceeds AI_MAX_CONTENT_LEN.&quot;&quot;&quot;
+		limit = self.Options.get(&#x27;AI_MAX_CONTENT_LEN&#x27;, 0)
+		if limit and len(state.get(&#x27;response&#x27;, &#x27;&#x27;)) &gt; limit:
+			self.hLG.echo(&quot;\n[Response limit exceeded: {} chars]&quot;.format(limit),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;, &#x27;debugOnly&#x27;: False})
+			return &#x27;content_limit&#x27;
+		return None</pre></details></div>
+<div class="api-entry" id="func-_split_content_think"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _split_content_think</h3><p class="doc">Split a content chunk into (answer, thinking) parts, pulling any
+		<think>...</think> blocks (which may span multiple chunks) out of the
+		answer stream.  Thinking text is returned separately and is never
+		added to state['response'].  Cross-chunk state is kept in
+		state['_think_pending'] / state['_in_think'].</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _split_content_think(self, part, state):
+		&quot;&quot;&quot;Split a content chunk into (answer, thinking) parts, pulling any
+		&lt;think&gt;...&lt;/think&gt; blocks (which may span multiple chunks) out of the
+		answer stream.  Thinking text is returned separately and is never
+		added to state[&#x27;response&#x27;].  Cross-chunk state is kept in
+		state[&#x27;_think_pending&#x27;] / state[&#x27;_in_think&#x27;].&quot;&quot;&quot;
+		pending = state.get(&#x27;_think_pending&#x27;, &#x27;&#x27;) + part
+		state[&#x27;_think_pending&#x27;] = &#x27;&#x27;
+		in_think = state.get(&#x27;_in_think&#x27;, False)
+		answer = []
+		thinking = []
+		pos = 0
+		while True:
+			m = re.search(r&#x27;&lt;think\b[^&gt;]*&gt;|&lt;/think\s*&gt;&#x27;, pending[pos:], re.I)
+			if not m:
+				break
+			seg = pending[pos:pos + m.start()]
+			if in_think:
+				thinking.append(seg)
+			else:
+				answer.append(seg)
+			tag = m.group(0)
+			if tag.lower().startswith(&#x27;&lt;/&#x27;):
+				if in_think:
+					in_think = False
+				# orphan &lt;/think&gt; (no opener) — drop it
+			else:
+				in_think = True
+			pos += m.end()
+		if in_think:
+			thinking.append(pending[pos:])
+			state[&#x27;_in_think&#x27;] = True
+			state[&#x27;_think_pending&#x27;] = &#x27;&#x27;.join(thinking)
+			thinking = []
+		else:
+			answer.append(pending[pos:])
+			state[&#x27;_in_think&#x27;] = False
+		return &#x27;&#x27;.join(answer), &#x27;&#x27;.join(thinking)
+
+	#
+
+	def _check_stream_abort(self, partial_response):
+		&quot;&quot;&quot;Check if the partial response contains a tool invocation that should
+		be aborted early. Returns a reason string or None.&quot;&quot;&quot;
+		mode = self.Options.get(&#x27;MODE&#x27;, &#x27;&#x27;)
+
+		# User-blocked tools — abort in both plan and build modes
+		user_blocked = set(self.Options.get(&#x27;TOOL_BLOCKED&#x27;, []))
+		if user_blocked:
+			for m in re.finditer(r&#x27;&lt;(\w+)[\s&gt;]&#x27;, partial_response):
+				name = m.group(1)
+				if name in user_blocked:
+					return &quot;&#x27;{}&#x27; is disallowed by user configuration&quot;.format(name)
+
+		# In PLAN mode, abort on opening tag of blocked execution tools
+		# (user&#x27;s TOOL_ALLOWED overrides plan blocking)
+		user_allowed = set(self.Options.get(&#x27;TOOL_ALLOWED&#x27;, []))
+		if mode == &#x27;plan&#x27;:
+			for m in re.finditer(r&#x27;&lt;(\w+)[\s&gt;]&#x27;, partial_response):
+				name = m.group(1)
+				if name in self.hTP._plan_blocked and name not in user_allowed:
+					return &quot;&#x27;{}&#x27; cannot be used in PLAN mode&quot;.format(name)
+
+		return None
+
+	#
+
+	def _check_think_limit(self, state):
+		&quot;&quot;&quot;Return &#x27;think_limit&#x27; if accumulated thinking exceeds AI_THINK_LIMIT.&quot;&quot;&quot;
+		limit = self.Options.get(&#x27;AI_THINK_LIMIT&#x27;, 0)
+		if limit and len(state.get(&#x27;thinking&#x27;, &#x27;&#x27;)) &gt; limit:
+			self.hLG.echo(&quot;\n[Thinking limit exceeded: {} chars]&quot;.format(limit),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;, &#x27;debugOnly&#x27;: False})
+			return &#x27;think_limit&#x27;
+		return None
+
+	def _check_content_limit(self, state):
+		&quot;&quot;&quot;Return &#x27;content_limit&#x27; if accumulated response content exceeds AI_MAX_CONTENT_LEN.&quot;&quot;&quot;
+		limit = self.Options.get(&#x27;AI_MAX_CONTENT_LEN&#x27;, 0)
+		if limit and len(state.get(&#x27;response&#x27;, &#x27;&#x27;)) &gt; limit:
+			self.hLG.echo(&quot;\n[Response limit exceeded: {} chars]&quot;.format(limit),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;, &#x27;debugOnly&#x27;: False})
+			return &#x27;content_limit&#x27;
+		return None</pre></details></div>
+<div class="api-entry" id="func-_check_stream_abort"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _check_stream_abort</h3><p class="doc">Check if the partial response contains a tool invocation that should
+		be aborted early. Returns a reason string or None.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _check_stream_abort(self, partial_response):
+		&quot;&quot;&quot;Check if the partial response contains a tool invocation that should
+		be aborted early. Returns a reason string or None.&quot;&quot;&quot;
+		mode = self.Options.get(&#x27;MODE&#x27;, &#x27;&#x27;)
+
+		# User-blocked tools — abort in both plan and build modes
+		user_blocked = set(self.Options.get(&#x27;TOOL_BLOCKED&#x27;, []))
+		if user_blocked:
+			for m in re.finditer(r&#x27;&lt;(\w+)[\s&gt;]&#x27;, partial_response):
+				name = m.group(1)
+				if name in user_blocked:
+					return &quot;&#x27;{}&#x27; is disallowed by user configuration&quot;.format(name)
+
+		# In PLAN mode, abort on opening tag of blocked execution tools
+		# (user&#x27;s TOOL_ALLOWED overrides plan blocking)
+		user_allowed = set(self.Options.get(&#x27;TOOL_ALLOWED&#x27;, []))
+		if mode == &#x27;plan&#x27;:
+			for m in re.finditer(r&#x27;&lt;(\w+)[\s&gt;]&#x27;, partial_response):
+				name = m.group(1)
+				if name in self.hTP._plan_blocked and name not in user_allowed:
+					return &quot;&#x27;{}&#x27; cannot be used in PLAN mode&quot;.format(name)
+
+		return None
+
+	#
+
+	def _check_think_limit(self, state):
+		&quot;&quot;&quot;Return &#x27;think_limit&#x27; if accumulated thinking exceeds AI_THINK_LIMIT.&quot;&quot;&quot;
+		limit = self.Options.get(&#x27;AI_THINK_LIMIT&#x27;, 0)
+		if limit and len(state.get(&#x27;thinking&#x27;, &#x27;&#x27;)) &gt; limit:
+			self.hLG.echo(&quot;\n[Thinking limit exceeded: {} chars]&quot;.format(limit),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;, &#x27;debugOnly&#x27;: False})
+			return &#x27;think_limit&#x27;
+		return None
+
+	def _check_content_limit(self, state):
+		&quot;&quot;&quot;Return &#x27;content_limit&#x27; if accumulated response content exceeds AI_MAX_CONTENT_LEN.&quot;&quot;&quot;
+		limit = self.Options.get(&#x27;AI_MAX_CONTENT_LEN&#x27;, 0)
+		if limit and len(state.get(&#x27;response&#x27;, &#x27;&#x27;)) &gt; limit:
+			self.hLG.echo(&quot;\n[Response limit exceeded: {} chars]&quot;.format(limit),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;, &#x27;debugOnly&#x27;: False})
+			return &#x27;content_limit&#x27;
+		return None</pre></details></div>
+<div class="api-entry" id="func-_check_think_limit"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _check_think_limit</h3><p class="doc">Return 'think_limit' if accumulated thinking exceeds AI_THINK_LIMIT.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _check_think_limit(self, state):
+		&quot;&quot;&quot;Return &#x27;think_limit&#x27; if accumulated thinking exceeds AI_THINK_LIMIT.&quot;&quot;&quot;
+		limit = self.Options.get(&#x27;AI_THINK_LIMIT&#x27;, 0)
+		if limit and len(state.get(&#x27;thinking&#x27;, &#x27;&#x27;)) &gt; limit:
+			self.hLG.echo(&quot;\n[Thinking limit exceeded: {} chars]&quot;.format(limit),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;, &#x27;debugOnly&#x27;: False})
+			return &#x27;think_limit&#x27;
+		return None
+
+	def _check_content_limit(self, state):
+		&quot;&quot;&quot;Return &#x27;content_limit&#x27; if accumulated response content exceeds AI_MAX_CONTENT_LEN.&quot;&quot;&quot;
+		limit = self.Options.get(&#x27;AI_MAX_CONTENT_LEN&#x27;, 0)
+		if limit and len(state.get(&#x27;response&#x27;, &#x27;&#x27;)) &gt; limit:
+			self.hLG.echo(&quot;\n[Response limit exceeded: {} chars]&quot;.format(limit),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;, &#x27;debugOnly&#x27;: False})
+			return &#x27;content_limit&#x27;
+		return None</pre></details></div>
+<div class="api-entry" id="func-_check_content_limit"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _check_content_limit</h3><p class="doc">Return 'content_limit' if accumulated response content exceeds AI_MAX_CONTENT_LEN.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _check_content_limit(self, state):
+		&quot;&quot;&quot;Return &#x27;content_limit&#x27; if accumulated response content exceeds AI_MAX_CONTENT_LEN.&quot;&quot;&quot;
+		limit = self.Options.get(&#x27;AI_MAX_CONTENT_LEN&#x27;, 0)
+		if limit and len(state.get(&#x27;response&#x27;, &#x27;&#x27;)) &gt; limit:
+			self.hLG.echo(&quot;\n[Response limit exceeded: {} chars]&quot;.format(limit),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;, &#x27;debugOnly&#x27;: False})
+			return &#x27;content_limit&#x27;
+		return None</pre></details></div></section></div><footer>Generated by <b>kosgendoc v1.0.0</b> on 2026-12-12 02:04:16</footer><button id="back-to-top" title="Back to top">&#8657;</button><script>
+(function(){
+  var KEY='kosgendoc-theme';
+  var THEMES=['dark','light','contrast'];
+  function curTheme(){return document.documentElement.getAttribute('data-theme');}
+  function apply(t){
+    t=THEMES.indexOf(t)>-1?t:null;
+    if(t){document.documentElement.setAttribute('data-theme',t);
+      try{localStorage.setItem(KEY,t);}catch(e){}}
+    else{document.documentElement.removeAttribute('data-theme');
+      try{localStorage.removeItem(KEY);}catch(e){}}
+  }
+  var saved=null;
+  try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved){
+    var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+    saved=dark?'dark':'light';
+  }
+  apply(saved);
+  var sel=document.querySelector('#theme-select');
+  if(sel){
+    sel.value=THEMES.indexOf(curTheme())>-1?curTheme():'light';
+    sel.addEventListener('change',function(){apply(sel.value);});
+  }
+})();
+
+(function(){
+  function openFullscreen(pre){
+    if(!pre)return;
+    var code=pre.innerHTML;
+    var overlay=document.createElement('div');
+    overlay.className='src-fs-overlay';
+    overlay.innerHTML=
+      '<div class="src-fs-inner">'
+      +'<div class="src-fs-bar"><span>Source</span>'
+      +'<button type="button" class="src-fs-close" title="Close">&#x2715;</button>'
+      +'</div>'
+      +'<pre class="src-fs">'+code+'</pre>'
+      +'</div>';
+    document.body.appendChild(overlay);
+    overlay.querySelector('.src-fs-close').addEventListener('click',function(){overlay.remove();});
+    overlay.addEventListener('click',function(e){if(e.target===overlay){overlay.remove();}});
+    document.addEventListener('keydown',function(k){if(k.key==='Escape'){overlay.remove();}}, {once:true});
+  }
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('.src-fs-btn');
+    if(btn){
+      e.preventDefault();
+      e.stopPropagation();
+      var dl=btn.closest('details');
+      var pre=dl?dl.querySelector('pre.src'):null;
+      openFullscreen(pre);
+    }
+  });
+})();
+(function(){var b=document.getElementById("back-to-top");if(!b){return;}var vis=false;function up(){var s=window.scrollY||document.documentElement.scrollTop;var v=s>1000;if(v!==vis){vis=v;b.classList.toggle("visible",v);}}window.addEventListener("scroll",up,{passive:true});up();b.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});})();</script></body></html>

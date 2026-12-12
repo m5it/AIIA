@@ -1,0 +1,984 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Module: HTTP</title><style>
+:root{--bg:#111827;--card:#1f2937;--bar:#374151;--tx:#e5e7eb;--mut:#9ca3af;
+--hl:#f59e0b;--code:#0d1117;--search:#1e293b;--add:#86efac;--rem:#fca5a5;--upd:#facc15;
+--src-tx:#d1d5db;--diff-before-bg:#3b1f1f;--diff-before-tx:#fca5a5;--diff-after-bg:#123b26;--diff-after-tx:#86efac}
+[data-theme="light"]{--bg:#f9fafb;--card:#ffffff;--bar:#e5e7eb;--tx:#111827;
+--mut:#6b7280;--hl:#b45309;--code:#f3f4f6;--search:#f3f4f6;--add:#15803d;--rem:#b91c1c;--upd:#92400e;
+--src-tx:#374151;--diff-before-bg:#fee2e2;--diff-before-tx:#b91c1c;--diff-after-bg:#dcfce7;--diff-after-tx:#15803d}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{font:16px/1.6 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx)}
+.wrap{max-width:960px;margin:0 auto;padding:0 1.5rem 4rem}
+nav{position:sticky;top:0;background:var(--card);padding:.6rem 1.5rem;
+display:flex;gap:1.2rem;z-index:10;border-bottom:1px solid var(--bar)}
+nav a{color:var(--mut);text-decoration:none;font-weight:600}
+nav a:hover{color:var(--hl)}
+nav a.nav-home{color:var(--hl);font-weight:700}
+header{text-align:center;padding:2rem 0 1.5rem}
+header h1{font-size:2.4rem;color:var(--hl)}
+header p{color:var(--mut);margin-top:.4rem}
+.badge{display:inline-block;padding:.2rem .7rem;border-radius:999px;
+font-size:.78rem;margin:.2rem .15rem 0;font-weight:600;color:#111}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem 1.4rem;
+ margin:.9rem 0 0}
+.stat{text-align:center}
+.stat b{display:block;font-size:1.5rem;color:var(--hl);font-weight:700}
+.stat span{font-size:.7rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}.stat a{display:block;font-size:1.5rem;color:var(--hl);font-weight:700;text-decoration:none}.stat a:hover{color:#fbbf24}
+.section-label{font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.4rem}.link-grid{display:flex;flex-wrap:wrap;gap:.4rem}.link-badge{display:inline-block;padding:.2rem .6rem;border:1px solid var(--bar);border-radius:6px;background:var(--card);color:var(--tx);text-decoration:none;font-size:.85em}.link-badge:hover{border-color:var(--hl);color:var(--hl)}
+section{margin:2.2rem 0}
+h2{font-size:1.35rem;margin-bottom:.9rem}
+h3{font-size:1.1rem;margin:.8rem 0 .3rem}
+pre,code{background:var(--code);padding:.35rem .55rem;border-radius:6px;
+font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+code{color:var(--hl)}
+table{width:100%;border-collapse:collapse;margin:.6rem 0}
+th,td{padding:.55rem .8rem;text-align:left;border-bottom:1px solid var(--bar)}
+th{background:var(--bar)}
+.tree{background:var(--code);padding:1rem;border-radius:6px;
+font:.88em ui-monospace,monospace;white-space:pre;max-height:30vh;overflow:auto}
+.api-entry{border:1px solid var(--bar);border-radius:8px;
+padding:1rem 1.2rem;margin:1rem 0;background:var(--card)}
+.search-box{max-width:640px;margin:1.5rem auto}
+.search-input{position:relative}
+.search-input input{width:100%;display:block;padding:.7rem 1rem .7rem 3.3rem;
+background:var(--search);border:1px solid var(--bar);border-radius:8px;
+color:var(--tx);font-size:1rem;outline:none}
+.search-input input:focus{border-color:var(--hl)}
+.search-input .search-ico{position:absolute;left:.7rem;top:50%;
+transform:translateY(-50%);color:var(--mut);font-size:.85em;
+pointer-events:none;white-space:nowrap}
+.search-results{color:var(--mut);font-size:.85rem;margin-top:.4rem}
+/* icon & results handled above */
+.hidden{display:none}
+.lang-dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;
+margin-right:.4rem;vertical-align:middle}
+.change-banner{background:var(--card);border:1px solid var(--bar);
+border-radius:8px;padding:1rem 1.2rem;margin:1.2rem auto;max-width:760px}
+.change-list{list-style:none;padding:0}
+.change{display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;background:var(--card);
+border:1px solid var(--bar);border-radius:8px;margin:.4rem 0;font-size:.95em;flex-wrap:wrap}
+.change-icon{min-width:1ch}
+.change-kind{font-weight:700;min-width:11ch}
+.change-path{color:var(--mut);font:.8em ui-monospace,monospace}
+.change-symbol{color:var(--tx);font-weight:600}
+.change-detail{color:var(--mut);font-size:.9em}
+.change-group{font-weight:700;margin:.4rem 0}
+.change-group b{color:var(--hl)}.vrow{border:1px solid var(--bar);border-radius:8px;background:var(--card);padding:.6rem .8rem;margin:.4rem 0}.vrow-top{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.vrow-delta{color:var(--mut);font-size:.85em;margin-top:.2rem}.v-badge{display:inline-block;padding:.1rem .5rem;border-radius:999px;font-size:.75em;font-weight:700}.v-link{color:var(--hl);font-size:.85em;text-decoration:none}.v-link:hover{color:#fbbf24}
+.diff{margin-top:.35rem}
+.diff-row{font:.85em ui-monospace,monospace;padding:.2rem .5rem;border-radius:6px;
+overflow-x:auto;max-width:100%}
+.diff-row.before{background:var(--diff-before-bg);color:var(--diff-before-tx)}
+.diff-row.after{background:var(--diff-after-bg);color:var(--diff-after-tx)}
+/* Source blocks */
+.src-details{border:1px solid var(--bar);border-radius:8px;background:var(--card)}
+.src-details summary{padding:.4rem .8rem;font-size:.95em}
+.src{margin:0;max-height:40vh;overflow:auto;background:var(--code);color:var(--src-tx)}
+.src-index{border:1px solid var(--bar);border-radius:8px;background:var(--card);
+ margin:.4rem 0;max-width:100%}
+.src-index summary{padding:.4rem .8rem;font-size:.95em;cursor:pointer;
+ font-weight:600;color:var(--hl);user-select:none}
+.src-fs-btn{background:var(--bar);color:var(--hl);border:1px solid var(--bar);border-radius:6px;padding:0 .4rem;font-size:.8em;cursor:pointer;margin-left:.5rem}
+.src-fs-btn:hover{background:var(--hl);color:#111}
+.src-fs-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:flex;padding:1rem}
+.src-fs-inner{position:relative;width:100%;height:100%;background:var(--card);border:1px solid var(--bar);border-radius:8px;display:flex;flex-direction:column;overflow:hidden}
+.src-fs-bar{display:flex;justify-content:space-between;align-items:center;padding:.4rem .8rem;border-bottom:1px solid var(--bar)}
+.src-fs-close{cursor:pointer;background:var(--bar);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.2rem .7rem;font-size:.9em}
+.src-fs-close:hover{background:var(--hl);color:#111}
+ .src-fs{flex:1;overflow:auto;background:var(--code);color:var(--src-tx);margin:0;padding:.6rem;font:.9em ui-monospace,Menlo,monospace}
+ footer{text-align:center;color:var(--mut);font-size:.72rem;padding:1.4rem 0 1.6rem;letter-spacing:.04em}
+ footer b{color:var(--hl);font-weight:700}
+#back-to-top{position:fixed;right:1.2rem;bottom:1.2rem;z-index:1000;width:42px;height:42px;border-radius:50%;border:1px solid var(--bar);background:var(--card);color:var(--tx);font-size:1.1em;line-height:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,.25);opacity:0;transform:translateY(20px);transition:opacity .25s,transform .25s;pointer-events:none}#back-to-top.visible{opacity:1;transform:translateY(0);pointer-events:auto}#back-to-top:hover{color:var(--hl);border-color:var(--hl)}</style></head><body><nav><a href="/" class="nav-home">Home</a><a href="../index.html">← Index</a><a href="../api.html">API</a><a href="../readme.html">README</a><a href="../changes.html">Changes</a><a href="../versions.html">Versions</a><select id="theme-select" title="Theme" style="background:var(--card);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.25rem .4rem;font-size:.85em;margin-left:.4rem;"><option value="dark">Dark</option><option value="light">Light</option><option value="contrast">Contrast</option></select></nav><div class="wrap"><header><h1><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON HTTP</h1><p>server_profiles/HTTP.py</p><p class="doc">HTTP SSE Server Profile — default AIIA server.</p></header><section><div class="section-label">Types (5)</div><div class="api-entry" id="class-ThreadedHTTPServer"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: ThreadedHTTPServer</h3><p class="doc">HTTP SSE server that wraps the AIIA Handle.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class ThreadedHTTPServer(ThreadingMixIn, HTTPServer):
+	allow_reuse_address = True</pre></details></div>
+<div class="api-entry" id="class-OurAIServer"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: OurAIServer</h3><p class="doc">HTTP SSE server that wraps the AIIA Handle.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self, host, port, Options))</code></td><td>Get safe absolute path within project root.</td></tr><tr><td><code>_get_safe_path((self, requested_path, root=None))</code></td><td>Get safe absolute path within project root.</td></tr><tr><td><code>_file_to_dict((self, full_path, rel_path))</code></td><td>Convert file info to dict for API response.</td></tr><tr><td><code>list_files((self, path=&quot;&quot;, recursive=False, root=None))</code></td><td>List files in project directory.</td></tr><tr><td><code>read_file((self, path, root=None))</code></td><td>Read file content.</td></tr><tr><td><code>write_file((self, path, content, root=None))</code></td><td>Write content to a file.</td></tr><tr><td><code>append_file((self, path, content, root=None))</code></td><td>Append content to a file.</td></tr><tr><td><code>replace_lines((self, path, from_line, to_line, replacement, root=None))</code></td><td>Replace specific line range in a file.</td></tr><tr><td><code>delete_file((self, path, root=None))</code></td><td>Delete a file.</td></tr><tr><td><code>execute_tool((self, tool_xml))</code></td><td>Execute a tool invocation from XML string.</td></tr><tr><td><code>register_client((self, client_name=&quot;&quot;, client_type=&quot;unknown&quot;))</code></td><td>Register a new client, returns client_id.</td></tr><tr><td><code>unregister_client((self, client_id))</code></td><td>Remove a client.</td></tr><tr><td><code>get_clients((self))</code></td><td>Return list of connected clients.</td></tr><tr><td><code>get_history((self, limit=100))</code></td><td>Return conversation history from Handle.</td></tr><tr><td><code>start((self))</code></td><td>Start the server.</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class OurAIServer():
+	&quot;&quot;&quot;HTTP SSE server that wraps the AIIA Handle.&quot;&quot;&quot;
+	
+	def __init__(self, host, port, Options):
+		self.host = host
+		self.port = port
+		self.Options = Options
+		self.handle = None
+		self._lock = threading.Lock()
+		self._ai_lock = threading.Lock()
+		self.global_auth_enabled = Options.get(&quot;SERVER_AUTH_ENABLED&quot;, False)
+		self.global_username = Options.get(&quot;SERVER_USERNAME&quot;, &quot;admin&quot;)
+		self.global_password = Options.get(&quot;SERVER_PASSWORD&quot;, &quot;aiia&quot;)
+		self.project_root = Options.get(&quot;working_dir&quot;, os.getcwd())
+		self.event_bus = EventBus()
+		self._clients = {}  # client_id -&gt; {name, type, connected_at, last_seen}
+	
+	def _get_safe_path(self, requested_path, root=None):
+		&quot;&quot;&quot;Get safe absolute path within project root.&quot;&quot;&quot;
+		base_root = root if root else self.project_root
+		
+		if requested_path.startswith(&#x27;/&#x27;):
+			requested_path = requested_path[1:]
+		
+		full_path = os.path.abspath(os.path.join(base_root, requested_path))
+		
+		if not full_path.startswith(os.path.abspath(base_root)):
+			return None
+		
+		return full_path
+	
+	def _file_to_dict(self, full_path, rel_path):
+		&quot;&quot;&quot;Convert file info to dict for API response.&quot;&quot;&quot;
+		try:
+			stat = os.stat(full_path)
+			is_dir = os.path.isdir(full_path)
+			return {
+				&quot;path&quot;: rel_path,
+				&quot;name&quot;: os.path.basename(full_path),
+				&quot;is_directory&quot;: is_dir,
+				&quot;size&quot;: stat.st_size if not is_dir else None,
+				&quot;modified&quot;: stat.st_mtime,
+				&quot;mime_type&quot;: mimetypes.guess_type(full_path)[0] if not is_dir else None
+			}
+		except (OSError, IOError):
+			return None
+	
+	def list_files(self, path=&quot;&quot;, recursive=False, root=None):
+		&quot;&quot;&quot;List files in project directory.&quot;&quot;&quot;
+		effective_root = root if root else self.project_root
+		
+		safe_path = self._get_safe_path(path or &quot;.&quot;, root=root)
+		if safe_path is None or not os.path.exists(safe_path):
+			return {&quot;error&quot;: &quot;Path not found&quot;}
+		
+		if not os.path.isdir(safe_path):
+			return {&quot;error&quot;: &quot;Not a directory&quot;}
+		
+		files = []
+		
+		try:
+			items = os.listdir(safe_path)
+			for item in sorted(items):
+				if item.startswith(&#x27;.&#x27;):
+					continue
+				full = os.path.join(safe_path, item)
+				rel = os.path.relpath(full, effective_root)
+				info = self._file_to_dict(full, rel)
+				if info:
+					files.append(info)
+		except (OSError, IOError) as e:
+			return {&quot;error&quot;: str(e)}
+		
+		return {&quot;success&quot;: True, &quot;entries&quot;: files, &quot;path&quot;: path or &quot;.&quot;, &quot;project_root&quot;: effective_root}
+	
+	def read_file(self, path, root=None):
+		&quot;&quot;&quot;Read file content.&quot;&quot;&quot;
+		safe_path = self._get_safe_path(path, root=root)
+		if safe_path is None:
+			return {&quot;error&quot;: &quot;Access denied&quot;, &quot;success&quot;: False}
+		
+		if not os.path.exists(safe_path):
+			return {&quot;error&quot;: &quot;File not found&quot;, &quot;success&quot;: False}
+		
+		if os.path.isdir(safe_path):
+			return {&quot;error&quot;: &quot;Is a directory&quot;, &quot;success&quot;: False}
+		
+		try:
+			with open(safe_path, &#x27;r&#x27;, encoding=&#x27;utf-8&#x27;, errors=&#x27;replace&#x27;) as f:
+				content = f.read()
+			
+			return {
+				&quot;success&quot;: True,
+				&quot;content&quot;: content,
+				&quot;path&quot;: path,
+				&quot;size&quot;: len(content),
+				&quot;language&quot;: &quot;text&quot;
+			}
+		except (OSError, IOError) as e:
+			return {&quot;error&quot;: str(e), &quot;success&quot;: False}
+	
+	def write_file(self, path, content, root=None):
+		&quot;&quot;&quot;Write content to a file.&quot;&quot;&quot;
+		safe_path = self._get_safe_path(path, root=root)
+		if safe_path is None:
+			return {&quot;error&quot;: &quot;Access denied&quot;, &quot;success&quot;: False}
+		try:
+			os.makedirs(os.path.dirname(safe_path), exist_ok=True)
+			with open(safe_path, &#x27;w&#x27;, encoding=&#x27;utf-8&#x27;) as f:
+				f.write(content)
+			return {&quot;success&quot;: True, &quot;path&quot;: path, &quot;size&quot;: len(content)}
+		except (OSError, IOError) as e:
+			return {&quot;error&quot;: str(e), &quot;success&quot;: False}
+	
+	def append_file(self, path, content, root=None):
+		&quot;&quot;&quot;Append content to a file.&quot;&quot;&quot;
+		safe_path = self._get_safe_path(path, root=root)
+		if safe_path is None:
+			return {&quot;error&quot;: &quot;Access denied&quot;, &quot;success&quot;: False}
+		try:
+			os.makedirs(os.path.dirname(safe_path), exist_ok=True)
+			with open(safe_path, &#x27;a&#x27;, encoding=&#x27;utf-8&#x27;) as f:
+				f.write(content)
+			size = os.path.getsize(safe_path)
+			return {&quot;success&quot;: True, &quot;path&quot;: path, &quot;size&quot;: size}
+		except (OSError, IOError) as e:
+			return {&quot;error&quot;: str(e), &quot;success&quot;: False}
+	
+	def replace_lines(self, path, from_line, to_line, replacement, root=None):
+		&quot;&quot;&quot;Replace specific line range in a file.&quot;&quot;&quot;
+		safe_path = self._get_safe_path(path, root=root)
+		if safe_path is None:
+			return {&quot;error&quot;: &quot;Access denied&quot;, &quot;success&quot;: False}
+		if not os.path.exists(safe_path):
+			return {&quot;error&quot;: &quot;File not found&quot;, &quot;success&quot;: False}
+		try:
+			with open(safe_path, &#x27;r&#x27;, encoding=&#x27;utf-8&#x27;, errors=&#x27;replace&#x27;) as f:
+				lines = f.readlines()
+			total = len(lines)
+			f_idx = max(0, from_line - 1)
+			t_idx = min(total, to_line)
+			new_lines = replacement.split(&#x27;\n&#x27;)
+			if new_lines and new_lines[-1] == &#x27;&#x27;:
+				new_lines = new_lines[:-1]
+			result_lines = lines[:f_idx] + [l + &#x27;\n&#x27; for l in new_lines] + lines[t_idx:]
+			with open(safe_path, &#x27;w&#x27;, encoding=&#x27;utf-8&#x27;) as f:
+				f.writelines(result_lines)
+			return {&quot;success&quot;: True, &quot;path&quot;: path, &quot;lines_replaced&quot;: t_idx - f_idx, &quot;new_total&quot;: len(result_lines)}
+		except (OSError, IOError) as e:
+			return {&quot;error&quot;: str(e), &quot;success&quot;: False}
+	
+	def delete_file(self, path, root=None):
+		&quot;&quot;&quot;Delete a file.&quot;&quot;&quot;
+		safe_path = self._get_safe_path(path, root=root)
+		if safe_path is None:
+			return {&quot;error&quot;: &quot;Access denied&quot;, &quot;success&quot;: False}
+		if not os.path.exists(safe_path):
+			return {&quot;error&quot;: &quot;File not found&quot;, &quot;success&quot;: False}
+		try:
+			if os.path.isdir(safe_path):
+				import shutil
+				shutil.rmtree(safe_path)
+			else:
+				os.remove(safe_path)
+			return {&quot;success&quot;: True, &quot;path&quot;: path, &quot;deleted&quot;: True}
+		except (OSError, IOError) as e:
+			return {&quot;error&quot;: str(e), &quot;success&quot;: False}
+	
+	def execute_tool(self, tool_xml):
+		&quot;&quot;&quot;Execute a tool invocation from XML string.&quot;&quot;&quot;
+		handle = self.handle
+		if handle is None:
+			return {&quot;error&quot;: &quot;Handle not initialized&quot;, &quot;success&quot;: False}
+		with self._lock:
+			try:
+				invocations = handle.hTP.ParseTextToolInvocation(tool_xml)
+				if not invocations:
+					return {&quot;error&quot;: &quot;No tool invocation found in XML&quot;, &quot;success&quot;: False}
+				handle.hTP.FireToolInvocation(invocations)
+				return {&quot;success&quot;: True}
+			except Exception as e:
+				return {&quot;error&quot;: str(e), &quot;success&quot;: False}
+
+	def register_client(self, client_name=&quot;&quot;, client_type=&quot;unknown&quot;):
+		&quot;&quot;&quot;Register a new client, returns client_id.&quot;&quot;&quot;
+		client_id = &quot;client_{}&quot;.format(uuid.uuid4().hex[:8])
+		session_id = &quot;sess_{}&quot;.format(uuid.uuid4().hex[:8])
+		with self._lock:
+			self._clients[client_id] = {
+				&quot;name&quot;: client_name or client_id,
+				&quot;type&quot;: client_type,
+				&quot;connected_at&quot;: time.time(),
+				&quot;last_seen&quot;: time.time(),
+				&quot;session_id&quot;: session_id,
+			}
+		self.event_bus.publish({
+			&quot;type&quot;: &quot;client_joined&quot;,
+			&quot;client_id&quot;: client_id,
+			&quot;client_name&quot;: client_name,
+			&quot;client_type&quot;: client_type,
+		})
+		return client_id
+
+	def unregister_client(self, client_id):
+		&quot;&quot;&quot;Remove a client.&quot;&quot;&quot;
+		info = None
+		with self._lock:
+			info = self._clients.pop(client_id, None)
+		self.event_bus.unsubscribe(client_id)
+		if info:
+			self.event_bus.publish({
+				&quot;type&quot;: &quot;client_left&quot;,
+				&quot;client_id&quot;: client_id,
+				&quot;client_name&quot;: info.get(&quot;name&quot;, client_id),
+			})
+
+	def get_clients(self):
+		&quot;&quot;&quot;Return list of connected clients.&quot;&quot;&quot;
+		with self._lock:
+			return dict(self._clients)
+
+	def get_history(self, limit=100):
+		&quot;&quot;&quot;Return conversation history from Handle.&quot;&quot;&quot;
+		if self.handle is None:
+			return []
+		msgs = self.handle.hHM.msgs
+		result = []
+		for msg in msgs[-limit:]:
+			entry = {&quot;role&quot;: msg.get(&quot;role&quot;, &quot;unknown&quot;)}
+			content = msg.get(&quot;content&quot;, &quot;&quot;)
+			if isinstance(content, str):
+				entry[&quot;content&quot;] = content[:2000]
+			elif isinstance(content, list):
+				entry[&quot;content&quot;] = content
+			result.append(entry)
+		return result
+	
+	def start(self):
+		&quot;&quot;&quot;Start the server.&quot;&quot;&quot;
+		from src.Handle import Handle
+		self.Options[&#x27;AI_QUICK&#x27;] = True
+		self.handle = initmodule(importmodule(&quot;Handle&quot;,True,{&#x27;path&#x27;:&#x27;src&#x27;}),&quot;Handle&quot;, self.Options)
+		self.handle.Init()
+		self.handle.hPP.Prepare()
+		
+		_SSEHandler.ai_server = self
+		server = ThreadedHTTPServer((self.host, self.port), _SSEHandler)
+		
+		print(&quot;\n&quot; + &quot;=&quot;*60, file=sys.stderr)
+		print(&quot;  AIIA server listening on http://{}:{}&quot;.format(self.host, self.port), file=sys.stderr)
+		print(&quot;  Project root: {}&quot;.format(self.project_root), file=sys.stderr)
+		print(&quot;=&quot;*60 + &quot;\n&quot;, file=sys.stderr)
+		
+		try:
+			server.serve_forever()
+		except KeyboardInterrupt:
+			print(&quot;\nServer shutting down.&quot;, file=sys.stderr)
+			server.shutdown()</pre></details></div>
+<div class="api-entry" id="class-_SSEHandler"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: _SSEHandler</h3><p class="doc">Handle POST requests.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>log_message((self, format, *args))</code></td><td>Handle POST requests.</td></tr><tr><td><code>_log_err((self, msg))</code></td><td>Handle POST requests.</td></tr><tr><td><code>do_GET((self))</code></td><td>Handle POST requests.</td></tr><tr><td><code>_do_GET_impl((self))</code></td><td>Handle POST requests.</td></tr><tr><td><code>do_POST((self))</code></td><td>Handle POST requests.</td></tr><tr><td><code>do_OPTIONS((self))</code></td><td>Handle CORS preflight.</td></tr><tr><td><code>do_DELETE((self))</code></td><td>Handle DELETE requests.</td></tr><tr><td><code>_do_POST_impl((self))</code></td><td>Implementation of POST handling.</td></tr><tr><td><code>_handle_chat((self, data))</code></td><td>Handle chat requests with SSE streaming.</td></tr><tr><td><code>_handle_file_write((self, data))</code></td><td>Handle file write requests.</td></tr><tr><td><code>_handle_file_append((self, data))</code></td><td>Handle file append requests.</td></tr><tr><td><code>_handle_file_replace((self, data))</code></td><td>Handle line-range replace requests. Accepts both formats:
+		  {"path": "...", "from_line": N, "to_line": M, "content": "..."}
+		  {"path": "...", "lines": [N, M], "content": "..."}</td></tr><tr><td><code>_handle_history_clear((self, data))</code></td><td>Clear conversation history.</td></tr><tr><td><code>_do_DELETE_impl((self))</code></td><td>Handle DELETE requests.</td></tr><tr><td><code>_handle_file_delete((self))</code></td><td>Handle file delete requests.</td></tr><tr><td><code>_handle_execute((self, data))</code></td><td>Handle tool execution requests.</td></tr><tr><td><code>_send_sse_stream((self, message, client_id=&quot;&quot;))</code></td><td>Send SSE streaming response via Handle AI.</td></tr><tr><td><code>sse_write((event))</code></td><td>Handle persistent SSE event stream for a client.</td></tr><tr><td><code>broadcast_or_sse((event))</code></td><td>Handle persistent SSE event stream for a client.</td></tr><tr><td><code>_handle_events((self))</code></td><td>Handle persistent SSE event stream for a client.</td></tr><tr><td><code>sse_write((event))</code></td><td>Return conversation history.</td></tr><tr><td><code>_handle_history((self))</code></td><td>Return conversation history.</td></tr><tr><td><code>_handle_sessions((self))</code></td><td>Return active sessions info.</td></tr><tr><td><code>_handle_register((self, data))</code></td><td>Register a new client.</td></tr><tr><td><code>_handle_unregister((self, data))</code></td><td>Unregister a client.</td></tr><tr><td><code>_check_auth((self))</code></td><td>Check Basic auth header.</td></tr><tr><td><code>_send_json((self, status_code, data))</code></td><td>—</td></tr><tr><td><code>_handle_file_list((self))</code></td><td>—</td></tr><tr><td><code>_handle_file_read((self))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class _SSEHandler(BaseHTTPRequestHandler):
+	ai_server = None
+	
+	def log_message(self, format, *args):
+		ts = time.strftime(&#x27;%H:%M:%S&#x27;)
+		print(&#x27;[{}] {}&#x27;.format(ts, format % args), file=sys.stderr)
+	
+	def _log_err(self, msg):
+		ts = time.strftime(&#x27;%H:%M:%S&#x27;)
+		print(&#x27;[{}] {}&#x27;.format(ts, msg), file=sys.stderr)
+	
+	def do_GET(self):
+		try:
+			self._do_GET_impl()
+		except Exception as e:
+			self._log_err(&quot;ERROR in do_GET: {}&quot;.format(e))
+			import traceback
+			traceback.print_exc(file=sys.stderr)
+			try:
+				self.send_response(500)
+				self.end_headers()
+			except:
+				pass
+	
+	def _do_GET_impl(self):
+		if not self._check_auth():
+			self._send_json(401, {&#x27;error&#x27;: &#x27;Unauthorized&#x27;})
+			return
+		
+		if self.path == &#x27;/health&#x27;:
+			resp = {&quot;status&quot;: &quot;ok&quot;, &quot;project_root&quot;: self.ai_server.project_root}
+			try:
+				from config import Options as _Opts
+				resp[&quot;version&quot;] = _Opts.get(&quot;VERSION&quot;, &quot;unknown&quot;)
+			except Exception:
+				pass
+			self._send_json(200, resp)
+			return
+		
+		if self.path.startswith(&#x27;/api/files/list&#x27;):
+			self._handle_file_list()
+			return
+		
+		if self.path.startswith(&#x27;/api/files/read&#x27;):
+			self._handle_file_read()
+			return
+		
+		if self.path.startswith(&#x27;/events&#x27;):
+			self._handle_events()
+			return
+		
+		if self.path.startswith(&#x27;/history&#x27;):
+			self._handle_history()
+			return
+		
+		if self.path.startswith(&#x27;/sessions&#x27;):
+			self._handle_sessions()
+			return
+		
+		self.send_response(404)
+		self.end_headers()
+	
+	def do_POST(self):
+		&quot;&quot;&quot;Handle POST requests.&quot;&quot;&quot;
+		try:
+			self._do_POST_impl()
+		except Exception as e:
+			self._log_err(&quot;ERROR in do_POST: {}&quot;.format(e))
+			import traceback
+			traceback.print_exc(file=sys.stderr)
+			try:
+				self.send_response(500)
+				self.end_headers()
+			except:
+				pass
+	
+	def do_OPTIONS(self):
+		&quot;&quot;&quot;Handle CORS preflight.&quot;&quot;&quot;
+		self.send_response(204)
+		self.send_header(&#x27;Access-Control-Allow-Origin&#x27;, &#x27;*&#x27;)
+		self.send_header(&#x27;Access-Control-Allow-Methods&#x27;, &#x27;GET, POST, DELETE, OPTIONS&#x27;)
+		self.send_header(&#x27;Access-Control-Allow-Headers&#x27;, &#x27;Content-Type, Authorization, X-Project-Path&#x27;)
+		self.end_headers()
+	
+	def do_DELETE(self):
+		&quot;&quot;&quot;Handle DELETE requests.&quot;&quot;&quot;
+		try:
+			self._do_DELETE_impl()
+		except Exception as e:
+			self._log_err(&quot;ERROR in do_DELETE: {}&quot;.format(e))
+			import traceback
+			traceback.print_exc(file=sys.stderr)
+			try:
+				self.send_response(500)
+				self.end_headers()
+			except:
+				pass
+	
+	def _do_POST_impl(self):
+		&quot;&quot;&quot;Implementation of POST handling.&quot;&quot;&quot;
+		if not self._check_auth():
+			self._send_json(401, {&#x27;error&#x27;: &#x27;Unauthorized&#x27;})
+			return
+		
+		content_len = int(self.headers.get(&#x27;Content-Length&#x27;, 0))
+		body = self.rfile.read(content_len).decode(&#x27;utf-8&#x27;) if content_len &gt; 0 else &#x27;{}&#x27;
+		
+		try:
+			data = json.loads(body)
+		except json.JSONDecodeError:
+			self._send_json(400, {&#x27;error&#x27;: &#x27;Invalid JSON&#x27;})
+			return
+		
+		if self.path == &#x27;/chat&#x27;:
+			self._handle_chat(data)
+		elif self.path == &#x27;/api/files/write&#x27;:
+			self._handle_file_write(data)
+		elif self.path == &#x27;/api/files/append&#x27;:
+			self._handle_file_append(data)
+		elif self.path == &#x27;/api/files/replace&#x27;:
+			self._handle_file_replace(data)
+		elif self.path == &#x27;/execute&#x27;:
+			self._handle_execute(data)
+		elif self.path == &#x27;/register&#x27;:
+			self._handle_register(data)
+		elif self.path == &#x27;/unregister&#x27;:
+			self._handle_unregister(data)
+		elif self.path == &#x27;/history/clear&#x27;:
+			self._handle_history_clear(data)
+		else:
+			self._send_json(404, {&#x27;error&#x27;: &#x27;Unknown endpoint&#x27;})
+	
+	def _handle_chat(self, data):
+		&quot;&quot;&quot;Handle chat requests with SSE streaming.&quot;&quot;&quot;
+		try:
+			message = data.get(&#x27;message&#x27;, &#x27;&#x27;)
+			client_id = data.get(&#x27;client_id&#x27;, &#x27;&#x27;)
+			if not message:
+				self._send_json(400, {&#x27;error&#x27;: &#x27;Missing message&#x27;})
+				return
+			
+			# Broadcast chat_started
+			if client_id:
+				self.ai_server.event_bus.publish({
+					&quot;type&quot;: &quot;chat_started&quot;,
+					&quot;client_id&quot;: client_id,
+					&quot;message&quot;: message[:200],
+				})
+			
+			# Stream response
+			self._send_sse_stream(message, client_id=client_id)
+				
+		except Exception as e:
+			self._log_err(&quot;ERROR in _handle_chat: {}&quot;.format(e))
+			self._send_json(500, {&#x27;error&#x27;: str(e)})
+	
+	def _handle_file_write(self, data):
+		&quot;&quot;&quot;Handle file write requests.&quot;&quot;&quot;
+		try:
+			path = data.get(&#x27;path&#x27;, &#x27;&#x27;)
+			content = data.get(&#x27;content&#x27;, &#x27;&#x27;)
+			client_id = data.get(&#x27;client_id&#x27;, &#x27;&#x27;)
+			if not path:
+				self._send_json(400, {&#x27;error&#x27;: &#x27;Missing path&#x27;})
+				return
+			root_override = self.headers.get(&#x27;X-Project-Path&#x27;)
+			result = self.ai_server.write_file(path, content, root=root_override)
+			success = result.get(&#x27;success&#x27;, False)
+
+			# Broadcast file_written
+			if success and client_id:
+				self.ai_server.event_bus.publish({
+					&quot;type&quot;: &quot;file_written&quot;,
+					&quot;client_id&quot;: client_id,
+					&quot;path&quot;: path,
+					&quot;size&quot;: len(content),
+				})
+
+			self._send_json(200 if success else 500, result)
+		except Exception as e:
+			self._log_err(&quot;ERROR in _handle_file_write: {}&quot;.format(e))
+			self._send_json(500, {&#x27;error&#x27;: str(e)})
+	
+	def _handle_file_append(self, data):
+		&quot;&quot;&quot;Handle file append requests.&quot;&quot;&quot;
+		try:
+			path = data.get(&#x27;path&#x27;, &#x27;&#x27;)
+			content = data.get(&#x27;content&#x27;, &#x27;&#x27;)
+			client_id = data.get(&#x27;client_id&#x27;, &#x27;&#x27;)
+			if not path:
+				self._send_json(400, {&#x27;error&#x27;: &#x27;Missing path&#x27;})
+				return
+			root_override = self.headers.get(&#x27;X-Project-Path&#x27;)
+			result = self.ai_server.append_file(path, content, root=root_override)
+			success = result.get(&#x27;success&#x27;, False)
+
+			if success and client_id:
+				self.ai_server.event_bus.publish({
+					&quot;type&quot;: &quot;file_appended&quot;,
+					&quot;client_id&quot;: client_id,
+					&quot;path&quot;: path,
+					&quot;size&quot;: len(content),
+				})
+
+			self._send_json(200 if success else 500, result)
+		except Exception as e:
+			self._log_err(&quot;ERROR in _handle_file_append: {}&quot;.format(e))
+			self._send_json(500, {&#x27;error&#x27;: str(e)})
+	
+	def _handle_file_replace(self, data):
+		&quot;&quot;&quot;Handle line-range replace requests. Accepts both formats:
+		  {&quot;path&quot;: &quot;...&quot;, &quot;from_line&quot;: N, &quot;to_line&quot;: M, &quot;content&quot;: &quot;...&quot;}
+		  {&quot;path&quot;: &quot;...&quot;, &quot;lines&quot;: [N, M], &quot;content&quot;: &quot;...&quot;}
+		&quot;&quot;&quot;
+		try:
+			path = data.get(&#x27;path&#x27;, &#x27;&#x27;)
+			replacement = data.get(&#x27;content&#x27;, &#x27;&#x27;)
+			client_id = data.get(&#x27;client_id&#x27;, &#x27;&#x27;)
+			if not path:
+				self._send_json(400, {&#x27;error&#x27;: &#x27;Missing path&#x27;})
+				return
+			# Accept lines array or separate from_line/to_line
+			lines = data.get(&#x27;lines&#x27;)
+			if lines and isinstance(lines, list) and len(lines) &gt;= 2:
+				from_line = int(lines[0])
+				to_line = int(lines[1])
+			else:
+				from_line = int(data.get(&#x27;from_line&#x27;, 1))
+				to_line = int(data.get(&#x27;to_line&#x27;, from_line))
+			root_override = self.headers.get(&#x27;X-Project-Path&#x27;)
+			result = self.ai_server.replace_lines(path, from_line, to_line, replacement, root=root_override)
+			success = result.get(&#x27;success&#x27;, False)
+			# Add operation field for editor compatibility
+			if &#x27;success&#x27; in result:
+				result[&#x27;operation&#x27;] = &#x27;replaced&#x27; if success else &#x27;failed&#x27;
+
+			if success and client_id:
+				self.ai_server.event_bus.publish({
+					&quot;type&quot;: &quot;file_replaced&quot;,
+					&quot;client_id&quot;: client_id,
+					&quot;path&quot;: path,
+					&quot;from_line&quot;: from_line,
+					&quot;to_line&quot;: to_line,
+				})
+
+			self._send_json(200 if success else 500, result)
+		except Exception as e:
+			self._log_err(&quot;ERROR in _handle_file_replace: {}&quot;.format(e))
+			self._send_json(500, {&#x27;error&#x27;: str(e)})
+	
+	def _handle_history_clear(self, data):
+		&quot;&quot;&quot;Clear conversation history.&quot;&quot;&quot;
+		try:
+			if not data.get(&quot;confirmed&quot;):
+				return self._send_json(400, {&#x27;error&#x27;: &#x27;Confirmation required (confirmed=true)&#x27;})
+			if self.ai_server.handle:
+				self.ai_server.handle.hHM.msgs = []
+			self._send_json(200, {&quot;success&quot;: True, &quot;message&quot;: &quot;History cleared&quot;})
+		except Exception as e:
+			self._send_json(500, {&#x27;error&#x27;: str(e)})
+	
+	def _do_DELETE_impl(self):
+		&quot;&quot;&quot;Handle DELETE requests.&quot;&quot;&quot;
+		if not self._check_auth():
+			self._send_json(401, {&#x27;error&#x27;: &#x27;Unauthorized&#x27;})
+			return
+		
+		if self.path.startswith(&#x27;/api/files/delete&#x27;):
+			self._handle_file_delete()
+		else:
+			self.send_response(404)
+			self.end_headers()
+	
+	def _handle_file_delete(self):
+		&quot;&quot;&quot;Handle file delete requests.&quot;&quot;&quot;
+		try:
+			from urllib.parse import urlparse, parse_qs
+			parsed = urlparse(self.path)
+			params = parse_qs(parsed.query)
+			path = params.get(&#x27;path&#x27;, [&#x27;&#x27;])[0]
+			if not path:
+				self._send_json(400, {&#x27;error&#x27;: &#x27;Missing path parameter&#x27;})
+				return
+			root_override = self.headers.get(&#x27;X-Project-Path&#x27;)
+			result = self.ai_server.delete_file(path, root=root_override)
+			self._send_json(200 if result.get(&#x27;success&#x27;) else 500, result)
+		except Exception as e:
+			self._log_err(&quot;ERROR in _handle_file_delete: {}&quot;.format(e))
+			self._send_json(500, {&#x27;error&#x27;: str(e)})
+	
+	def _handle_execute(self, data):
+		&quot;&quot;&quot;Handle tool execution requests.&quot;&quot;&quot;
+		try:
+			tool_xml = data.get(&#x27;tool&#x27;, &#x27;&#x27;)
+			client_id = data.get(&#x27;client_id&#x27;, &#x27;&#x27;)
+			if not tool_xml:
+				self._send_json(400, {&#x27;error&#x27;: &#x27;Missing tool XML&#x27;})
+				return
+
+			# Broadcast tool_started
+			if client_id:
+				self.ai_server.event_bus.publish({
+					&quot;type&quot;: &quot;tool_started&quot;,
+					&quot;client_id&quot;: client_id,
+					&quot;tool_xml&quot;: tool_xml[:500],
+				})
+
+			result = self.ai_server.execute_tool(tool_xml)
+			success = result.get(&#x27;success&#x27;, False)
+
+			# Broadcast tool_completed
+			if client_id:
+				self.ai_server.event_bus.publish({
+					&quot;type&quot;: &quot;tool_completed&quot;,
+					&quot;client_id&quot;: client_id,
+					&quot;success&quot;: success,
+				})
+
+			self._send_json(200 if success else 500, result)
+		except Exception as e:
+			self._log_err(&quot;ERROR in _handle_execute: {}&quot;.format(e))
+			self._send_json(500, {&#x27;error&#x27;: str(e)})
+	
+	def _send_sse_stream(self, message, client_id=&quot;&quot;):
+		&quot;&quot;&quot;Send SSE streaming response via Handle AI.&quot;&quot;&quot;
+		self.send_response(200)
+		self.send_header(&#x27;Content-Type&#x27;, &#x27;text/event-stream&#x27;)
+		self.send_header(&#x27;Cache-Control&#x27;, &#x27;no-cache&#x27;)
+		self.send_header(&#x27;Access-Control-Allow-Origin&#x27;, &#x27;*&#x27;)
+		self.end_headers()
+		
+		handle = self.ai_server.handle
+		if handle is None:
+			self._send_json(503, {&#x27;error&#x27;: &#x27;Handle not initialized&#x27;})
+			return
+		
+		def sse_write(event):
+			try:
+				self.wfile.write(&#x27;data: {}\n\n&#x27;.format(json.dumps(event)).encode(&#x27;utf-8&#x27;))
+				self.wfile.flush()
+			except Exception:
+				pass
+
+		def broadcast_or_sse(event):
+			sse_write(event)
+			if client_id:
+				# Broadcast to other subscribers (not back to sender via bus)
+				self.ai_server.event_bus.publish(event)
+		
+		try:
+			with self.ai_server._ai_lock:
+				handle.Response(&#x27;user&#x27;, {&#x27;content&#x27;: message})
+				handle.AI(opts={&#x27;stream_callback&#x27;: broadcast_or_sse})
+			sse_write({&#x27;type&#x27;: &#x27;done&#x27;})
+			if client_id:
+				self.ai_server.event_bus.publish({
+					&quot;type&quot;: &quot;chat_done&quot;,
+					&quot;client_id&quot;: client_id,
+				})
+		except BrokenPipeError:
+			pass
+		except Exception as e:
+			self._log_err(&quot;ERROR in SSE stream: {}&quot;.format(e))
+			sse_write({&#x27;type&#x27;: &#x27;error&#x27;, &#x27;message&#x27;: str(e)})
+	
+	def _handle_events(self):
+		&quot;&quot;&quot;Handle persistent SSE event stream for a client.&quot;&quot;&quot;
+		from urllib.parse import urlparse, parse_qs
+		parsed = urlparse(self.path)
+		params = parse_qs(parsed.query)
+		client_id = params.get(&#x27;client_id&#x27;, [&#x27;&#x27;])[0]
+		
+		if not client_id:
+			self._send_json(400, {&#x27;error&#x27;: &#x27;Missing client_id parameter&#x27;})
+			return
+		
+		# Send headers
+		self.send_response(200)
+		self.send_header(&#x27;Content-Type&#x27;, &#x27;text/event-stream&#x27;)
+		self.send_header(&#x27;Cache-Control&#x27;, &#x27;no-cache&#x27;)
+		self.send_header(&#x27;Access-Control-Allow-Origin&#x27;, &#x27;*&#x27;)
+		self.end_headers()
+		
+		def sse_write(event):
+			try:
+				self.wfile.write(&#x27;data: {}\n\n&#x27;.format(json.dumps(event)).encode(&#x27;utf-8&#x27;))
+				self.wfile.flush()
+			except Exception:
+				pass
+		
+		# Subscribe to event bus
+		q = self.ai_server.event_bus.subscribe(client_id)
+		
+		# Send recent history first
+		history = self.ai_server.event_bus.get_history(limit=20)
+		for event in history:
+			sse_write(event)
+		
+		# Keep connection alive, forwarding events
+		try:
+			while True:
+				try:
+					event = q.get(timeout=30)
+					sse_write(event)
+				except Exception:
+					# Send keepalive comment
+					self.wfile.write(b&#x27;: keepalive\n\n&#x27;)
+					self.wfile.flush()
+		except (BrokenPipeError, ConnectionResetError):
+			pass
+		finally:
+			self.ai_server.event_bus.unsubscribe(client_id, q)
+
+	def _handle_history(self):
+		&quot;&quot;&quot;Return conversation history.&quot;&quot;&quot;
+		from urllib.parse import urlparse, parse_qs
+		parsed = urlparse(self.path)
+		params = parse_qs(parsed.query)
+		limit = int(params.get(&#x27;limit&#x27;, [&#x27;100&#x27;])[0])
+		offset = int(params.get(&#x27;offset&#x27;, [&#x27;0&#x27;])[0])
+		result = self.ai_server.get_history(limit=limit)
+		total = len(result)
+		# Apply offset
+		result = result[offset:offset + limit] if offset else result
+		self._send_json(200, {&quot;messages&quot;: result, &quot;total&quot;: total, &quot;limit&quot;: limit, &quot;offset&quot;: offset})
+
+	def _handle_sessions(self):
+		&quot;&quot;&quot;Return active sessions info.&quot;&quot;&quot;
+		clients = self.ai_server.get_clients()
+		result = {
+			&quot;clients&quot;: clients,
+			&quot;client_count&quot;: len(clients),
+			&quot;subscriber_count&quot;: self.ai_server.event_bus.get_subscriber_count(),
+		}
+		self._send_json(200, result)
+
+	def _handle_register(self, data):
+		&quot;&quot;&quot;Register a new client.&quot;&quot;&quot;
+		client_name = data.get(&#x27;name&#x27;, &#x27;&#x27;)
+		client_type = data.get(&#x27;type&#x27;, &#x27;unknown&#x27;)
+		client_id = self.ai_server.register_client(client_name, client_type)
+		client_info = self.ai_server._clients.get(client_id, {})
+		self._send_json(200, {
+			&quot;client_id&quot;: client_id,
+			&quot;name&quot;: client_name or client_id,
+			&quot;type&quot;: client_type,
+			&quot;session_id&quot;: client_info.get(&quot;session_id&quot;, &quot;&quot;),
+		})
+
+	def _handle_unregister(self, data):
+		&quot;&quot;&quot;Unregister a client.&quot;&quot;&quot;
+		client_id = data.get(&#x27;client_id&#x27;, &#x27;&#x27;)
+		if not client_id:
+			self._send_json(400, {&#x27;error&#x27;: &#x27;Missing client_id&#x27;})
+			return
+		self.ai_server.unregister_client(client_id)
+		self._send_json(200, {&quot;status&quot;: &quot;unregistered&quot;})
+	
+	def _check_auth(self):
+		&quot;&quot;&quot;Check Basic auth header.&quot;&quot;&quot;
+		if not self.ai_server.global_auth_enabled:
+			return True
+		auth = self.headers.get(&#x27;Authorization&#x27;, &#x27;&#x27;)
+		if not auth:
+			return False
+		expected = &#x27;Basic {}&#x27;.format(base64.b64encode(
+			&#x27;{}:{}&#x27;.format(self.ai_server.global_username,
+			               self.ai_server.global_password).encode()
+		).decode())
+		return auth == expected
+	
+	def _send_json(self, status_code, data):
+		self.send_response(status_code)
+		self.send_header(&#x27;Content-Type&#x27;, &#x27;application/json; charset=UTF-8&#x27;)
+		self.send_header(&#x27;Access-Control-Allow-Origin&#x27;, &#x27;*&#x27;)
+		self.end_headers()
+		self.wfile.write(json.dumps(data).encode(&#x27;utf-8&#x27;))
+	
+	def _handle_file_list(self):
+		try:
+			from urllib.parse import urlparse, parse_qs
+			parsed = urlparse(self.path)
+			params = parse_qs(parsed.query)
+			
+			path = params.get(&#x27;path&#x27;, [&#x27;&#x27;])[0]
+			recursive = params.get(&#x27;recursive&#x27;, [&#x27;false&#x27;])[0].lower() == &#x27;true&#x27;
+			root_override = self.headers.get(&#x27;X-Project-Path&#x27;)
+			
+			result = self.ai_server.list_files(path, recursive, root=root_override)
+			
+			if &quot;error&quot; in result:
+				self._send_json(404, result)
+			else:
+				self._send_json(200, result)
+				
+		except Exception as e:
+			self._log_err(&quot;ERROR in _handle_file_list: {}&quot;.format(e))
+			import traceback
+			traceback.print_exc(file=sys.stderr)
+			self._send_json(500, {&quot;error&quot;: str(e)})
+	
+	def _handle_file_read(self):
+		try:
+			from urllib.parse import urlparse, parse_qs
+			parsed = urlparse(self.path)
+			params = parse_qs(parsed.query)
+			
+			path = params.get(&#x27;path&#x27;, [&#x27;&#x27;])[0]
+			if not path:
+				self._send_json(400, {&quot;error&quot;: &quot;Missing path parameter&quot;})
+				return
+			
+			root_override = self.headers.get(&#x27;X-Project-Path&#x27;)
+			result = self.ai_server.read_file(path, root=root_override)
+			
+			if not result.get(&quot;success&quot;):
+				self._send_json(404, result)
+			else:
+				self._send_json(200, result)
+				
+		except Exception as e:
+			self._log_err(&quot;ERROR in _handle_file_read: {}&quot;.format(e))
+			self._send_json(500, {&quot;error&quot;: str(e)})</pre></details></div>
+<div class="api-entry" id="class-HTTPServerWrapper"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: HTTPServerWrapper</h3><p class="doc">Wrapper for serve_forever interface.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self, our_server))</code></td><td>—</td></tr><tr><td><code>serve_forever((self))</code></td><td>—</td></tr><tr><td><code>_run_server((self))</code></td><td>—</td></tr><tr><td><code>shutdown((self))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class HTTPServerWrapper:
+	&quot;&quot;&quot;Wrapper for serve_forever interface.&quot;&quot;&quot;
+	
+	def __init__(self, our_server):
+		self.our_server = our_server
+		self._thread = None
+		self._running = False
+		
+	def serve_forever(self):
+		import threading
+		self._running = True
+		self._thread = threading.Thread(target=self._run_server, daemon=True)
+		self._thread.start()
+		import time
+		try:
+			while self._running:
+				time.sleep(0.1)
+		except KeyboardInterrupt:
+			pass
+		
+	def _run_server(self):
+		try:
+			self.our_server.start()
+		except Exception as e:
+			print(&quot;[HTTP] ERROR in server thread: {}&quot;.format(e), file=sys.stderr)
+			import traceback
+			traceback.print_exc(file=sys.stderr)
+		finally:
+			self._running = False
+		
+	def shutdown(self):
+		self._running = False</pre></details></div>
+<div class="api-entry" id="class-HTTP"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: HTTP</h3><p class="doc">HTTP Server Profile for AIIA.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>create_server((cls, host, port, Options))</code></td><td>—</td></tr><tr><td><code>run((self, host, port, Options))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class HTTP(ServerProfile):
+	&quot;&quot;&quot;HTTP Server Profile for AIIA.&quot;&quot;&quot;
+	
+	name = &quot;HTTP&quot;
+	description = &quot;HTTP SSE server for AIIA editor clients&quot;
+	default_port = 9877
+	
+	@classmethod
+	def create_server(cls, host, port, Options):
+		server = OurAIServer(host, port, Options)
+		return HTTPServerWrapper(server)
+	
+	def run(self, host, port, Options):
+		server = OurAIServer(host, port, Options)
+		server.start()</pre></details></div></section><section><div class="section-label">Functions (2)</div><div class="api-entry" id="func-create_server"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON create_server</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def create_server(cls, host, port, Options):
+		server = OurAIServer(host, port, Options)
+		return HTTPServerWrapper(server)
+	
+	def run(self, host, port, Options):
+		server = OurAIServer(host, port, Options)
+		server.start()</pre></details></div>
+<div class="api-entry" id="func-run"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON run</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def run(self, host, port, Options):
+		server = OurAIServer(host, port, Options)
+		server.start()</pre></details></div></section></div><footer>Generated by <b>kosgendoc v1.0.0</b> on 2026-12-12 02:04:16</footer><button id="back-to-top" title="Back to top">&#8657;</button><script>
+(function(){
+  var KEY='kosgendoc-theme';
+  var THEMES=['dark','light','contrast'];
+  function curTheme(){return document.documentElement.getAttribute('data-theme');}
+  function apply(t){
+    t=THEMES.indexOf(t)>-1?t:null;
+    if(t){document.documentElement.setAttribute('data-theme',t);
+      try{localStorage.setItem(KEY,t);}catch(e){}}
+    else{document.documentElement.removeAttribute('data-theme');
+      try{localStorage.removeItem(KEY);}catch(e){}}
+  }
+  var saved=null;
+  try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved){
+    var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+    saved=dark?'dark':'light';
+  }
+  apply(saved);
+  var sel=document.querySelector('#theme-select');
+  if(sel){
+    sel.value=THEMES.indexOf(curTheme())>-1?curTheme():'light';
+    sel.addEventListener('change',function(){apply(sel.value);});
+  }
+})();
+
+(function(){
+  function openFullscreen(pre){
+    if(!pre)return;
+    var code=pre.innerHTML;
+    var overlay=document.createElement('div');
+    overlay.className='src-fs-overlay';
+    overlay.innerHTML=
+      '<div class="src-fs-inner">'
+      +'<div class="src-fs-bar"><span>Source</span>'
+      +'<button type="button" class="src-fs-close" title="Close">&#x2715;</button>'
+      +'</div>'
+      +'<pre class="src-fs">'+code+'</pre>'
+      +'</div>';
+    document.body.appendChild(overlay);
+    overlay.querySelector('.src-fs-close').addEventListener('click',function(){overlay.remove();});
+    overlay.addEventListener('click',function(e){if(e.target===overlay){overlay.remove();}});
+    document.addEventListener('keydown',function(k){if(k.key==='Escape'){overlay.remove();}}, {once:true});
+  }
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('.src-fs-btn');
+    if(btn){
+      e.preventDefault();
+      e.stopPropagation();
+      var dl=btn.closest('details');
+      var pre=dl?dl.querySelector('pre.src'):null;
+      openFullscreen(pre);
+    }
+  });
+})();
+(function(){var b=document.getElementById("back-to-top");if(!b){return;}var vis=false;function up(){var s=window.scrollY||document.documentElement.scrollTop;var v=s>1000;if(v!==vis){vis=v;b.classList.toggle("visible",v);}}window.addEventListener("scroll",up,{passive:true});up();b.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});})();</script></body></html>

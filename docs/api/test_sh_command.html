@@ -1,0 +1,547 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Module: test_sh_command</title><style>
+:root{--bg:#111827;--card:#1f2937;--bar:#374151;--tx:#e5e7eb;--mut:#9ca3af;
+--hl:#f59e0b;--code:#0d1117;--search:#1e293b;--add:#86efac;--rem:#fca5a5;--upd:#facc15;
+--src-tx:#d1d5db;--diff-before-bg:#3b1f1f;--diff-before-tx:#fca5a5;--diff-after-bg:#123b26;--diff-after-tx:#86efac}
+[data-theme="light"]{--bg:#f9fafb;--card:#ffffff;--bar:#e5e7eb;--tx:#111827;
+--mut:#6b7280;--hl:#b45309;--code:#f3f4f6;--search:#f3f4f6;--add:#15803d;--rem:#b91c1c;--upd:#92400e;
+--src-tx:#374151;--diff-before-bg:#fee2e2;--diff-before-tx:#b91c1c;--diff-after-bg:#dcfce7;--diff-after-tx:#15803d}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{font:16px/1.6 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx)}
+.wrap{max-width:960px;margin:0 auto;padding:0 1.5rem 4rem}
+nav{position:sticky;top:0;background:var(--card);padding:.6rem 1.5rem;
+display:flex;gap:1.2rem;z-index:10;border-bottom:1px solid var(--bar)}
+nav a{color:var(--mut);text-decoration:none;font-weight:600}
+nav a:hover{color:var(--hl)}
+nav a.nav-home{color:var(--hl);font-weight:700}
+header{text-align:center;padding:2rem 0 1.5rem}
+header h1{font-size:2.4rem;color:var(--hl)}
+header p{color:var(--mut);margin-top:.4rem}
+.badge{display:inline-block;padding:.2rem .7rem;border-radius:999px;
+font-size:.78rem;margin:.2rem .15rem 0;font-weight:600;color:#111}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem 1.4rem;
+ margin:.9rem 0 0}
+.stat{text-align:center}
+.stat b{display:block;font-size:1.5rem;color:var(--hl);font-weight:700}
+.stat span{font-size:.7rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}.stat a{display:block;font-size:1.5rem;color:var(--hl);font-weight:700;text-decoration:none}.stat a:hover{color:#fbbf24}
+.section-label{font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.4rem}.link-grid{display:flex;flex-wrap:wrap;gap:.4rem}.link-badge{display:inline-block;padding:.2rem .6rem;border:1px solid var(--bar);border-radius:6px;background:var(--card);color:var(--tx);text-decoration:none;font-size:.85em}.link-badge:hover{border-color:var(--hl);color:var(--hl)}
+section{margin:2.2rem 0}
+h2{font-size:1.35rem;margin-bottom:.9rem}
+h3{font-size:1.1rem;margin:.8rem 0 .3rem}
+pre,code{background:var(--code);padding:.35rem .55rem;border-radius:6px;
+font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+code{color:var(--hl)}
+table{width:100%;border-collapse:collapse;margin:.6rem 0}
+th,td{padding:.55rem .8rem;text-align:left;border-bottom:1px solid var(--bar)}
+th{background:var(--bar)}
+.tree{background:var(--code);padding:1rem;border-radius:6px;
+font:.88em ui-monospace,monospace;white-space:pre;max-height:30vh;overflow:auto}
+.api-entry{border:1px solid var(--bar);border-radius:8px;
+padding:1rem 1.2rem;margin:1rem 0;background:var(--card)}
+.search-box{max-width:640px;margin:1.5rem auto}
+.search-input{position:relative}
+.search-input input{width:100%;display:block;padding:.7rem 1rem .7rem 3.3rem;
+background:var(--search);border:1px solid var(--bar);border-radius:8px;
+color:var(--tx);font-size:1rem;outline:none}
+.search-input input:focus{border-color:var(--hl)}
+.search-input .search-ico{position:absolute;left:.7rem;top:50%;
+transform:translateY(-50%);color:var(--mut);font-size:.85em;
+pointer-events:none;white-space:nowrap}
+.search-results{color:var(--mut);font-size:.85rem;margin-top:.4rem}
+/* icon & results handled above */
+.hidden{display:none}
+.lang-dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;
+margin-right:.4rem;vertical-align:middle}
+.change-banner{background:var(--card);border:1px solid var(--bar);
+border-radius:8px;padding:1rem 1.2rem;margin:1.2rem auto;max-width:760px}
+.change-list{list-style:none;padding:0}
+.change{display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;background:var(--card);
+border:1px solid var(--bar);border-radius:8px;margin:.4rem 0;font-size:.95em;flex-wrap:wrap}
+.change-icon{min-width:1ch}
+.change-kind{font-weight:700;min-width:11ch}
+.change-path{color:var(--mut);font:.8em ui-monospace,monospace}
+.change-symbol{color:var(--tx);font-weight:600}
+.change-detail{color:var(--mut);font-size:.9em}
+.change-group{font-weight:700;margin:.4rem 0}
+.change-group b{color:var(--hl)}.vrow{border:1px solid var(--bar);border-radius:8px;background:var(--card);padding:.6rem .8rem;margin:.4rem 0}.vrow-top{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.vrow-delta{color:var(--mut);font-size:.85em;margin-top:.2rem}.v-badge{display:inline-block;padding:.1rem .5rem;border-radius:999px;font-size:.75em;font-weight:700}.v-link{color:var(--hl);font-size:.85em;text-decoration:none}.v-link:hover{color:#fbbf24}
+.diff{margin-top:.35rem}
+.diff-row{font:.85em ui-monospace,monospace;padding:.2rem .5rem;border-radius:6px;
+overflow-x:auto;max-width:100%}
+.diff-row.before{background:var(--diff-before-bg);color:var(--diff-before-tx)}
+.diff-row.after{background:var(--diff-after-bg);color:var(--diff-after-tx)}
+/* Source blocks */
+.src-details{border:1px solid var(--bar);border-radius:8px;background:var(--card)}
+.src-details summary{padding:.4rem .8rem;font-size:.95em}
+.src{margin:0;max-height:40vh;overflow:auto;background:var(--code);color:var(--src-tx)}
+.src-index{border:1px solid var(--bar);border-radius:8px;background:var(--card);
+ margin:.4rem 0;max-width:100%}
+.src-index summary{padding:.4rem .8rem;font-size:.95em;cursor:pointer;
+ font-weight:600;color:var(--hl);user-select:none}
+.src-fs-btn{background:var(--bar);color:var(--hl);border:1px solid var(--bar);border-radius:6px;padding:0 .4rem;font-size:.8em;cursor:pointer;margin-left:.5rem}
+.src-fs-btn:hover{background:var(--hl);color:#111}
+.src-fs-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:flex;padding:1rem}
+.src-fs-inner{position:relative;width:100%;height:100%;background:var(--card);border:1px solid var(--bar);border-radius:8px;display:flex;flex-direction:column;overflow:hidden}
+.src-fs-bar{display:flex;justify-content:space-between;align-items:center;padding:.4rem .8rem;border-bottom:1px solid var(--bar)}
+.src-fs-close{cursor:pointer;background:var(--bar);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.2rem .7rem;font-size:.9em}
+.src-fs-close:hover{background:var(--hl);color:#111}
+ .src-fs{flex:1;overflow:auto;background:var(--code);color:var(--src-tx);margin:0;padding:.6rem;font:.9em ui-monospace,Menlo,monospace}
+ footer{text-align:center;color:var(--mut);font-size:.72rem;padding:1.4rem 0 1.6rem;letter-spacing:.04em}
+ footer b{color:var(--hl);font-weight:700}
+#back-to-top{position:fixed;right:1.2rem;bottom:1.2rem;z-index:1000;width:42px;height:42px;border-radius:50%;border:1px solid var(--bar);background:var(--card);color:var(--tx);font-size:1.1em;line-height:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,.25);opacity:0;transform:translateY(20px);transition:opacity .25s,transform .25s;pointer-events:none}#back-to-top.visible{opacity:1;transform:translateY(0);pointer-events:auto}#back-to-top:hover{color:var(--hl);border-color:var(--hl)}</style></head><body><nav><a href="/" class="nav-home">Home</a><a href="../index.html">← Index</a><a href="../api.html">API</a><a href="../readme.html">README</a><a href="../changes.html">Changes</a><a href="../versions.html">Versions</a><select id="theme-select" title="Theme" style="background:var(--card);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.25rem .4rem;font-size:.85em;margin-left:.4rem;"><option value="dark">Dark</option><option value="light">Light</option><option value="contrast">Contrast</option></select></nav><div class="wrap"><header><h1><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_sh_command</h1><p>tests/test_sh_command.py</p><p class="doc">Fake handle with Options + history dir, for commands that touch disk.</p></header><section><div class="section-label">Types (2)</div><div class="api-entry" id="class-FakeHistory"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: FakeHistory</h3><p class="doc">Fake handle with Options + history dir, for commands that touch disk.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self, msgs))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class FakeHistory:
+	def __init__(self, msgs):
+		self.msgs = msgs</pre></details></div>
+<div class="api-entry" id="class-FakeHandle"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: FakeHandle</h3><p class="doc">Fake handle with Options + history dir, for commands that touch disk.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self, msgs))</code></td><td>Fake handle with Options + history dir, for commands that touch disk.</td></tr><tr><td><code>_msgs(())</code></td><td>Fake handle with Options + history dir, for commands that touch disk.</td></tr><tr><td><code>_make((msgs=None))</code></td><td>Fake handle with Options + history dir, for commands that touch disk.</td></tr><tr><td><code>_make_handle((msgs, tmp_path))</code></td><td>Fake handle with Options + history dir, for commands that touch disk.</td></tr><tr><td><code>test_sh_registered(())</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_sh_search_substring_case_insensitive(())</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_sh_search_matches_thinking_and_tool_name(())</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_sh_search_regex(())</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_sh_search_no_match(())</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_sh_invalid_regex_prints_error((capsys))</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_sh_cmd_usage((capsys))</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_sh_cmd_no_matches((capsys))</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_sh_cmd_prints_row_indexes((capsys))</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_remove_command_renamed_to_rh(())</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_remove_single_row((tmp_path))</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_remove_range_removes_inclusive((tmp_path))</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_remove_range_swaps_order((tmp_path))</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_remove_range_out_of_bounds((tmp_path, capsys))</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_remove_too_many_args_usage((tmp_path, capsys))</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_remove_range_rebuilds_history_file((tmp_path))</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_move_history_registered(())</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_move_history_single_row((tmp_path))</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_move_history_to_beginning((tmp_path))</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_move_history_to_end((tmp_path))</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_move_history_same_position((tmp_path, capsys))</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_move_history_out_of_bounds((tmp_path, capsys))</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_move_history_wrong_arg_count((tmp_path, capsys))</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_move_history_rebuilds_history_file((tmp_path))</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_save_history_registered(())</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_save_history_writes_to_history_dir((tmp_path))</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_save_history_custom_filename((tmp_path))</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_save_history_does_not_clobber_active((tmp_path))</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_save_history_no_history((tmp_path, capsys))</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>test_save_history_bare_name_gets_dbk_extension((tmp_path))</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>_make_history_handle((msgs, tmp_path))</code></td><td>Fake handle whose hHM is a real HistoryManager (for !AH search).</td></tr><tr><td><code>_write_history_file((tmp_path, fname, content))</code></td><td>—</td></tr><tr><td><code>test_ah_registered(())</code></td><td>—</td></tr><tr><td><code>test_ah_search_finds_matching_history((tmp_path, capsys))</code></td><td>—</td></tr><tr><td><code>test_ah_search_case_insensitive((tmp_path, capsys))</code></td><td>—</td></tr><tr><td><code>test_ah_search_no_match((tmp_path, capsys))</code></td><td>—</td></tr><tr><td><code>test_ah_lists_all_history((tmp_path, capsys))</code></td><td>—</td></tr><tr><td><code>test_ah_search_matches_by_filename_only((tmp_path, capsys))</code></td><td>—</td></tr><tr><td><code>test_ah_lists_and_finds_extensionless_save((tmp_path, capsys))</code></td><td>—</td></tr><tr><td><code>test_ah_custom_names_do_not_break_sorting((tmp_path, capsys))</code></td><td>—</td></tr><tr><td><code>test_sh_cmd_regex_flag((capsys))</code></td><td>—</td></tr><tr><td><code>test_ph_format_row_contains_index(())</code></td><td>—</td></tr><tr><td><code>test_ph_format_row_shows_size(())</code></td><td>—</td></tr><tr><td><code>test_ph_row_view_shows_size((capsys))</code></td><td>—</td></tr><tr><td><code>test_ph_list_view_returns_2((capsys))</code></td><td>—</td></tr><tr><td><code>test_ph_stats_values(())</code></td><td>—</td></tr><tr><td><code>test_ph_cmd_returns_int_for_all_forms((capsys))</code></td><td>—</td></tr><tr><td><code>test_you_dispatch_coerces_none_to_2(())</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class FakeHandle:
+	def __init__(self, msgs):
+		self.hHM = FakeHistory(msgs)</pre></details></div></section><section><div class="section-label">Functions (52)</div><div class="api-entry" id="func-__init__"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON __init__</h3><p class="doc">Fake handle with Options + history dir, for commands that touch disk.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def __init__(self, msgs):
+		self.hHM = FakeHistory(msgs)</pre></details></div>
+<div class="api-entry" id="func-_msgs"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _msgs</h3><p class="doc">Fake handle with Options + history dir, for commands that touch disk.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _msgs():
+	return [
+		{&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &#x27;MODE: BUILD&#x27;, &#x27;name&#x27;: &#x27;&#x27;},
+		{&#x27;role&#x27;: &#x27;user&#x27;, &#x27;content&#x27;: &#x27;check the network config&#x27;, &#x27;name&#x27;: &#x27;&#x27;},
+		{&#x27;role&#x27;: &#x27;assistant&#x27;, &#x27;content&#x27;: &#x27;I will read fw.sh&#x27;, &#x27;thinking&#x27;: &#x27;need to inspect the firewall rules&#x27;, &#x27;name&#x27;: &#x27;&#x27;,
+		 &#x27;prompt_tokens&#x27;: 100, &#x27;response_tokens&#x27;: 50},
+		{&#x27;role&#x27;: &#x27;tool&#x27;, &#x27;content&#x27;: &#x27;=== nftables ruleset ===&#x27;, &#x27;name&#x27;: &#x27;Terminal&#x27;},
+		{&#x27;role&#x27;: &#x27;user&#x27;, &#x27;content&#x27;: &#x27;now remove DROP rule&#x27;, &#x27;name&#x27;: &#x27;&#x27;},
+	]</pre></details></div>
+<div class="api-entry" id="func-_make"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _make</h3><p class="doc">Fake handle with Options + history dir, for commands that touch disk.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _make(msgs=None):
+	from src.Commands import Commands
+	c = Commands({&#x27;handle&#x27;: FakeHandle(_msgs() if msgs is None else msgs)})
+	return c, c.handle</pre></details></div>
+<div class="api-entry" id="func-_make_handle"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _make_handle</h3><p class="doc">Fake handle with Options + history dir, for commands that touch disk.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _make_handle(msgs, tmp_path):
+	&quot;&quot;&quot;Fake handle with Options + history dir, for commands that touch disk.&quot;&quot;&quot;
+	h = type(&#x27;H&#x27;, (), {})()
+	h.hHM = FakeHistory(msgs)
+	h.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+	h.Options = {
+		&#x27;path&#x27;: str(tmp_path),
+		&#x27;AI_FILE_HISTORY&#x27;: &#x27;test_sess.dbk&#x27;,
+		&#x27;working_dir&#x27;: None,
+		&#x27;AI_SESS_PREFIX&#x27;: &#x27;&#x27;,
+		&#x27;AI_SESS_ID&#x27;: 0,
+	}
+	(tmp_path / &#x27;history&#x27;).mkdir(exist_ok=True)
+	return h</pre></details></div>
+<div class="api-entry" id="func-test_sh_registered"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_sh_registered</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_sh_registered():
+	c, _ = _make()
+	assert &#x27;SH&#x27; in c.cmds
+	info = c.cmds[&#x27;SH&#x27;]
+	assert info[&#x27;regex&#x27;] == r&#x27;^!SH(\s+.+)?$&#x27;
+	assert info[&#x27;func&#x27;] == c.CMD_SEARCH_HISTORY</pre></details></div>
+<div class="api-entry" id="func-test_sh_search_substring_case_insensitive"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_sh_search_substring_case_insensitive</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_sh_search_substring_case_insensitive():
+	from src.CommandsSession import _ph_search
+	msgs = _msgs()
+	assert _ph_search(msgs, &#x27;NETWORK&#x27;) == [(1, msgs[1])]
+	assert _ph_search(msgs, &#x27;network&#x27;) == [(1, msgs[1])]
+	assert _ph_search(msgs, &#x27;fw.sh&#x27;) == [(2, msgs[2])]</pre></details></div>
+<div class="api-entry" id="func-test_sh_search_matches_thinking_and_tool_name"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_sh_search_matches_thinking_and_tool_name</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_sh_search_matches_thinking_and_tool_name():
+	from src.CommandsSession import _ph_search
+	msgs = _msgs()
+	assert _ph_search(msgs, &#x27;firewall&#x27;) == [(2, msgs[2])]
+	assert _ph_search(msgs, &#x27;terminal&#x27;) == [(3, msgs[3])]
+	assert _ph_search(msgs, &#x27;drop&#x27;) == [(4, msgs[4])]</pre></details></div>
+<div class="api-entry" id="func-test_sh_search_regex"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_sh_search_regex</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_sh_search_regex():
+	from src.CommandsSession import _ph_search
+	msgs = _msgs()
+	assert _ph_search(msgs, r&#x27;^check|^now&#x27;, regex=True) == [(1, msgs[1]), (4, msgs[4])]
+	assert _ph_search(msgs, r&#x27;\d+&#x27;, regex=True) == []</pre></details></div>
+<div class="api-entry" id="func-test_sh_search_no_match"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_sh_search_no_match</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_sh_search_no_match():
+	from src.CommandsSession import _ph_search
+	assert _ph_search(_msgs(), &#x27;zzz_not_here&#x27;) == []</pre></details></div>
+<div class="api-entry" id="func-test_sh_invalid_regex_prints_error"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_sh_invalid_regex_prints_error</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_sh_invalid_regex_prints_error(capsys):
+	from src.CommandsSession import _ph_search
+	out = _ph_search(_msgs(), r&#x27;[unclosed&#x27;, regex=True)
+	assert out == []
+	assert &#x27;Invalid regex&#x27; in capsys.readouterr().out</pre></details></div>
+<div class="api-entry" id="func-test_sh_cmd_usage"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_sh_cmd_usage</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_sh_cmd_usage(capsys):
+	c, _ = _make()
+	ret = c.CMD_SEARCH_HISTORY(&#x27;!SH&#x27;)
+	assert ret == 2
+	assert &#x27;Usage&#x27; in capsys.readouterr().out</pre></details></div>
+<div class="api-entry" id="func-test_sh_cmd_no_matches"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_sh_cmd_no_matches</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_sh_cmd_no_matches(capsys):
+	c, _ = _make()
+	ret = c.CMD_SEARCH_HISTORY(&#x27;!SH zzz_not_here&#x27;)
+	assert ret == 2
+	assert &#x27;No matches&#x27; in capsys.readouterr().out</pre></details></div>
+<div class="api-entry" id="func-test_sh_cmd_prints_row_indexes"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_sh_cmd_prints_row_indexes</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_sh_cmd_prints_row_indexes(capsys):
+	c, _ = _make()
+	ret = c.CMD_SEARCH_HISTORY(&#x27;!SH drop&#x27;)
+	assert ret == 2
+	out = capsys.readouterr().out
+	assert &#x27;1 match(es)&#x27; in out
+	# Row number printed must match msgs index so !RH &lt;N&gt; works
+	assert &#x27;  4 &#x27; in out
+	assert &#x27;  2 &#x27; not in out</pre></details></div>
+<div class="api-entry" id="func-test_remove_command_renamed_to_rh"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_remove_command_renamed_to_rh</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_remove_command_renamed_to_rh():
+	c, _ = _make()
+	info = c.cmds[&#x27;REMOVE&#x27;]
+	assert info[&#x27;regex&#x27;] == r&#x27;^!RH\s+\d+(\s+\d+)?$&#x27;
+	assert info[&#x27;usage&#x27;] == &#x27;!RH &lt;row_num&gt; | !RH &lt;from_row&gt; &lt;to_row&gt;&#x27;
+	assert info[&#x27;func&#x27;] == c.CMD_REMOVE</pre></details></div>
+<div class="api-entry" id="func-test_remove_single_row"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_remove_single_row</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_remove_single_row(tmp_path):
+	from src.Commands import Commands
+	h = _make_handle(_msgs(), tmp_path)
+	c = Commands({&#x27;handle&#x27;: h})
+	ret = c.CMD_REMOVE(&#x27;!RH 2&#x27;)
+	assert ret == 2
+	assert [m[&#x27;role&#x27;] for m in h.hHM.msgs] == [&#x27;system&#x27;, &#x27;user&#x27;, &#x27;tool&#x27;, &#x27;user&#x27;]</pre></details></div>
+<div class="api-entry" id="func-test_remove_range_removes_inclusive"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_remove_range_removes_inclusive</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_remove_range_removes_inclusive(tmp_path):
+	from src.Commands import Commands
+	h = _make_handle(_msgs(), tmp_path)
+	c = Commands({&#x27;handle&#x27;: h})
+	ret = c.CMD_REMOVE(&#x27;!RH 1 3&#x27;)
+	assert ret == 2
+	assert [m[&#x27;role&#x27;] for m in h.hHM.msgs] == [&#x27;system&#x27;, &#x27;user&#x27;]</pre></details></div>
+<div class="api-entry" id="func-test_remove_range_swaps_order"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_remove_range_swaps_order</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_remove_range_swaps_order(tmp_path):
+	from src.Commands import Commands
+	h = _make_handle(_msgs(), tmp_path)
+	c = Commands({&#x27;handle&#x27;: h})
+	ret = c.CMD_REMOVE(&#x27;!RH 3 1&#x27;)
+	assert ret == 2
+	assert [m[&#x27;role&#x27;] for m in h.hHM.msgs] == [&#x27;system&#x27;, &#x27;user&#x27;]</pre></details></div>
+<div class="api-entry" id="func-test_remove_range_out_of_bounds"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_remove_range_out_of_bounds</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_remove_range_out_of_bounds(tmp_path, capsys):
+	from src.Commands import Commands
+	h = _make_handle(_msgs(), tmp_path)
+	c = Commands({&#x27;handle&#x27;: h})
+	ret = c.CMD_REMOVE(&#x27;!RH 0 99&#x27;)
+	assert ret == 2
+	assert len(h.hHM.msgs) == 5
+	assert &#x27;out of range&#x27; in capsys.readouterr().out</pre></details></div>
+<div class="api-entry" id="func-test_remove_too_many_args_usage"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_remove_too_many_args_usage</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_remove_too_many_args_usage(tmp_path, capsys):
+	from src.Commands import Commands
+	h = _make_handle(_msgs(), tmp_path)
+	c = Commands({&#x27;handle&#x27;: h})
+	ret = c.CMD_REMOVE(&#x27;!RH 1 2 3&#x27;)
+	assert ret == 2
+	assert &#x27;Usage&#x27; in capsys.readouterr().out
+	assert len(h.hHM.msgs) == 5</pre></details></div>
+<div class="api-entry" id="func-test_remove_range_rebuilds_history_file"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_remove_range_rebuilds_history_file</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_remove_range_rebuilds_history_file(tmp_path):
+	from src.Commands import Commands
+	h = _make_handle(_msgs(), tmp_path)
+	c = Commands({&#x27;handle&#x27;: h})
+	c.CMD_REMOVE(&#x27;!RH 1 3&#x27;)
+	p = tmp_path / &#x27;history&#x27; / &#x27;test_sess.dbk&#x27;
+	assert p.exists()
+	lines = [l for l in p.read_text().strip().split(&#x27;\n&#x27;) if l]
+	assert len(lines) == 2
+	assert all(json.loads(l)[&#x27;role&#x27;] == m[&#x27;role&#x27;] for l, m in zip(lines, h.hHM.msgs))</pre></details></div>
+<div class="api-entry" id="func-test_move_history_registered"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_move_history_registered</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_move_history_registered():
+	c, _ = _make()
+	assert &#x27;MOVE_HISTORY&#x27; in c.cmds
+	info = c.cmds[&#x27;MOVE_HISTORY&#x27;]
+	assert info[&#x27;regex&#x27;] == r&#x27;^!MH\s+\d+\s+\d+$&#x27;
+	assert info[&#x27;usage&#x27;] == &#x27;!MH &lt;from_row&gt; &lt;to_row&gt;&#x27;
+	assert info[&#x27;func&#x27;] == c.CMD_MOVE_HISTORY</pre></details></div>
+<div class="api-entry" id="func-test_move_history_single_row"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_move_history_single_row</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_move_history_single_row(tmp_path):
+	from src.Commands import Commands
+	h = _make_handle(_msgs(), tmp_path)
+	c = Commands({&#x27;handle&#x27;: h})
+	ret = c.CMD_MOVE_HISTORY(&#x27;!MH 3 1&#x27;)
+	assert ret == 2
+	assert [m[&#x27;role&#x27;] for m in h.hHM.msgs] == [&#x27;system&#x27;, &#x27;tool&#x27;, &#x27;user&#x27;, &#x27;assistant&#x27;, &#x27;user&#x27;]</pre></details></div>
+<div class="api-entry" id="func-test_move_history_to_beginning"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_move_history_to_beginning</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_move_history_to_beginning(tmp_path):
+	from src.Commands import Commands
+	h = _make_handle(_msgs(), tmp_path)
+	c = Commands({&#x27;handle&#x27;: h})
+	ret = c.CMD_MOVE_HISTORY(&#x27;!MH 4 0&#x27;)
+	assert ret == 2
+	assert [m[&#x27;role&#x27;] for m in h.hHM.msgs] == [&#x27;user&#x27;, &#x27;system&#x27;, &#x27;user&#x27;, &#x27;assistant&#x27;, &#x27;tool&#x27;]</pre></details></div>
+<div class="api-entry" id="func-test_move_history_to_end"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_move_history_to_end</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_move_history_to_end(tmp_path):
+	from src.Commands import Commands
+	h = _make_handle(_msgs(), tmp_path)
+	c = Commands({&#x27;handle&#x27;: h})
+	ret = c.CMD_MOVE_HISTORY(&#x27;!MH 0 4&#x27;)
+	assert ret == 2
+	assert [m[&#x27;role&#x27;] for m in h.hHM.msgs] == [&#x27;user&#x27;, &#x27;assistant&#x27;, &#x27;tool&#x27;, &#x27;user&#x27;, &#x27;system&#x27;]</pre></details></div>
+<div class="api-entry" id="func-test_move_history_same_position"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_move_history_same_position</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_move_history_same_position(tmp_path, capsys):
+	from src.Commands import Commands
+	h = _make_handle(_msgs(), tmp_path)
+	c = Commands({&#x27;handle&#x27;: h})
+	ret = c.CMD_MOVE_HISTORY(&#x27;!MH 2 2&#x27;)
+	assert ret == 2
+	assert [m[&#x27;role&#x27;] for m in h.hHM.msgs] == [m[&#x27;role&#x27;] for m in _msgs()]
+	assert &#x27;already at position&#x27; in capsys.readouterr().out</pre></details></div>
+<div class="api-entry" id="func-test_move_history_out_of_bounds"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_move_history_out_of_bounds</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_move_history_out_of_bounds(tmp_path, capsys):
+	from src.Commands import Commands
+	h = _make_handle(_msgs(), tmp_path)
+	c = Commands({&#x27;handle&#x27;: h})
+	ret = c.CMD_MOVE_HISTORY(&#x27;!MH 0 99&#x27;)
+	assert ret == 2
+	assert len(h.hHM.msgs) == 5
+	assert &#x27;out of range&#x27; in capsys.readouterr().out</pre></details></div>
+<div class="api-entry" id="func-test_move_history_wrong_arg_count"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_move_history_wrong_arg_count</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_move_history_wrong_arg_count(tmp_path, capsys):
+	from src.Commands import Commands
+	h = _make_handle(_msgs(), tmp_path)
+	c = Commands({&#x27;handle&#x27;: h})
+	ret = c.CMD_MOVE_HISTORY(&#x27;!MH 1&#x27;)
+	assert ret == 2
+	assert &#x27;Usage&#x27; in capsys.readouterr().out
+	assert len(h.hHM.msgs) == 5</pre></details></div>
+<div class="api-entry" id="func-test_move_history_rebuilds_history_file"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_move_history_rebuilds_history_file</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_move_history_rebuilds_history_file(tmp_path):
+	from src.Commands import Commands
+	h = _make_handle(_msgs(), tmp_path)
+	c = Commands({&#x27;handle&#x27;: h})
+	c.CMD_MOVE_HISTORY(&#x27;!MH 3 1&#x27;)
+	p = tmp_path / &#x27;history&#x27; / &#x27;test_sess.dbk&#x27;
+	assert p.exists()
+	lines = [l for l in p.read_text().strip().split(&#x27;\n&#x27;) if l]
+	assert len(lines) == 5
+	assert all(json.loads(l)[&#x27;role&#x27;] == m[&#x27;role&#x27;] for l, m in zip(lines, h.hHM.msgs))</pre></details></div>
+<div class="api-entry" id="func-test_save_history_registered"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_save_history_registered</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_save_history_registered():
+	c, _ = _make()
+	assert &#x27;SAVE_HISTORY&#x27; in c.cmds
+	info = c.cmds[&#x27;SAVE_HISTORY&#x27;]
+	assert info[&#x27;regex&#x27;] == r&#x27;^!SAVE_HISTORY(\s+\S+)?$&#x27;
+	assert info[&#x27;usage&#x27;] == &#x27;!SAVE_HISTORY [filename]&#x27;
+	assert info[&#x27;func&#x27;] == c.CMD_SAVE_HISTORY</pre></details></div>
+<div class="api-entry" id="func-test_save_history_writes_to_history_dir"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_save_history_writes_to_history_dir</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_save_history_writes_to_history_dir(tmp_path):
+	from src.Commands import Commands
+	from src.HistoryManager import HistoryManager
+	msgs = _msgs()
+	h = _make_handle(msgs, tmp_path)
+	h.Options[&#x27;AI_SESS_PREFIX&#x27;] = &#x27;abc12345&#x27;
+	h.Options[&#x27;AI_SESS_ID&#x27;] = 7
+	c = Commands({&#x27;handle&#x27;: h})
+	ret = c.CMD_SAVE_HISTORY(&#x27;!SAVE_HISTORY&#x27;)
+	assert ret == 2
+	saves = [f for f in (tmp_path / &#x27;history&#x27;).iterdir() if &#x27;.save.&#x27; in f.name]
+	assert len(saves) == 1
+	assert not (tmp_path / saves[0].name).exists()
+	loaded = [json.loads(l) for l in saves[0].read_text().strip().split(&#x27;\n&#x27;) if l]
+	assert len(loaded) == len(msgs)
+	assert [m[&#x27;role&#x27;] for m in loaded] == [m[&#x27;role&#x27;] for m in msgs]
+	hm = HistoryManager({&#x27;handle&#x27;: h, &#x27;quiet&#x27;: True, &#x27;path&#x27;: str(tmp_path / &#x27;history&#x27;)})
+	hm.Get(path=str(saves[0]))
+	assert len(hm.msgs) == len(msgs)</pre></details></div>
+<div class="api-entry" id="func-test_save_history_custom_filename"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_save_history_custom_filename</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_save_history_custom_filename(tmp_path):
+	from src.Commands import Commands
+	h = _make_handle(_msgs(), tmp_path)
+	c = Commands({&#x27;handle&#x27;: h})
+	ret = c.CMD_SAVE_HISTORY(&#x27;!SAVE_HISTORY myexport.md&#x27;)
+	assert ret == 2
+	assert (tmp_path / &#x27;history&#x27; / &#x27;myexport.md&#x27;).exists()
+	assert not (tmp_path / &#x27;myexport.md&#x27;).exists()</pre></details></div>
+<div class="api-entry" id="func-test_save_history_does_not_clobber_active"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_save_history_does_not_clobber_active</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_save_history_does_not_clobber_active(tmp_path):
+	from src.Commands import Commands
+	h = _make_handle(_msgs(), tmp_path)
+	c = Commands({&#x27;handle&#x27;: h})
+	ret = c.CMD_SAVE_HISTORY(&#x27;!SAVE_HISTORY test_sess.dbk&#x27;)
+	assert ret == 2
+	assert (tmp_path / &#x27;history&#x27; / &#x27;save_test_sess.dbk&#x27;).exists()
+	assert not (tmp_path / &#x27;save_test_sess.dbk&#x27;).exists()</pre></details></div>
+<div class="api-entry" id="func-test_save_history_no_history"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_save_history_no_history</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_save_history_no_history(tmp_path, capsys):
+	from src.Commands import Commands
+	h = _make_handle([], tmp_path)
+	c = Commands({&#x27;handle&#x27;: h})
+	ret = c.CMD_SAVE_HISTORY(&#x27;!SAVE_HISTORY&#x27;)
+	assert ret == 2
+	assert &#x27;No history&#x27; in capsys.readouterr().out</pre></details></div>
+<div class="api-entry" id="func-test_save_history_bare_name_gets_dbk_extension"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_save_history_bare_name_gets_dbk_extension</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_save_history_bare_name_gets_dbk_extension(tmp_path):
+	from src.Commands import Commands
+	h = _make_handle(_msgs(), tmp_path)
+	c = Commands({&#x27;handle&#x27;: h})
+	ret = c.CMD_SAVE_HISTORY(&#x27;!SAVE_HISTORY template1&#x27;)
+	assert ret == 2
+	assert (tmp_path / &#x27;history&#x27; / &#x27;template1.dbk&#x27;).exists()
+	assert not (tmp_path / &#x27;template1.dbk&#x27;).exists()
+	assert not (tmp_path / &#x27;history&#x27; / &#x27;template1&#x27;).exists()</pre></details></div>
+<div class="api-entry" id="func-_make_history_handle"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _make_history_handle</h3><p class="doc">Fake handle whose hHM is a real HistoryManager (for !AH search).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _make_history_handle(msgs, tmp_path):
+	&quot;&quot;&quot;Fake handle whose hHM is a real HistoryManager (for !AH search).&quot;&quot;&quot;
+	from src.HistoryManager import HistoryManager
+	h = _make_handle(msgs, tmp_path)
+	h.hHM = HistoryManager({&#x27;handle&#x27;: h, &#x27;quiet&#x27;: False, &#x27;path&#x27;: str(tmp_path / &#x27;history&#x27;)})
+	return h</pre></details></div>
+<div class="api-entry" id="func-_write_history_file"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _write_history_file</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _write_history_file(tmp_path, fname, content):
+	(tmp_path / &#x27;history&#x27; / fname).write_text(
+		&#x27;{}\n&#x27;.format(json.dumps({&#x27;role&#x27;: &#x27;user&#x27;, &#x27;content&#x27;: content, &#x27;name&#x27;: &#x27;&#x27;})))</pre></details></div>
+<div class="api-entry" id="func-test_ah_registered"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_ah_registered</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_ah_registered():
+	c, _ = _make()
+	assert &#x27;VIEW_HISTORY&#x27; in c.cmds
+	info = c.cmds[&#x27;VIEW_HISTORY&#x27;]
+	assert info[&#x27;regex&#x27;] == r&#x27;^!AH(\s+.+)?$&#x27;
+	assert info[&#x27;usage&#x27;] == &#x27;!AH [search_term]&#x27;
+	assert info[&#x27;func&#x27;] == c.CMD_VIEW_HISTORY</pre></details></div>
+<div class="api-entry" id="func-test_ah_search_finds_matching_history"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_ah_search_finds_matching_history</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_ah_search_finds_matching_history(tmp_path, capsys):
+	from src.Commands import Commands
+	h = _make_history_handle([], tmp_path)
+	_write_history_file(tmp_path, &#x27;abc12345_7.dbk&#x27;, &#x27;template matching firewall config&#x27;)
+	_write_history_file(tmp_path, &#x27;abc12345_8.dbk&#x27;, &#x27;unrelated setup notes&#x27;)
+	c = Commands({&#x27;handle&#x27;: h})
+	ret = c.CMD_VIEW_HISTORY(&#x27;!AH template&#x27;)
+	assert ret == 2
+	out = capsys.readouterr().out
+	assert &#x27;abc12345_7.dbk&#x27; in out
+	assert &#x27;abc12345_8.dbk&#x27; not in out</pre></details></div>
+<div class="api-entry" id="func-test_ah_search_case_insensitive"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_ah_search_case_insensitive</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_ah_search_case_insensitive(tmp_path, capsys):
+	from src.Commands import Commands
+	h = _make_history_handle([], tmp_path)
+	_write_history_file(tmp_path, &#x27;abc12345_7.dbk&#x27;, &#x27;deploy the TEMPLATE stack&#x27;)
+	c = Commands({&#x27;handle&#x27;: h})
+	c.CMD_VIEW_HISTORY(&#x27;!AH template&#x27;)
+	assert &#x27;abc12345_7.dbk&#x27; in capsys.readouterr().out</pre></details></div>
+<div class="api-entry" id="func-test_ah_search_no_match"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_ah_search_no_match</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_ah_search_no_match(tmp_path, capsys):
+	from src.Commands import Commands
+	h = _make_history_handle([], tmp_path)
+	_write_history_file(tmp_path, &#x27;abc12345_7.dbk&#x27;, &#x27;template notes&#x27;)
+	c = Commands({&#x27;handle&#x27;: h})
+	ret = c.CMD_VIEW_HISTORY(&#x27;!AH zzz_not_here&#x27;)
+	assert ret == 2
+	assert &#x27;No history files matching&#x27; in capsys.readouterr().out</pre></details></div>
+<div class="api-entry" id="func-test_ah_lists_all_history"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_ah_lists_all_history</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_ah_lists_all_history(tmp_path, capsys):
+	from src.Commands import Commands
+	h = _make_history_handle([], tmp_path)
+	_write_history_file(tmp_path, &#x27;abc12345_7.dbk&#x27;, &#x27;first session&#x27;)
+	_write_history_file(tmp_path, &#x27;abc12345_8.dbk&#x27;, &#x27;second session&#x27;)
+	c = Commands({&#x27;handle&#x27;: h})
+	ret = c.CMD_VIEW_HISTORY(&#x27;!AH&#x27;)
+	assert ret == 2
+	out = capsys.readouterr().out
+	assert &#x27;abc12345_7.dbk&#x27; in out
+	assert &#x27;abc12345_8.dbk&#x27; in out</pre></details></div>
+<div class="api-entry" id="func-test_ah_search_matches_by_filename_only"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_ah_search_matches_by_filename_only</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_ah_search_matches_by_filename_only(tmp_path, capsys):
+	from src.Commands import Commands
+	h = _make_history_handle([], tmp_path)
+	_write_history_file(tmp_path, &#x27;template1.dbk&#x27;, &#x27;firewall setup notes&#x27;)
+	c = Commands({&#x27;handle&#x27;: h})
+	ret = c.CMD_VIEW_HISTORY(&#x27;!AH template1&#x27;)
+	assert ret == 2
+	assert &#x27;template1.dbk&#x27; in capsys.readouterr().out</pre></details></div>
+<div class="api-entry" id="func-test_ah_lists_and_finds_extensionless_save"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_ah_lists_and_finds_extensionless_save</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_ah_lists_and_finds_extensionless_save(tmp_path, capsys):
+	from src.Commands import Commands
+	h = _make_history_handle([], tmp_path)
+	(tmp_path / &#x27;history&#x27; / &#x27;template1&#x27;).write_text(
+		&#x27;{}\n&#x27;.format(json.dumps({&#x27;role&#x27;: &#x27;user&#x27;, &#x27;content&#x27;: &#x27;saved session&#x27;, &#x27;name&#x27;: &#x27;&#x27;})))
+	c = Commands({&#x27;handle&#x27;: h})
+	assert c.CMD_VIEW_HISTORY(&#x27;!AH&#x27;) == 2
+	assert &#x27;template1&#x27; in capsys.readouterr().out
+	assert c.CMD_VIEW_HISTORY(&#x27;!AH template1&#x27;) == 2
+	assert &#x27;template1&#x27; in capsys.readouterr().out</pre></details></div>
+<div class="api-entry" id="func-test_ah_custom_names_do_not_break_sorting"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_ah_custom_names_do_not_break_sorting</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_ah_custom_names_do_not_break_sorting(tmp_path, capsys):
+	from src.Commands import Commands
+	h = _make_history_handle([], tmp_path)
+	_write_history_file(tmp_path, &#x27;1.dbk&#x27;, &#x27;first session&#x27;)
+	_write_history_file(tmp_path, &#x27;abc12345_7.dbk&#x27;, &#x27;second session&#x27;)
+	_write_history_file(tmp_path, &#x27;template1.dbk&#x27;, &#x27;custom save&#x27;)
+	c = Commands({&#x27;handle&#x27;: h})
+	ret = c.CMD_VIEW_HISTORY(&#x27;!AH&#x27;)
+	assert ret == 2
+	out = capsys.readouterr().out
+	assert &#x27;1.dbk&#x27; in out
+	assert &#x27;abc12345_7.dbk&#x27; in out
+	assert &#x27;template1.dbk&#x27; in out</pre></details></div>
+<div class="api-entry" id="func-test_sh_cmd_regex_flag"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_sh_cmd_regex_flag</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_sh_cmd_regex_flag(capsys):
+	c, _ = _make()
+	ret = c.CMD_SEARCH_HISTORY(&#x27;!SH -r ^check&#x27;)
+	assert ret == 2
+	out = capsys.readouterr().out
+	assert &#x27;REGEX&#x27; in out
+	assert &#x27;  1 &#x27; in out</pre></details></div>
+<div class="api-entry" id="func-test_ph_format_row_contains_index"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_ph_format_row_contains_index</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_ph_format_row_contains_index():
+	from src.CommandsSession import _ph_format_row
+	msgs = _msgs()
+	line = _ph_format_row(3, msgs[3])
+	assert &#x27;  3 &#x27; in line
+	assert &#x27;Terminal&#x27; in line</pre></details></div>
+<div class="api-entry" id="func-test_ph_format_row_shows_size"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_ph_format_row_shows_size</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_ph_format_row_shows_size():
+	from src.CommandsSession import _ph_format_row
+	msgs = _msgs()
+	line = _ph_format_row(2, msgs[2])
+	assert &#x27; chars&#x27; in line
+	assert &#x27;{} chars&#x27;.format(len(msgs[2][&#x27;content&#x27;])) in line
+	big = {&#x27;role&#x27;: &#x27;assistant&#x27;, &#x27;content&#x27;: &#x27;x&#x27; * 12345, &#x27;name&#x27;: &#x27;&#x27;}
+	assert &#x27;12345 chars&#x27; in _ph_format_row(0, big)</pre></details></div>
+<div class="api-entry" id="func-test_ph_row_view_shows_size"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_ph_row_view_shows_size</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_ph_row_view_shows_size(capsys):
+	from src.CommandsSession import _ph_row_view
+	msgs = _msgs()
+	_ph_row_view(msgs, 1)
+	out = capsys.readouterr().out
+	assert &#x27;{} chars&#x27;.format(len(msgs[1][&#x27;content&#x27;])) in out
+	assert &#x27;crc32b:&#x27; in out</pre></details></div>
+<div class="api-entry" id="func-test_ph_list_view_returns_2"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_ph_list_view_returns_2</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_ph_list_view_returns_2(capsys):
+	# Regression: bare !PH crashed the Chat() loop because _ph_list_view
+	# returned None (None &gt;= 3 in HandleChat.Chat())
+	from src.CommandsSession import _ph_list_view
+	assert _ph_list_view(_msgs()) == 2
+	out = capsys.readouterr().out
+	assert &#x27;CHAT HISTORY&#x27; in out
+	assert &#x27;STATISTICS&#x27; in out</pre></details></div>
+<div class="api-entry" id="func-test_ph_stats_values"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_ph_stats_values</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_ph_stats_values():
+	from src.CommandsSession import _ph_stats
+	stats = _ph_stats(_msgs())
+	assert stats[&#x27;all&#x27;] == (5, 96, 150)
+	assert stats[&#x27;system&#x27;] == (1, 11, 0)
+	assert stats[&#x27;user&#x27;] == (2, 44, 0)
+	assert stats[&#x27;assistant&#x27;] == (1, 17, 150)
+	assert stats[&#x27;tool&#x27;] == (1, 24, 0)</pre></details></div>
+<div class="api-entry" id="func-test_ph_cmd_returns_int_for_all_forms"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_ph_cmd_returns_int_for_all_forms</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_ph_cmd_returns_int_for_all_forms(capsys):
+	c, _ = _make()
+	assert c.CMD_PREVIEW_HISTORY(&#x27;!PH&#x27;) == 2
+	assert c.CMD_PREVIEW_HISTORY(&#x27;!PH 2&#x27;) == 2</pre></details></div>
+<div class="api-entry" id="func-test_you_dispatch_coerces_none_to_2"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_you_dispatch_coerces_none_to_2</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def test_you_dispatch_coerces_none_to_2():
+	# Any command that forgets a return must not crash the loop
+	from src.HandleChat import HandleChat
+	c, _ = _make()
+	hc = HandleChat()
+	hc.cmds = c
+	hc.cmds.cmds = dict(hc.cmds.cmds)
+	hc.cmds.cmds[&#x27;BROKEN&#x27;] = {
+		&#x27;name&#x27;: &#x27;Broken&#x27;,
+		&#x27;description&#x27;: &#x27;returns None&#x27;,
+		&#x27;regex&#x27;: r&#x27;^!BROKEN$&#x27;,
+		&#x27;usage&#x27;: &#x27;!BROKEN&#x27;,
+		&#x27;func&#x27;: lambda inp: None,
+	}
+	assert hc.You(&#x27;!BROKEN&#x27;) == 2</pre></details></div></section></div><footer>Generated by <b>kosgendoc v1.0.0</b> on 2026-12-12 02:04:16</footer><button id="back-to-top" title="Back to top">&#8657;</button><script>
+(function(){
+  var KEY='kosgendoc-theme';
+  var THEMES=['dark','light','contrast'];
+  function curTheme(){return document.documentElement.getAttribute('data-theme');}
+  function apply(t){
+    t=THEMES.indexOf(t)>-1?t:null;
+    if(t){document.documentElement.setAttribute('data-theme',t);
+      try{localStorage.setItem(KEY,t);}catch(e){}}
+    else{document.documentElement.removeAttribute('data-theme');
+      try{localStorage.removeItem(KEY);}catch(e){}}
+  }
+  var saved=null;
+  try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved){
+    var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+    saved=dark?'dark':'light';
+  }
+  apply(saved);
+  var sel=document.querySelector('#theme-select');
+  if(sel){
+    sel.value=THEMES.indexOf(curTheme())>-1?curTheme():'light';
+    sel.addEventListener('change',function(){apply(sel.value);});
+  }
+})();
+
+(function(){
+  function openFullscreen(pre){
+    if(!pre)return;
+    var code=pre.innerHTML;
+    var overlay=document.createElement('div');
+    overlay.className='src-fs-overlay';
+    overlay.innerHTML=
+      '<div class="src-fs-inner">'
+      +'<div class="src-fs-bar"><span>Source</span>'
+      +'<button type="button" class="src-fs-close" title="Close">&#x2715;</button>'
+      +'</div>'
+      +'<pre class="src-fs">'+code+'</pre>'
+      +'</div>';
+    document.body.appendChild(overlay);
+    overlay.querySelector('.src-fs-close').addEventListener('click',function(){overlay.remove();});
+    overlay.addEventListener('click',function(e){if(e.target===overlay){overlay.remove();}});
+    document.addEventListener('keydown',function(k){if(k.key==='Escape'){overlay.remove();}}, {once:true});
+  }
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('.src-fs-btn');
+    if(btn){
+      e.preventDefault();
+      e.stopPropagation();
+      var dl=btn.closest('details');
+      var pre=dl?dl.querySelector('pre.src'):null;
+      openFullscreen(pre);
+    }
+  });
+})();
+(function(){var b=document.getElementById("back-to-top");if(!b){return;}var vis=false;function up(){var s=window.scrollY||document.documentElement.scrollTop;var v=s>1000;if(v!==vis){vis=v;b.classList.toggle("visible",v);}}window.addEventListener("scroll",up,{passive:true});up();b.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});})();</script></body></html>

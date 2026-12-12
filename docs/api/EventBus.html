@@ -1,0 +1,978 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Module: EventBus</title><style>
+:root{--bg:#111827;--card:#1f2937;--bar:#374151;--tx:#e5e7eb;--mut:#9ca3af;
+--hl:#f59e0b;--code:#0d1117;--search:#1e293b;--add:#86efac;--rem:#fca5a5;--upd:#facc15;
+--src-tx:#d1d5db;--diff-before-bg:#3b1f1f;--diff-before-tx:#fca5a5;--diff-after-bg:#123b26;--diff-after-tx:#86efac}
+[data-theme="light"]{--bg:#f9fafb;--card:#ffffff;--bar:#e5e7eb;--tx:#111827;
+--mut:#6b7280;--hl:#b45309;--code:#f3f4f6;--search:#f3f4f6;--add:#15803d;--rem:#b91c1c;--upd:#92400e;
+--src-tx:#374151;--diff-before-bg:#fee2e2;--diff-before-tx:#b91c1c;--diff-after-bg:#dcfce7;--diff-after-tx:#15803d}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{font:16px/1.6 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx)}
+.wrap{max-width:960px;margin:0 auto;padding:0 1.5rem 4rem}
+nav{position:sticky;top:0;background:var(--card);padding:.6rem 1.5rem;
+display:flex;gap:1.2rem;z-index:10;border-bottom:1px solid var(--bar)}
+nav a{color:var(--mut);text-decoration:none;font-weight:600}
+nav a:hover{color:var(--hl)}
+nav a.nav-home{color:var(--hl);font-weight:700}
+header{text-align:center;padding:2rem 0 1.5rem}
+header h1{font-size:2.4rem;color:var(--hl)}
+header p{color:var(--mut);margin-top:.4rem}
+.badge{display:inline-block;padding:.2rem .7rem;border-radius:999px;
+font-size:.78rem;margin:.2rem .15rem 0;font-weight:600;color:#111}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem 1.4rem;
+ margin:.9rem 0 0}
+.stat{text-align:center}
+.stat b{display:block;font-size:1.5rem;color:var(--hl);font-weight:700}
+.stat span{font-size:.7rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}.stat a{display:block;font-size:1.5rem;color:var(--hl);font-weight:700;text-decoration:none}.stat a:hover{color:#fbbf24}
+.section-label{font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.4rem}.link-grid{display:flex;flex-wrap:wrap;gap:.4rem}.link-badge{display:inline-block;padding:.2rem .6rem;border:1px solid var(--bar);border-radius:6px;background:var(--card);color:var(--tx);text-decoration:none;font-size:.85em}.link-badge:hover{border-color:var(--hl);color:var(--hl)}
+section{margin:2.2rem 0}
+h2{font-size:1.35rem;margin-bottom:.9rem}
+h3{font-size:1.1rem;margin:.8rem 0 .3rem}
+pre,code{background:var(--code);padding:.35rem .55rem;border-radius:6px;
+font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+code{color:var(--hl)}
+table{width:100%;border-collapse:collapse;margin:.6rem 0}
+th,td{padding:.55rem .8rem;text-align:left;border-bottom:1px solid var(--bar)}
+th{background:var(--bar)}
+.tree{background:var(--code);padding:1rem;border-radius:6px;
+font:.88em ui-monospace,monospace;white-space:pre;max-height:30vh;overflow:auto}
+.api-entry{border:1px solid var(--bar);border-radius:8px;
+padding:1rem 1.2rem;margin:1rem 0;background:var(--card)}
+.search-box{max-width:640px;margin:1.5rem auto}
+.search-input{position:relative}
+.search-input input{width:100%;display:block;padding:.7rem 1rem .7rem 3.3rem;
+background:var(--search);border:1px solid var(--bar);border-radius:8px;
+color:var(--tx);font-size:1rem;outline:none}
+.search-input input:focus{border-color:var(--hl)}
+.search-input .search-ico{position:absolute;left:.7rem;top:50%;
+transform:translateY(-50%);color:var(--mut);font-size:.85em;
+pointer-events:none;white-space:nowrap}
+.search-results{color:var(--mut);font-size:.85rem;margin-top:.4rem}
+/* icon & results handled above */
+.hidden{display:none}
+.lang-dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;
+margin-right:.4rem;vertical-align:middle}
+.change-banner{background:var(--card);border:1px solid var(--bar);
+border-radius:8px;padding:1rem 1.2rem;margin:1.2rem auto;max-width:760px}
+.change-list{list-style:none;padding:0}
+.change{display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;background:var(--card);
+border:1px solid var(--bar);border-radius:8px;margin:.4rem 0;font-size:.95em;flex-wrap:wrap}
+.change-icon{min-width:1ch}
+.change-kind{font-weight:700;min-width:11ch}
+.change-path{color:var(--mut);font:.8em ui-monospace,monospace}
+.change-symbol{color:var(--tx);font-weight:600}
+.change-detail{color:var(--mut);font-size:.9em}
+.change-group{font-weight:700;margin:.4rem 0}
+.change-group b{color:var(--hl)}.vrow{border:1px solid var(--bar);border-radius:8px;background:var(--card);padding:.6rem .8rem;margin:.4rem 0}.vrow-top{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.vrow-delta{color:var(--mut);font-size:.85em;margin-top:.2rem}.v-badge{display:inline-block;padding:.1rem .5rem;border-radius:999px;font-size:.75em;font-weight:700}.v-link{color:var(--hl);font-size:.85em;text-decoration:none}.v-link:hover{color:#fbbf24}
+.diff{margin-top:.35rem}
+.diff-row{font:.85em ui-monospace,monospace;padding:.2rem .5rem;border-radius:6px;
+overflow-x:auto;max-width:100%}
+.diff-row.before{background:var(--diff-before-bg);color:var(--diff-before-tx)}
+.diff-row.after{background:var(--diff-after-bg);color:var(--diff-after-tx)}
+/* Source blocks */
+.src-details{border:1px solid var(--bar);border-radius:8px;background:var(--card)}
+.src-details summary{padding:.4rem .8rem;font-size:.95em}
+.src{margin:0;max-height:40vh;overflow:auto;background:var(--code);color:var(--src-tx)}
+.src-index{border:1px solid var(--bar);border-radius:8px;background:var(--card);
+ margin:.4rem 0;max-width:100%}
+.src-index summary{padding:.4rem .8rem;font-size:.95em;cursor:pointer;
+ font-weight:600;color:var(--hl);user-select:none}
+.src-fs-btn{background:var(--bar);color:var(--hl);border:1px solid var(--bar);border-radius:6px;padding:0 .4rem;font-size:.8em;cursor:pointer;margin-left:.5rem}
+.src-fs-btn:hover{background:var(--hl);color:#111}
+.src-fs-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:flex;padding:1rem}
+.src-fs-inner{position:relative;width:100%;height:100%;background:var(--card);border:1px solid var(--bar);border-radius:8px;display:flex;flex-direction:column;overflow:hidden}
+.src-fs-bar{display:flex;justify-content:space-between;align-items:center;padding:.4rem .8rem;border-bottom:1px solid var(--bar)}
+.src-fs-close{cursor:pointer;background:var(--bar);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.2rem .7rem;font-size:.9em}
+.src-fs-close:hover{background:var(--hl);color:#111}
+ .src-fs{flex:1;overflow:auto;background:var(--code);color:var(--src-tx);margin:0;padding:.6rem;font:.9em ui-monospace,Menlo,monospace}
+ footer{text-align:center;color:var(--mut);font-size:.72rem;padding:1.4rem 0 1.6rem;letter-spacing:.04em}
+ footer b{color:var(--hl);font-weight:700}
+#back-to-top{position:fixed;right:1.2rem;bottom:1.2rem;z-index:1000;width:42px;height:42px;border-radius:50%;border:1px solid var(--bar);background:var(--card);color:var(--tx);font-size:1.1em;line-height:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,.25);opacity:0;transform:translateY(20px);transition:opacity .25s,transform .25s;pointer-events:none}#back-to-top.visible{opacity:1;transform:translateY(0);pointer-events:auto}#back-to-top:hover{color:var(--hl);border-color:var(--hl)}</style></head><body><nav><a href="/" class="nav-home">Home</a><a href="../index.html">← Index</a><a href="../api.html">API</a><a href="../readme.html">README</a><a href="../changes.html">Changes</a><a href="../versions.html">Versions</a><select id="theme-select" title="Theme" style="background:var(--card);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.25rem .4rem;font-size:.85em;margin-left:.4rem;"><option value="dark">Dark</option><option value="light">Light</option><option value="contrast">Contrast</option></select></nav><div class="wrap"><header><h1><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON EventBus</h1><p>src/EventBus.py</p><p class="doc">EventBus — pub/sub event system for multi-client broadcast.
+
+Clients subscribe to receive real-time events (tool calls, file writes, etc.)
+via persistent SSE connections. The server publishes events when activity occurs.
+
+Usage:
+	bus = EventBus()
+	bus.subscribe(&quot;client_123&quot;, callback)
+	bus.publish({&quot;type&quot;: &quot;tool_started&quot;, &quot;name&quot;: &quot;WriteFile&quot;}, session=&quot;default&quot;)
+	bus.unsubscribe(&quot;client_123&quot;)</p></header><section><div class="section-label">Types (1)</div><div class="api-entry" id="class-EventBus"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: EventBus</h3><p class="doc">Thread-safe pub/sub event bus for broadcasting to multiple SSE clients.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self, max_history=100))</code></td><td>Register a client for events. Returns a queue to read from.
+
+		Args:
+			client_id: unique client identifier
+			q: optional queue.Queue to use (creates one if None)
+
+		Returns:
+			queue.Queue that will receive event dicts</td></tr><tr><td><code>subscribe((self, client_id, q=None))</code></td><td>Register a client for events. Returns a queue to read from.
+
+		Args:
+			client_id: unique client identifier
+			q: optional queue.Queue to use (creates one if None)
+
+		Returns:
+			queue.Queue that will receive event dicts</td></tr><tr><td><code>unsubscribe((self, client_id, q=None))</code></td><td>Remove a client's subscription.
+
+		Args:
+			client_id: client identifier
+			q: specific queue to remove (removes all if None)</td></tr><tr><td><code>publish((self, event, session=&quot;default&quot;))</code></td><td>Publish an event to all subscribers.
+
+		Args:
+			event: dict to broadcast (will get timestamp + event_id added)
+			session: session name for history (default: "default")
+
+		Returns:
+			number of subscribers that received the event</td></tr><tr><td><code>publish_to((self, client_id, event))</code></td><td>Publish an event to a specific client only.
+
+		Args:
+			client_id: target client
+			event: dict to send
+
+		Returns:
+			True if delivered, False otherwise</td></tr><tr><td><code>get_history((self, session=&quot;default&quot;, limit=50))</code></td><td>Get recent events for a session (for new subscribers to catch up).
+
+		Args:
+			session: session name
+			limit: max events to return
+
+		Returns:
+			list of event dicts</td></tr><tr><td><code>get_subscriber_count((self))</code></td><td>Return total number of active subscriber queues.</td></tr><tr><td><code>get_client_ids((self))</code></td><td>Return list of client IDs with active subscriptions.</td></tr><tr><td><code>has_client((self, client_id))</code></td><td>Check if a client has any active subscriptions.</td></tr><tr><td><code>clear_session_history((self, session=&quot;default&quot;))</code></td><td>Clear event history for a session.</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class EventBus:
+	&quot;&quot;&quot;Thread-safe pub/sub event bus for broadcasting to multiple SSE clients.&quot;&quot;&quot;
+
+	def __init__(self, max_history=100):
+		self._lock = threading.Lock()
+		# client_id -&gt; list of queue objects (one per SSE connection)
+		self._subscribers = {}
+		# ring buffer of recent events per session for new subscribers
+		self._history = collections.defaultdict(lambda: collections.deque(maxlen=max_history))
+		self._max_history = max_history
+
+	def subscribe(self, client_id, q=None):
+		&quot;&quot;&quot;Register a client for events. Returns a queue to read from.
+
+		Args:
+			client_id: unique client identifier
+			q: optional queue.Queue to use (creates one if None)
+
+		Returns:
+			queue.Queue that will receive event dicts
+		&quot;&quot;&quot;
+		import queue as _queue
+		if q is None:
+			q = _queue.Queue()
+		with self._lock:
+			if client_id not in self._subscribers:
+				self._subscribers[client_id] = []
+			self._subscribers[client_id].append(q)
+		return q
+
+	def unsubscribe(self, client_id, q=None):
+		&quot;&quot;&quot;Remove a client&#x27;s subscription.
+
+		Args:
+			client_id: client identifier
+			q: specific queue to remove (removes all if None)
+		&quot;&quot;&quot;
+		with self._lock:
+			if client_id in self._subscribers:
+				if q is not None:
+					try:
+						self._subscribers[client_id].remove(q)
+					except ValueError:
+						pass
+					if not self._subscribers[client_id]:
+						del self._subscribers[client_id]
+				else:
+					del self._subscribers[client_id]
+
+	def publish(self, event, session=&quot;default&quot;):
+		&quot;&quot;&quot;Publish an event to all subscribers.
+
+		Args:
+			event: dict to broadcast (will get timestamp + event_id added)
+			session: session name for history (default: &quot;default&quot;)
+
+		Returns:
+			number of subscribers that received the event
+		&quot;&quot;&quot;
+		event = dict(event)
+		event.setdefault(&quot;timestamp&quot;, time.time())
+		event.setdefault(&quot;event_id&quot;, &quot;{}_{}&quot;.format(
+			int(time.time() * 1000), id(event) % 10000))
+
+		# Store in history
+		with self._lock:
+			self._history[session].append(event)
+
+		# Broadcast to all subscribers
+		sent = 0
+		with self._lock:
+			all_queues = []
+			for client_queues in self._subscribers.values():
+				all_queues.extend(client_queues)
+
+		for q in all_queues:
+			try:
+				q.put_nowait(event)
+				sent += 1
+			except Exception:
+				pass
+		return sent
+
+	def publish_to(self, client_id, event):
+		&quot;&quot;&quot;Publish an event to a specific client only.
+
+		Args:
+			client_id: target client
+			event: dict to send
+
+		Returns:
+			True if delivered, False otherwise
+		&quot;&quot;&quot;
+		event = dict(event)
+		event.setdefault(&quot;timestamp&quot;, time.time())
+		with self._lock:
+			queues = self._subscribers.get(client_id, [])
+		for q in queues:
+			try:
+				q.put_nowait(event)
+				return True
+			except Exception:
+				continue
+		return False
+
+	def get_history(self, session=&quot;default&quot;, limit=50):
+		&quot;&quot;&quot;Get recent events for a session (for new subscribers to catch up).
+
+		Args:
+			session: session name
+			limit: max events to return
+
+		Returns:
+			list of event dicts
+		&quot;&quot;&quot;
+		with self._lock:
+			hist = self._history.get(session, collections.deque())
+			items = list(hist)
+		return items[-limit:]
+
+	def get_subscriber_count(self):
+		&quot;&quot;&quot;Return total number of active subscriber queues.&quot;&quot;&quot;
+		with self._lock:
+			return sum(len(qs) for qs in self._subscribers.values())
+
+	def get_client_ids(self):
+		&quot;&quot;&quot;Return list of client IDs with active subscriptions.&quot;&quot;&quot;
+		with self._lock:
+			return list(self._subscribers.keys())
+
+	def has_client(self, client_id):
+		&quot;&quot;&quot;Check if a client has any active subscriptions.&quot;&quot;&quot;
+		with self._lock:
+			return client_id in self._subscribers and len(self._subscribers[client_id]) &gt; 0
+
+	def clear_session_history(self, session=&quot;default&quot;):
+		&quot;&quot;&quot;Clear event history for a session.&quot;&quot;&quot;
+		with self._lock:
+			if session in self._history:
+				self._history[session].clear()</pre></details></div></section><section><div class="section-label">Functions (10)</div><div class="api-entry" id="func-__init__"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON __init__</h3><p class="doc">Register a client for events. Returns a queue to read from.
+
+		Args:
+			client_id: unique client identifier
+			q: optional queue.Queue to use (creates one if None)
+
+		Returns:
+			queue.Queue that will receive event dicts</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def __init__(self, max_history=100):
+		self._lock = threading.Lock()
+		# client_id -&gt; list of queue objects (one per SSE connection)
+		self._subscribers = {}
+		# ring buffer of recent events per session for new subscribers
+		self._history = collections.defaultdict(lambda: collections.deque(maxlen=max_history))
+		self._max_history = max_history
+
+	def subscribe(self, client_id, q=None):
+		&quot;&quot;&quot;Register a client for events. Returns a queue to read from.
+
+		Args:
+			client_id: unique client identifier
+			q: optional queue.Queue to use (creates one if None)
+
+		Returns:
+			queue.Queue that will receive event dicts
+		&quot;&quot;&quot;
+		import queue as _queue
+		if q is None:
+			q = _queue.Queue()
+		with self._lock:
+			if client_id not in self._subscribers:
+				self._subscribers[client_id] = []
+			self._subscribers[client_id].append(q)
+		return q
+
+	def unsubscribe(self, client_id, q=None):
+		&quot;&quot;&quot;Remove a client&#x27;s subscription.
+
+		Args:
+			client_id: client identifier
+			q: specific queue to remove (removes all if None)
+		&quot;&quot;&quot;
+		with self._lock:
+			if client_id in self._subscribers:
+				if q is not None:
+					try:
+						self._subscribers[client_id].remove(q)
+					except ValueError:
+						pass
+					if not self._subscribers[client_id]:
+						del self._subscribers[client_id]
+				else:
+					del self._subscribers[client_id]
+
+	def publish(self, event, session=&quot;default&quot;):
+		&quot;&quot;&quot;Publish an event to all subscribers.
+
+		Args:
+			event: dict to broadcast (will get timestamp + event_id added)
+			session: session name for history (default: &quot;default&quot;)
+
+		Returns:
+			number of subscribers that received the event
+		&quot;&quot;&quot;
+		event = dict(event)
+		event.setdefault(&quot;timestamp&quot;, time.time())
+		event.setdefault(&quot;event_id&quot;, &quot;{}_{}&quot;.format(
+			int(time.time() * 1000), id(event) % 10000))
+
+		# Store in history
+		with self._lock:
+			self._history[session].append(event)
+
+		# Broadcast to all subscribers
+		sent = 0
+		with self._lock:
+			all_queues = []
+			for client_queues in self._subscribers.values():
+				all_queues.extend(client_queues)
+
+		for q in all_queues:
+			try:
+				q.put_nowait(event)
+				sent += 1
+			except Exception:
+				pass
+		return sent
+
+	def publish_to(self, client_id, event):
+		&quot;&quot;&quot;Publish an event to a specific client only.
+
+		Args:
+			client_id: target client
+			event: dict to send
+
+		Returns:
+			True if delivered, False otherwise
+		&quot;&quot;&quot;
+		event = dict(event)
+		event.setdefault(&quot;timestamp&quot;, time.time())
+		with self._lock:
+			queues = self._subscribers.get(client_id, [])
+		for q in queues:
+			try:
+				q.put_nowait(event)
+				return True
+			except Exception:
+				continue
+		return False
+
+	def get_history(self, session=&quot;default&quot;, limit=50):
+		&quot;&quot;&quot;Get recent events for a session (for new subscribers to catch up).
+
+		Args:
+			session: session name
+			limit: max events to return
+
+		Returns:
+			list of event dicts
+		&quot;&quot;&quot;
+		with self._lock:
+			hist = self._history.get(session, collections.deque())
+			items = list(hist)
+		return items[-limit:]
+
+	def get_subscriber_count(self):
+		&quot;&quot;&quot;Return total number of active subscriber queues.&quot;&quot;&quot;
+		with self._lock:
+			return sum(len(qs) for qs in self._subscribers.values())
+
+	def get_client_ids(self):
+		&quot;&quot;&quot;Return list of client IDs with active subscriptions.&quot;&quot;&quot;
+		with self._lock:
+			return list(self._subscribers.keys())
+
+	def has_client(self, client_id):
+		&quot;&quot;&quot;Check if a client has any active subscriptions.&quot;&quot;&quot;
+		with self._lock:
+			return client_id in self._subscribers and len(self._subscribers[client_id]) &gt; 0
+
+	def clear_session_history(self, session=&quot;default&quot;):
+		&quot;&quot;&quot;Clear event history for a session.&quot;&quot;&quot;
+		with self._lock:
+			if session in self._history:
+				self._history[session].clear()</pre></details></div>
+<div class="api-entry" id="func-subscribe"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON subscribe</h3><p class="doc">Register a client for events. Returns a queue to read from.
+
+		Args:
+			client_id: unique client identifier
+			q: optional queue.Queue to use (creates one if None)
+
+		Returns:
+			queue.Queue that will receive event dicts</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def subscribe(self, client_id, q=None):
+		&quot;&quot;&quot;Register a client for events. Returns a queue to read from.
+
+		Args:
+			client_id: unique client identifier
+			q: optional queue.Queue to use (creates one if None)
+
+		Returns:
+			queue.Queue that will receive event dicts
+		&quot;&quot;&quot;
+		import queue as _queue
+		if q is None:
+			q = _queue.Queue()
+		with self._lock:
+			if client_id not in self._subscribers:
+				self._subscribers[client_id] = []
+			self._subscribers[client_id].append(q)
+		return q
+
+	def unsubscribe(self, client_id, q=None):
+		&quot;&quot;&quot;Remove a client&#x27;s subscription.
+
+		Args:
+			client_id: client identifier
+			q: specific queue to remove (removes all if None)
+		&quot;&quot;&quot;
+		with self._lock:
+			if client_id in self._subscribers:
+				if q is not None:
+					try:
+						self._subscribers[client_id].remove(q)
+					except ValueError:
+						pass
+					if not self._subscribers[client_id]:
+						del self._subscribers[client_id]
+				else:
+					del self._subscribers[client_id]
+
+	def publish(self, event, session=&quot;default&quot;):
+		&quot;&quot;&quot;Publish an event to all subscribers.
+
+		Args:
+			event: dict to broadcast (will get timestamp + event_id added)
+			session: session name for history (default: &quot;default&quot;)
+
+		Returns:
+			number of subscribers that received the event
+		&quot;&quot;&quot;
+		event = dict(event)
+		event.setdefault(&quot;timestamp&quot;, time.time())
+		event.setdefault(&quot;event_id&quot;, &quot;{}_{}&quot;.format(
+			int(time.time() * 1000), id(event) % 10000))
+
+		# Store in history
+		with self._lock:
+			self._history[session].append(event)
+
+		# Broadcast to all subscribers
+		sent = 0
+		with self._lock:
+			all_queues = []
+			for client_queues in self._subscribers.values():
+				all_queues.extend(client_queues)
+
+		for q in all_queues:
+			try:
+				q.put_nowait(event)
+				sent += 1
+			except Exception:
+				pass
+		return sent
+
+	def publish_to(self, client_id, event):
+		&quot;&quot;&quot;Publish an event to a specific client only.
+
+		Args:
+			client_id: target client
+			event: dict to send
+
+		Returns:
+			True if delivered, False otherwise
+		&quot;&quot;&quot;
+		event = dict(event)
+		event.setdefault(&quot;timestamp&quot;, time.time())
+		with self._lock:
+			queues = self._subscribers.get(client_id, [])
+		for q in queues:
+			try:
+				q.put_nowait(event)
+				return True
+			except Exception:
+				continue
+		return False
+
+	def get_history(self, session=&quot;default&quot;, limit=50):
+		&quot;&quot;&quot;Get recent events for a session (for new subscribers to catch up).
+
+		Args:
+			session: session name
+			limit: max events to return
+
+		Returns:
+			list of event dicts
+		&quot;&quot;&quot;
+		with self._lock:
+			hist = self._history.get(session, collections.deque())
+			items = list(hist)
+		return items[-limit:]
+
+	def get_subscriber_count(self):
+		&quot;&quot;&quot;Return total number of active subscriber queues.&quot;&quot;&quot;
+		with self._lock:
+			return sum(len(qs) for qs in self._subscribers.values())
+
+	def get_client_ids(self):
+		&quot;&quot;&quot;Return list of client IDs with active subscriptions.&quot;&quot;&quot;
+		with self._lock:
+			return list(self._subscribers.keys())
+
+	def has_client(self, client_id):
+		&quot;&quot;&quot;Check if a client has any active subscriptions.&quot;&quot;&quot;
+		with self._lock:
+			return client_id in self._subscribers and len(self._subscribers[client_id]) &gt; 0
+
+	def clear_session_history(self, session=&quot;default&quot;):
+		&quot;&quot;&quot;Clear event history for a session.&quot;&quot;&quot;
+		with self._lock:
+			if session in self._history:
+				self._history[session].clear()</pre></details></div>
+<div class="api-entry" id="func-unsubscribe"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON unsubscribe</h3><p class="doc">Remove a client's subscription.
+
+		Args:
+			client_id: client identifier
+			q: specific queue to remove (removes all if None)</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def unsubscribe(self, client_id, q=None):
+		&quot;&quot;&quot;Remove a client&#x27;s subscription.
+
+		Args:
+			client_id: client identifier
+			q: specific queue to remove (removes all if None)
+		&quot;&quot;&quot;
+		with self._lock:
+			if client_id in self._subscribers:
+				if q is not None:
+					try:
+						self._subscribers[client_id].remove(q)
+					except ValueError:
+						pass
+					if not self._subscribers[client_id]:
+						del self._subscribers[client_id]
+				else:
+					del self._subscribers[client_id]
+
+	def publish(self, event, session=&quot;default&quot;):
+		&quot;&quot;&quot;Publish an event to all subscribers.
+
+		Args:
+			event: dict to broadcast (will get timestamp + event_id added)
+			session: session name for history (default: &quot;default&quot;)
+
+		Returns:
+			number of subscribers that received the event
+		&quot;&quot;&quot;
+		event = dict(event)
+		event.setdefault(&quot;timestamp&quot;, time.time())
+		event.setdefault(&quot;event_id&quot;, &quot;{}_{}&quot;.format(
+			int(time.time() * 1000), id(event) % 10000))
+
+		# Store in history
+		with self._lock:
+			self._history[session].append(event)
+
+		# Broadcast to all subscribers
+		sent = 0
+		with self._lock:
+			all_queues = []
+			for client_queues in self._subscribers.values():
+				all_queues.extend(client_queues)
+
+		for q in all_queues:
+			try:
+				q.put_nowait(event)
+				sent += 1
+			except Exception:
+				pass
+		return sent
+
+	def publish_to(self, client_id, event):
+		&quot;&quot;&quot;Publish an event to a specific client only.
+
+		Args:
+			client_id: target client
+			event: dict to send
+
+		Returns:
+			True if delivered, False otherwise
+		&quot;&quot;&quot;
+		event = dict(event)
+		event.setdefault(&quot;timestamp&quot;, time.time())
+		with self._lock:
+			queues = self._subscribers.get(client_id, [])
+		for q in queues:
+			try:
+				q.put_nowait(event)
+				return True
+			except Exception:
+				continue
+		return False
+
+	def get_history(self, session=&quot;default&quot;, limit=50):
+		&quot;&quot;&quot;Get recent events for a session (for new subscribers to catch up).
+
+		Args:
+			session: session name
+			limit: max events to return
+
+		Returns:
+			list of event dicts
+		&quot;&quot;&quot;
+		with self._lock:
+			hist = self._history.get(session, collections.deque())
+			items = list(hist)
+		return items[-limit:]
+
+	def get_subscriber_count(self):
+		&quot;&quot;&quot;Return total number of active subscriber queues.&quot;&quot;&quot;
+		with self._lock:
+			return sum(len(qs) for qs in self._subscribers.values())
+
+	def get_client_ids(self):
+		&quot;&quot;&quot;Return list of client IDs with active subscriptions.&quot;&quot;&quot;
+		with self._lock:
+			return list(self._subscribers.keys())
+
+	def has_client(self, client_id):
+		&quot;&quot;&quot;Check if a client has any active subscriptions.&quot;&quot;&quot;
+		with self._lock:
+			return client_id in self._subscribers and len(self._subscribers[client_id]) &gt; 0
+
+	def clear_session_history(self, session=&quot;default&quot;):
+		&quot;&quot;&quot;Clear event history for a session.&quot;&quot;&quot;
+		with self._lock:
+			if session in self._history:
+				self._history[session].clear()</pre></details></div>
+<div class="api-entry" id="func-publish"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON publish</h3><p class="doc">Publish an event to all subscribers.
+
+		Args:
+			event: dict to broadcast (will get timestamp + event_id added)
+			session: session name for history (default: "default")
+
+		Returns:
+			number of subscribers that received the event</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def publish(self, event, session=&quot;default&quot;):
+		&quot;&quot;&quot;Publish an event to all subscribers.
+
+		Args:
+			event: dict to broadcast (will get timestamp + event_id added)
+			session: session name for history (default: &quot;default&quot;)
+
+		Returns:
+			number of subscribers that received the event
+		&quot;&quot;&quot;
+		event = dict(event)
+		event.setdefault(&quot;timestamp&quot;, time.time())
+		event.setdefault(&quot;event_id&quot;, &quot;{}_{}&quot;.format(
+			int(time.time() * 1000), id(event) % 10000))
+
+		# Store in history
+		with self._lock:
+			self._history[session].append(event)
+
+		# Broadcast to all subscribers
+		sent = 0
+		with self._lock:
+			all_queues = []
+			for client_queues in self._subscribers.values():
+				all_queues.extend(client_queues)
+
+		for q in all_queues:
+			try:
+				q.put_nowait(event)
+				sent += 1
+			except Exception:
+				pass
+		return sent
+
+	def publish_to(self, client_id, event):
+		&quot;&quot;&quot;Publish an event to a specific client only.
+
+		Args:
+			client_id: target client
+			event: dict to send
+
+		Returns:
+			True if delivered, False otherwise
+		&quot;&quot;&quot;
+		event = dict(event)
+		event.setdefault(&quot;timestamp&quot;, time.time())
+		with self._lock:
+			queues = self._subscribers.get(client_id, [])
+		for q in queues:
+			try:
+				q.put_nowait(event)
+				return True
+			except Exception:
+				continue
+		return False
+
+	def get_history(self, session=&quot;default&quot;, limit=50):
+		&quot;&quot;&quot;Get recent events for a session (for new subscribers to catch up).
+
+		Args:
+			session: session name
+			limit: max events to return
+
+		Returns:
+			list of event dicts
+		&quot;&quot;&quot;
+		with self._lock:
+			hist = self._history.get(session, collections.deque())
+			items = list(hist)
+		return items[-limit:]
+
+	def get_subscriber_count(self):
+		&quot;&quot;&quot;Return total number of active subscriber queues.&quot;&quot;&quot;
+		with self._lock:
+			return sum(len(qs) for qs in self._subscribers.values())
+
+	def get_client_ids(self):
+		&quot;&quot;&quot;Return list of client IDs with active subscriptions.&quot;&quot;&quot;
+		with self._lock:
+			return list(self._subscribers.keys())
+
+	def has_client(self, client_id):
+		&quot;&quot;&quot;Check if a client has any active subscriptions.&quot;&quot;&quot;
+		with self._lock:
+			return client_id in self._subscribers and len(self._subscribers[client_id]) &gt; 0
+
+	def clear_session_history(self, session=&quot;default&quot;):
+		&quot;&quot;&quot;Clear event history for a session.&quot;&quot;&quot;
+		with self._lock:
+			if session in self._history:
+				self._history[session].clear()</pre></details></div>
+<div class="api-entry" id="func-publish_to"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON publish_to</h3><p class="doc">Publish an event to a specific client only.
+
+		Args:
+			client_id: target client
+			event: dict to send
+
+		Returns:
+			True if delivered, False otherwise</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def publish_to(self, client_id, event):
+		&quot;&quot;&quot;Publish an event to a specific client only.
+
+		Args:
+			client_id: target client
+			event: dict to send
+
+		Returns:
+			True if delivered, False otherwise
+		&quot;&quot;&quot;
+		event = dict(event)
+		event.setdefault(&quot;timestamp&quot;, time.time())
+		with self._lock:
+			queues = self._subscribers.get(client_id, [])
+		for q in queues:
+			try:
+				q.put_nowait(event)
+				return True
+			except Exception:
+				continue
+		return False
+
+	def get_history(self, session=&quot;default&quot;, limit=50):
+		&quot;&quot;&quot;Get recent events for a session (for new subscribers to catch up).
+
+		Args:
+			session: session name
+			limit: max events to return
+
+		Returns:
+			list of event dicts
+		&quot;&quot;&quot;
+		with self._lock:
+			hist = self._history.get(session, collections.deque())
+			items = list(hist)
+		return items[-limit:]
+
+	def get_subscriber_count(self):
+		&quot;&quot;&quot;Return total number of active subscriber queues.&quot;&quot;&quot;
+		with self._lock:
+			return sum(len(qs) for qs in self._subscribers.values())
+
+	def get_client_ids(self):
+		&quot;&quot;&quot;Return list of client IDs with active subscriptions.&quot;&quot;&quot;
+		with self._lock:
+			return list(self._subscribers.keys())
+
+	def has_client(self, client_id):
+		&quot;&quot;&quot;Check if a client has any active subscriptions.&quot;&quot;&quot;
+		with self._lock:
+			return client_id in self._subscribers and len(self._subscribers[client_id]) &gt; 0
+
+	def clear_session_history(self, session=&quot;default&quot;):
+		&quot;&quot;&quot;Clear event history for a session.&quot;&quot;&quot;
+		with self._lock:
+			if session in self._history:
+				self._history[session].clear()</pre></details></div>
+<div class="api-entry" id="func-get_history"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON get_history</h3><p class="doc">Get recent events for a session (for new subscribers to catch up).
+
+		Args:
+			session: session name
+			limit: max events to return
+
+		Returns:
+			list of event dicts</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def get_history(self, session=&quot;default&quot;, limit=50):
+		&quot;&quot;&quot;Get recent events for a session (for new subscribers to catch up).
+
+		Args:
+			session: session name
+			limit: max events to return
+
+		Returns:
+			list of event dicts
+		&quot;&quot;&quot;
+		with self._lock:
+			hist = self._history.get(session, collections.deque())
+			items = list(hist)
+		return items[-limit:]
+
+	def get_subscriber_count(self):
+		&quot;&quot;&quot;Return total number of active subscriber queues.&quot;&quot;&quot;
+		with self._lock:
+			return sum(len(qs) for qs in self._subscribers.values())
+
+	def get_client_ids(self):
+		&quot;&quot;&quot;Return list of client IDs with active subscriptions.&quot;&quot;&quot;
+		with self._lock:
+			return list(self._subscribers.keys())
+
+	def has_client(self, client_id):
+		&quot;&quot;&quot;Check if a client has any active subscriptions.&quot;&quot;&quot;
+		with self._lock:
+			return client_id in self._subscribers and len(self._subscribers[client_id]) &gt; 0
+
+	def clear_session_history(self, session=&quot;default&quot;):
+		&quot;&quot;&quot;Clear event history for a session.&quot;&quot;&quot;
+		with self._lock:
+			if session in self._history:
+				self._history[session].clear()</pre></details></div>
+<div class="api-entry" id="func-get_subscriber_count"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON get_subscriber_count</h3><p class="doc">Return total number of active subscriber queues.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def get_subscriber_count(self):
+		&quot;&quot;&quot;Return total number of active subscriber queues.&quot;&quot;&quot;
+		with self._lock:
+			return sum(len(qs) for qs in self._subscribers.values())
+
+	def get_client_ids(self):
+		&quot;&quot;&quot;Return list of client IDs with active subscriptions.&quot;&quot;&quot;
+		with self._lock:
+			return list(self._subscribers.keys())
+
+	def has_client(self, client_id):
+		&quot;&quot;&quot;Check if a client has any active subscriptions.&quot;&quot;&quot;
+		with self._lock:
+			return client_id in self._subscribers and len(self._subscribers[client_id]) &gt; 0
+
+	def clear_session_history(self, session=&quot;default&quot;):
+		&quot;&quot;&quot;Clear event history for a session.&quot;&quot;&quot;
+		with self._lock:
+			if session in self._history:
+				self._history[session].clear()</pre></details></div>
+<div class="api-entry" id="func-get_client_ids"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON get_client_ids</h3><p class="doc">Return list of client IDs with active subscriptions.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def get_client_ids(self):
+		&quot;&quot;&quot;Return list of client IDs with active subscriptions.&quot;&quot;&quot;
+		with self._lock:
+			return list(self._subscribers.keys())
+
+	def has_client(self, client_id):
+		&quot;&quot;&quot;Check if a client has any active subscriptions.&quot;&quot;&quot;
+		with self._lock:
+			return client_id in self._subscribers and len(self._subscribers[client_id]) &gt; 0
+
+	def clear_session_history(self, session=&quot;default&quot;):
+		&quot;&quot;&quot;Clear event history for a session.&quot;&quot;&quot;
+		with self._lock:
+			if session in self._history:
+				self._history[session].clear()</pre></details></div>
+<div class="api-entry" id="func-has_client"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON has_client</h3><p class="doc">Check if a client has any active subscriptions.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def has_client(self, client_id):
+		&quot;&quot;&quot;Check if a client has any active subscriptions.&quot;&quot;&quot;
+		with self._lock:
+			return client_id in self._subscribers and len(self._subscribers[client_id]) &gt; 0
+
+	def clear_session_history(self, session=&quot;default&quot;):
+		&quot;&quot;&quot;Clear event history for a session.&quot;&quot;&quot;
+		with self._lock:
+			if session in self._history:
+				self._history[session].clear()</pre></details></div>
+<div class="api-entry" id="func-clear_session_history"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON clear_session_history</h3><p class="doc">Clear event history for a session.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def clear_session_history(self, session=&quot;default&quot;):
+		&quot;&quot;&quot;Clear event history for a session.&quot;&quot;&quot;
+		with self._lock:
+			if session in self._history:
+				self._history[session].clear()</pre></details></div></section></div><footer>Generated by <b>kosgendoc v1.0.0</b> on 2026-12-12 02:04:16</footer><button id="back-to-top" title="Back to top">&#8657;</button><script>
+(function(){
+  var KEY='kosgendoc-theme';
+  var THEMES=['dark','light','contrast'];
+  function curTheme(){return document.documentElement.getAttribute('data-theme');}
+  function apply(t){
+    t=THEMES.indexOf(t)>-1?t:null;
+    if(t){document.documentElement.setAttribute('data-theme',t);
+      try{localStorage.setItem(KEY,t);}catch(e){}}
+    else{document.documentElement.removeAttribute('data-theme');
+      try{localStorage.removeItem(KEY);}catch(e){}}
+  }
+  var saved=null;
+  try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved){
+    var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+    saved=dark?'dark':'light';
+  }
+  apply(saved);
+  var sel=document.querySelector('#theme-select');
+  if(sel){
+    sel.value=THEMES.indexOf(curTheme())>-1?curTheme():'light';
+    sel.addEventListener('change',function(){apply(sel.value);});
+  }
+})();
+
+(function(){
+  function openFullscreen(pre){
+    if(!pre)return;
+    var code=pre.innerHTML;
+    var overlay=document.createElement('div');
+    overlay.className='src-fs-overlay';
+    overlay.innerHTML=
+      '<div class="src-fs-inner">'
+      +'<div class="src-fs-bar"><span>Source</span>'
+      +'<button type="button" class="src-fs-close" title="Close">&#x2715;</button>'
+      +'</div>'
+      +'<pre class="src-fs">'+code+'</pre>'
+      +'</div>';
+    document.body.appendChild(overlay);
+    overlay.querySelector('.src-fs-close').addEventListener('click',function(){overlay.remove();});
+    overlay.addEventListener('click',function(e){if(e.target===overlay){overlay.remove();}});
+    document.addEventListener('keydown',function(k){if(k.key==='Escape'){overlay.remove();}}, {once:true});
+  }
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('.src-fs-btn');
+    if(btn){
+      e.preventDefault();
+      e.stopPropagation();
+      var dl=btn.closest('details');
+      var pre=dl?dl.querySelector('pre.src'):null;
+      openFullscreen(pre);
+    }
+  });
+})();
+(function(){var b=document.getElementById("back-to-top");if(!b){return;}var vis=false;function up(){var s=window.scrollY||document.documentElement.scrollTop;var v=s>1000;if(v!==vis){vis=v;b.classList.toggle("visible",v);}}window.addEventListener("scroll",up,{passive:true});up();b.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});})();</script></body></html>

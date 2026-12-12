@@ -237,8 +237,9 @@ class HandleContext():
 		When SUMMARIZE_LEAVE=N > 0: keep exactly the last N rows of history
 		regardless of role, and summarize everything before them.
 
-		Pinned rows (important:true via !IM) are never dropped — they survive
-		summarize even when outside the keep window.
+		Pinned rows (important:true via !IM) and problem-flagged rows
+		(problem:true via !PM) are never dropped — they survive summarize even
+		when outside the keep window.
 
 		Returns (msgs, idx) where idx is the sorted list of indices to summarize away."""
 		msgs = [m for m in msgs if isinstance(m, dict) and m.get('role')]
@@ -257,9 +258,9 @@ class HandleContext():
 					keep.add(i)
 					if role == 'user':
 						exchange_count += 1
-		# Never drop pinned/important rows
+		# Never drop pinned/important rows and problem-flagged rows
 		for i, m in enumerate(msgs):
-			if m.get('important'):
+			if m.get('important') or m.get('problem'):
 				keep.add(i)
 		# System prompt always stays at index 0 — never drop the first system
 		# message so summarize appends to it instead of recreating it.

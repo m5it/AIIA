@@ -1,0 +1,3372 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Module: Handle</title><style>
+:root{--bg:#111827;--card:#1f2937;--bar:#374151;--tx:#e5e7eb;--mut:#9ca3af;
+--hl:#f59e0b;--code:#0d1117;--search:#1e293b;--add:#86efac;--rem:#fca5a5;--upd:#facc15;
+--src-tx:#d1d5db;--diff-before-bg:#3b1f1f;--diff-before-tx:#fca5a5;--diff-after-bg:#123b26;--diff-after-tx:#86efac}
+[data-theme="light"]{--bg:#f9fafb;--card:#ffffff;--bar:#e5e7eb;--tx:#111827;
+--mut:#6b7280;--hl:#b45309;--code:#f3f4f6;--search:#f3f4f6;--add:#15803d;--rem:#b91c1c;--upd:#92400e;
+--src-tx:#374151;--diff-before-bg:#fee2e2;--diff-before-tx:#b91c1c;--diff-after-bg:#dcfce7;--diff-after-tx:#15803d}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{font:16px/1.6 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx)}
+.wrap{max-width:960px;margin:0 auto;padding:0 1.5rem 4rem}
+nav{position:sticky;top:0;background:var(--card);padding:.6rem 1.5rem;
+display:flex;gap:1.2rem;z-index:10;border-bottom:1px solid var(--bar)}
+nav a{color:var(--mut);text-decoration:none;font-weight:600}
+nav a:hover{color:var(--hl)}
+nav a.nav-home{color:var(--hl);font-weight:700}
+header{text-align:center;padding:2rem 0 1.5rem}
+header h1{font-size:2.4rem;color:var(--hl)}
+header p{color:var(--mut);margin-top:.4rem}
+.badge{display:inline-block;padding:.2rem .7rem;border-radius:999px;
+font-size:.78rem;margin:.2rem .15rem 0;font-weight:600;color:#111}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem 1.4rem;
+ margin:.9rem 0 0}
+.stat{text-align:center}
+.stat b{display:block;font-size:1.5rem;color:var(--hl);font-weight:700}
+.stat span{font-size:.7rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}.stat a{display:block;font-size:1.5rem;color:var(--hl);font-weight:700;text-decoration:none}.stat a:hover{color:#fbbf24}
+.section-label{font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.4rem}.link-grid{display:flex;flex-wrap:wrap;gap:.4rem}.link-badge{display:inline-block;padding:.2rem .6rem;border:1px solid var(--bar);border-radius:6px;background:var(--card);color:var(--tx);text-decoration:none;font-size:.85em}.link-badge:hover{border-color:var(--hl);color:var(--hl)}
+section{margin:2.2rem 0}
+h2{font-size:1.35rem;margin-bottom:.9rem}
+h3{font-size:1.1rem;margin:.8rem 0 .3rem}
+pre,code{background:var(--code);padding:.35rem .55rem;border-radius:6px;
+font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+code{color:var(--hl)}
+table{width:100%;border-collapse:collapse;margin:.6rem 0}
+th,td{padding:.55rem .8rem;text-align:left;border-bottom:1px solid var(--bar)}
+th{background:var(--bar)}
+.tree{background:var(--code);padding:1rem;border-radius:6px;
+font:.88em ui-monospace,monospace;white-space:pre;max-height:30vh;overflow:auto}
+.api-entry{border:1px solid var(--bar);border-radius:8px;
+padding:1rem 1.2rem;margin:1rem 0;background:var(--card)}
+.search-box{max-width:640px;margin:1.5rem auto}
+.search-input{position:relative}
+.search-input input{width:100%;display:block;padding:.7rem 1rem .7rem 3.3rem;
+background:var(--search);border:1px solid var(--bar);border-radius:8px;
+color:var(--tx);font-size:1rem;outline:none}
+.search-input input:focus{border-color:var(--hl)}
+.search-input .search-ico{position:absolute;left:.7rem;top:50%;
+transform:translateY(-50%);color:var(--mut);font-size:.85em;
+pointer-events:none;white-space:nowrap}
+.search-results{color:var(--mut);font-size:.85rem;margin-top:.4rem}
+/* icon & results handled above */
+.hidden{display:none}
+.lang-dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;
+margin-right:.4rem;vertical-align:middle}
+.change-banner{background:var(--card);border:1px solid var(--bar);
+border-radius:8px;padding:1rem 1.2rem;margin:1.2rem auto;max-width:760px}
+.change-list{list-style:none;padding:0}
+.change{display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;background:var(--card);
+border:1px solid var(--bar);border-radius:8px;margin:.4rem 0;font-size:.95em;flex-wrap:wrap}
+.change-icon{min-width:1ch}
+.change-kind{font-weight:700;min-width:11ch}
+.change-path{color:var(--mut);font:.8em ui-monospace,monospace}
+.change-symbol{color:var(--tx);font-weight:600}
+.change-detail{color:var(--mut);font-size:.9em}
+.change-group{font-weight:700;margin:.4rem 0}
+.change-group b{color:var(--hl)}.vrow{border:1px solid var(--bar);border-radius:8px;background:var(--card);padding:.6rem .8rem;margin:.4rem 0}.vrow-top{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.vrow-delta{color:var(--mut);font-size:.85em;margin-top:.2rem}.v-badge{display:inline-block;padding:.1rem .5rem;border-radius:999px;font-size:.75em;font-weight:700}.v-link{color:var(--hl);font-size:.85em;text-decoration:none}.v-link:hover{color:#fbbf24}
+.diff{margin-top:.35rem}
+.diff-row{font:.85em ui-monospace,monospace;padding:.2rem .5rem;border-radius:6px;
+overflow-x:auto;max-width:100%}
+.diff-row.before{background:var(--diff-before-bg);color:var(--diff-before-tx)}
+.diff-row.after{background:var(--diff-after-bg);color:var(--diff-after-tx)}
+/* Source blocks */
+.src-details{border:1px solid var(--bar);border-radius:8px;background:var(--card)}
+.src-details summary{padding:.4rem .8rem;font-size:.95em}
+.src{margin:0;max-height:40vh;overflow:auto;background:var(--code);color:var(--src-tx)}
+.src-index{border:1px solid var(--bar);border-radius:8px;background:var(--card);
+ margin:.4rem 0;max-width:100%}
+.src-index summary{padding:.4rem .8rem;font-size:.95em;cursor:pointer;
+ font-weight:600;color:var(--hl);user-select:none}
+.src-fs-btn{background:var(--bar);color:var(--hl);border:1px solid var(--bar);border-radius:6px;padding:0 .4rem;font-size:.8em;cursor:pointer;margin-left:.5rem}
+.src-fs-btn:hover{background:var(--hl);color:#111}
+.src-fs-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:flex;padding:1rem}
+.src-fs-inner{position:relative;width:100%;height:100%;background:var(--card);border:1px solid var(--bar);border-radius:8px;display:flex;flex-direction:column;overflow:hidden}
+.src-fs-bar{display:flex;justify-content:space-between;align-items:center;padding:.4rem .8rem;border-bottom:1px solid var(--bar)}
+.src-fs-close{cursor:pointer;background:var(--bar);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.2rem .7rem;font-size:.9em}
+.src-fs-close:hover{background:var(--hl);color:#111}
+ .src-fs{flex:1;overflow:auto;background:var(--code);color:var(--src-tx);margin:0;padding:.6rem;font:.9em ui-monospace,Menlo,monospace}
+ footer{text-align:center;color:var(--mut);font-size:.72rem;padding:1.4rem 0 1.6rem;letter-spacing:.04em}
+ footer b{color:var(--hl);font-weight:700}
+#back-to-top{position:fixed;right:1.2rem;bottom:1.2rem;z-index:1000;width:42px;height:42px;border-radius:50%;border:1px solid var(--bar);background:var(--card);color:var(--tx);font-size:1.1em;line-height:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,.25);opacity:0;transform:translateY(20px);transition:opacity .25s,transform .25s;pointer-events:none}#back-to-top.visible{opacity:1;transform:translateY(0);pointer-events:auto}#back-to-top:hover{color:var(--hl);border-color:var(--hl)}</style></head><body><nav><a href="/" class="nav-home">Home</a><a href="../index.html">← Index</a><a href="../api.html">API</a><a href="../readme.html">README</a><a href="../changes.html">Changes</a><a href="../versions.html">Versions</a><select id="theme-select" title="Theme" style="background:var(--card);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.25rem .4rem;font-size:.85em;margin-left:.4rem;"><option value="dark">Dark</option><option value="light">Light</option><option value="contrast">Contrast</option></select></nav><div class="wrap"><header><h1><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON Handle</h1><p>src/Handle.py</p><p class="doc">Dynamically import and instantiate a core module by name.</p></header><section><div class="section-label">Types (1)</div><div class="api-entry" id="class-Handle"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Handle</h3><p class="doc">Dynamically import and instantiate a core module by name.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self, Options))</code></td><td>Dynamically import and instantiate a core module by name.</td></tr><tr><td><code>_load_module((self, name, opts))</code></td><td>Dynamically import and instantiate a core module by name.</td></tr><tr><td><code>_normalize_working_dir((self))</code></td><td>Lazily return the LLM backend, re-creating it if AI_BACKEND changed
+		(e.g. via !BACKEND or !SET AI_BACKEND at runtime).</td></tr><tr><td><code>_init_modules((self))</code></td><td>Lazily return the LLM backend, re-creating it if AI_BACKEND changed
+		(e.g. via !BACKEND or !SET AI_BACKEND at runtime).</td></tr><tr><td><code>_init_state((self))</code></td><td>Lazily return the LLM backend, re-creating it if AI_BACKEND changed
+		(e.g. via !BACKEND or !SET AI_BACKEND at runtime).</td></tr><tr><td><code>_init_koslenium((self))</code></td><td>Lazily return the LLM backend, re-creating it if AI_BACKEND changed
+		(e.g. via !BACKEND or !SET AI_BACKEND at runtime).</td></tr><tr><td><code>_get_backend((self))</code></td><td>Lazily return the LLM backend, re-creating it if AI_BACKEND changed
+		(e.g. via !BACKEND or !SET AI_BACKEND at runtime).</td></tr><tr><td><code>Init((self))</code></td><td>Eager-start the koslenium server in a background daemon thread.</td></tr><tr><td><code>_start_koslenium_server_async((self))</code></td><td>Eager-start the koslenium server in a background daemon thread.</td></tr><tr><td><code>_start(())</code></td><td>Generate the response message object with session/row/timestamp fields.</td></tr><tr><td><code>Response((self,role=&#x27;user&#x27;,opts=None))</code></td><td>Generate the response message object with session/row/timestamp fields.</td></tr><tr><td><code>_build_response_obj((self, role, opt_content, opt_thinking, opt_name, opt_images, opt_image_refs))</code></td><td>Generate the response message object with session/row/timestamp fields.</td></tr><tr><td><code>_embed_token_counts((self, obj, opts))</code></td><td>Embed token counts in an assistant message and update the counters.</td></tr><tr><td><code>_persist_response((self, obj, opt_skip_history))</code></td><td>Write history here. (similar to save memory just here we save all chat history)
+		Used messages are saved with SaveMemory()</td></tr><tr><td><code>bg_log((self, msg, level=&quot;INFO&quot;))</code></td><td>Write a timestamped line to background.log.</td></tr><tr><td><code>_project_tip_key((self))</code></td><td>Return a stable short key for the current project/working_dir, or None
+		when running in the framework directory with no project.</td></tr><tr><td><code>_save_clear_tip((self, archive_name, msg_count))</code></td><td>Save a tip recording that the session was cleared, with archive info.
+		Session-cleared tips are project-scoped so they don't clutter other
+		projects' model contexts.</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Handle(HandleStream, HandleParse, HandleContext, HandleState, HandleChat):
+
+	#
+
+	def __init__(self, Options):
+		#
+		self.opt_response_with = None # (optional) Defined function/method that is fired instead of print(...)
+		self.opt_response_done = None # (optional) To know that response is finished and can be used as print(..) as well
+		#
+		self.Options  = Options
+		self._normalize_working_dir()
+		self._init_modules()
+		self._init_state()
+		self._init_koslenium()
+
+	#
+	def _load_module(self, name, opts):
+		&quot;&quot;&quot;Dynamically import and instantiate a core module by name.&quot;&quot;&quot;
+		return initmodule(importmodule(name, True, {&#x27;path&#x27;: &#x27;src&#x27;}), name, opts)
+
+	#
+	def _normalize_working_dir(self):
+		# Normalize working_dir — if same as framework path, treat as None
+		# so PLAN.md / HISTORY.md don&#x27;t get saved in the framework directory
+		framework_dir = self.Options.get(&#x27;path&#x27;, &#x27;&#x27;).rstrip(&#x27;/&#x27;)
+		wd = self.Options.get(&#x27;working_dir&#x27;)
+		if wd and wd == framework_dir:
+			self.Options[&#x27;working_dir&#x27;] = None
+		# Defensive fallback: if working_dir is still None and CWD differs
+		# from framework_dir, set it to CWD. Catches edge cases where
+		# run.py&#x27;s setup didn&#x27;t set it (malformed aiia.json, stale Options
+		# on !UPDATE HANDLE / !NEW SESSION, override files, etc.).
+		if not self.Options.get(&#x27;working_dir&#x27;):
+			_cwd = os.getcwd()
+			if _cwd != framework_dir:
+				self.Options[&#x27;working_dir&#x27;] = _cwd
+
+	#
+	def _init_modules(self):
+		#self.cmds    = self.Commands(self)
+		self.cmds    = self._load_module(&quot;Commands&quot;, {&#x27;handle&#x27;: self,})
+		#
+		self.hLG     = self._load_module(&quot;Log&quot;, {&#x27;handle&#x27;: self, &#x27;debug&#x27;: self.Options[&#x27;DEBUG&#x27;]})
+		self.hTC     = self._load_module(&quot;ToolChooser&quot;, {&#x27;handle&#x27;: self,})
+		self.hTP     = self._load_module(&quot;ToolParser&quot;, {&#x27;logger&#x27;: None, &#x27;handle&#x27;: self,})
+		self.hPP     = self._load_module(&quot;Prepare&quot;, {&#x27;handle&#x27;: self,})
+		self.hHM     = self._load_module(&quot;HistoryManager&quot;, {&#x27;handle&#x27;: self, &#x27;quiet&#x27;: self.Options[&#x27;QUIET&#x27;], &#x27;path&#x27;: self.Options[&#x27;path&#x27;]})
+		self.hIM     = self._load_module(&quot;InstructManager&quot;, {&#x27;handle&#x27;: self,})
+		self.hTM     = self._load_module(&quot;TipManager&quot;, {&#x27;handle&#x27;: self,})
+		# LLM backend (ollama / vllm) — lazily resolved on first use
+		self.hBackend = None
+		# Add tools directory to sys.path for dynamic tool loading
+		tools_path = self.Options.get(&#x27;tools_path&#x27;, &#x27;&#x27;)
+		if tools_path and tools_path not in sys.path:
+			sys.path.append(tools_path.rstrip(&#x27;/&#x27;))
+
+		# Initialize path approver for project sandboxing
+		self.hPA = PathApprover(working_dir=self.Options.get(&#x27;working_dir&#x27;))
+		self.Options[&#x27;path_approver&#x27;] = self.hPA
+
+	#
+	def _init_state(self):
+		self.hPM     = PlanBase
+		self.tool_iteration = 0
+		self.tool_errors                = 0
+		self._last_failed_tool          = None
+		self._last_failed_tool_count    = 0
+		self._last_ai_had_tools        = False
+		self._iterations_since_nextTask = 0
+		self._pb_clean_counter = 0 # assistant responses since latest plan/build task anchor (AI_PLANBUILD_AUTOCLEAN)
+		self._consumed_tips = set()
+		self._last_response_hash = None
+		self._direct_tool_results = [] # results from direct user tool calls (no AI)
+		self.file_buffer_cache = {} # {fileName: full content} assembled from write tools (plan-gated)
+
+	#
+	def _init_koslenium(self):
+		# Eager-import _koslenium_server so its module is cached in sys.modules.
+		# Without this, the dynamic tool reloader may re-execute it, resetting
+		# _server_state and orphaning the background server process.
+		import tools._koslenium_server
+
+		# Eager start koslenium server in background (daemon thread, non-blocking)
+		self._start_koslenium_server_async()
+
+	#
+
+	def _get_backend(self):
+		&quot;&quot;&quot;Lazily return the LLM backend, re-creating it if AI_BACKEND changed
+		(e.g. via !BACKEND or !SET AI_BACKEND at runtime).&quot;&quot;&quot;
+		from src.LLMBackends import get_backend
+		requested = (self.Options.get(&#x27;AI_BACKEND&#x27;) or &#x27;ollama&#x27;).lower()
+		if self.hBackend is None or self.hBackend.name != requested:
+			self.hBackend = get_backend(self.Options)
+		return self.hBackend
+
+	#
+
+	def Init(self):
+		#
+		# Per-project state: when working_dir differs from framework,
+		# store state.aiia in the project dir for isolated state.
+		working_dir = self.Options.get(&#x27;working_dir&#x27;)
+		framework_dir = self.Options.get(&#x27;path&#x27;, &#x27;&#x27;).rstrip(&#x27;/&#x27;)
+		if working_dir and working_dir != framework_dir:
+			fname = os.path.basename(self.Options.get(&#x27;AI_FILE_STATE&#x27;, &#x27;&#x27;))
+			self.Options[&#x27;AI_FILE_STATE&#x27;] = &quot;{}/{}&quot;.format(working_dir, fname)
+		#
+		# Compute a stable hash for history filenames
+		# so different projects never collide in the shared root history dir.
+		hp = &quot;{}/history&quot;.format(self.Options.get(&#x27;path&#x27;, &#x27;&#x27;))
+		self.Options[&#x27;AI_SESS_PREFIX&#x27;] = crc32b(os.path.abspath(hp))[:8]
+		# Per-project background.log
+		_project_dir = working_dir if working_dir and working_dir != framework_dir else framework_dir
+		self.Options[&#x27;BACKGROUND_LOG&#x27;] = &quot;{}/background.log&quot;.format(_project_dir)
+		#
+		self.hPP.GetSessionId()
+		self.hPP.UpdateFileNames()
+		#
+		self.hTMR = TimerManager(self)
+		#
+		self.Options[&#x27;handle_tools&#x27;]  = {}
+		self.Options[&#x27;current_tools&#x27;] = []
+		self.Options[&#x27;AI_ROW_ID&#x27;]     = 0
+		self._consumed_tips = set()
+		
+		# Clear caches on fresh session (not continue)
+		if not self.Options.get(&#x27;CONTINUE&#x27;):
+			self.hTM.clear_all_caches()
+		
+		# Handle -c / --continue flag
+		if self.Options.get(&#x27;CONTINUE&#x27;):
+			self._load_continue_session()
+		self.bg_log(&quot;Session started, sess_id={}, mode={}, model={}&quot;.format(
+			self.Options.get(&#x27;AI_SESS_ID&#x27;, &#x27;?&#x27;),
+			self.Options.get(&#x27;MODE&#x27;, &#x27;?&#x27;),
+			self.Options.get(&#x27;AI_MODEL&#x27;, &#x27;?&#x27;)))
+
+	#
+
+	def _start_koslenium_server_async(self):
+		&quot;&quot;&quot;Eager-start the koslenium server in a background daemon thread.&quot;&quot;&quot;
+		def _start():
+			try:
+				from tools._koslenium_server import start_background
+				start_background(browser=False, wait=True)
+			except Exception as e:
+				self.hLG.echo(&quot;koslenium server background start: {}&quot;.format(e), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;yellow&#x27;})
+		t = threading.Thread(target=_start, daemon=True)
+		t.start()
+		self.bg_log(&quot;Koslenium server thread started&quot;)
+
+	#
+
+	def Response(self,role=&#x27;user&#x27;,opts=None):
+		if opts is None:
+			opts = {}
+		#
+		opt_content       = opts.get(&#x27;content&#x27;, &#x27;&#x27;)
+		opt_thinking      = opts.get(&#x27;thinking&#x27;)
+		opt_name          = opts.get(&#x27;name&#x27;)
+		opt_parse         = opts.get(&#x27;parse&#x27;, False)
+		opt_return_object = opts.get(&#x27;return_object&#x27;, False)
+		opt_log_options   = opts.get(&#x27;log_options&#x27;, {&#x27;color&#x27;:True})
+		opt_skip_history  = opts.get(&#x27;skip_history&#x27;, False)
+		opt_images        = opts.get(&#x27;images&#x27;)
+		opt_image_refs    = opts.get(&#x27;image_refs&#x27;)
+
+		# Print response
+		# Generate response object
+		obj = self._build_response_obj(role, opt_content, opt_thinking, opt_name, opt_images, opt_image_refs)
+
+		# Embed token counts in the message (before writing to disk)
+		if role == &#x27;assistant&#x27;:
+			self._embed_token_counts(obj, opts)
+
+		#
+		if opt_return_object:
+			return obj
+		# Write history here. (similar to save memory just here we save all chat history)
+		self._persist_response(obj, opt_skip_history)
+		return True
+
+	#
+
+	def _build_response_obj(self, role, opt_content, opt_thinking, opt_name, opt_images, opt_image_refs):
+		&quot;&quot;&quot;Generate the response message object with session/row/timestamp fields.&quot;&quot;&quot;
+		obj = {
+			&#x27;role&#x27;     :role,
+			&#x27;content&#x27;  :opt_content,
+			#
+			&#x27;sessionId&#x27;:self.Options[&#x27;AI_SESS_ID&#x27;],
+			&#x27;rowId&#x27;    :self.Options[&#x27;AI_ROW_ID&#x27;],
+			&#x27;timestamp&#x27;:time.time(),
+			&#x27;date&#x27;     :&quot;{}&quot;.format(date.today()),
+		}
+		# append thinking
+		if opt_thinking != None:
+			obj[&#x27;thinking&#x27;] = opt_thinking
+		#
+		if opt_name != None:
+			obj[&quot;name&quot;] = opt_name
+
+		# Append images (base64 strings for vision models)
+		if opt_images and self.Options.get(&#x27;AI_VISION_ENABLED&#x27;, True):
+			obj[&#x27;images&#x27;] = opt_images
+
+		# Lightweight image references (stored in history instead of base64)
+		if opt_image_refs and self.Options.get(&#x27;AI_VISION_ENABLED&#x27;, True):
+			obj[&#x27;image_refs&#x27;] = opt_image_refs
+		return obj
+
+	#
+
+	def _embed_token_counts(self, obj, opts):
+		&quot;&quot;&quot;Embed token counts in an assistant message and update the counters.&quot;&quot;&quot;
+		prompt_tokens = opts.get(&#x27;prompt_tokens&#x27;, 0)
+		response_tokens = opts.get(&#x27;response_tokens&#x27;, 0)
+		obj[&#x27;prompt_tokens&#x27;] = prompt_tokens
+		obj[&#x27;response_tokens&#x27;] = response_tokens
+		self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;] = prompt_tokens
+		self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;] = response_tokens
+		self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;] = self.Options.get(&#x27;NUM_PROMPT_TOKENS&#x27;, 0) + prompt_tokens
+		self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;] = self.Options.get(&#x27;NUM_RESPONSE_TOKENS&#x27;, 0) + response_tokens
+		self._write_state({
+			&#x27;NUM_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;],
+			&#x27;NUM_LAST_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;],
+		})
+		self.bg_log(&quot;AI response: {} prompt + {} response tokens (total: {} / {})&quot;.format(
+			prompt_tokens, response_tokens,
+			self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;], self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;]))
+
+	#
+
+	def _persist_response(self, obj, opt_skip_history):
+		&quot;&quot;&quot;Write history here. (similar to save memory just here we save all chat history)
+		Used messages are saved with SaveMemory()&quot;&quot;&quot;
+		# AI_FREEZE_HISTORY: skip every history append (disk + HISTORY.md + hHM.msgs)
+		# so the model keeps seeing the exact frozen context. Testing flag — flip
+		# back to 0 with !SET to resume normal history recording.
+		if self.Options.get(&#x27;AI_FREEZE_HISTORY&#x27;, 0):
+			return
+		if opt_skip_history==False:
+			history_path = &quot;{}/{}&quot;.format(&quot;{}/history&quot;.format(self.Options.get(&#x27;path&#x27;, &#x27;&#x27;)), self.Options[&#x27;AI_FILE_HISTORY&#x27;])
+			fwrite(history_path,&quot;{}\n&quot;.format(json.dumps(obj)),False)
+		# Save to HISTORY.md (working dir only)
+		working_dir = self.Options.get(&#x27;working_dir&#x27;)
+		PlanSaver.save_history(obj, working_dir)
+		# Append to chat history. (All data of session)
+		self.hHM.msgs.append( obj )
+
+	#
+
+	def bg_log(self, msg, level=&quot;INFO&quot;):
+		&quot;&quot;&quot;Write a timestamped line to background.log.&quot;&quot;&quot;
+		log_path = self.Options.get(&#x27;BACKGROUND_LOG&#x27;)
+		if not log_path:
+			return
+		try:
+			import datetime
+			ts = datetime.datetime.now().strftime(&#x27;%H:%M:%S&#x27;)
+			with open(log_path, &#x27;a&#x27;) as f:
+				f.write(&quot;[{}] {}: {}\n&quot;.format(ts, level, msg))
+		except Exception:
+			pass
+
+	#
+
+	def _project_tip_key(self):
+		&quot;&quot;&quot;Return a stable short key for the current project/working_dir, or None
+		when running in the framework directory with no project.&quot;&quot;&quot;
+		wd = self.Options.get(&#x27;working_dir&#x27;)
+		if not wd:
+			return None
+		import hashlib
+		return hashlib.md5(wd.encode(&#x27;utf-8&#x27;)).hexdigest()[:12]
+
+	#
+
+	def _save_clear_tip(self, archive_name, msg_count):
+		&quot;&quot;&quot;Save a tip recording that the session was cleared, with archive info.
+		Session-cleared tips are project-scoped so they don&#x27;t clutter other
+		projects&#x27; model contexts.&quot;&quot;&quot;
+		try:
+			sid = self.Options[&#x27;AI_SESS_ID&#x27;]
+			project_key = self._project_tip_key()
+			source = &#x27;model&#x27;
+			if project_key:
+				source = &#x27;model/p_{}&#x27;.format(project_key)
+			summary = (&quot;Session {} was cleared to free context. &quot;
+				&quot;{} messages archived to {}. &quot;
+				&quot;Use &lt;GetTip title=&#x27;session_{}_cleared&#x27;&gt; to retrieve this note.&quot;.format(
+					sid, msg_count, archive_name, sid))
+			self.hTM.save(&quot;session_{}_cleared&quot;.format(sid), source, [
+				{&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[Session {} archive: {} — {} messages]&quot;.format(
+					sid, archive_name, msg_count)}
+			])
+			self.hLG.echo(&quot;Saved clear tip: session_{}_cleared (project: {})&quot;.format(
+				sid, project_key or &#x27;none&#x27;),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;cyan&#x27;})
+		except Exception as e:
+			self.hLG.echo(&quot;Failed to save clear tip: {}&quot;.format(e),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;})</pre></details></div></section><section><div class="section-label">Functions (17)</div><div class="api-entry" id="func-__init__"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON __init__</h3><p class="doc">Dynamically import and instantiate a core module by name.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def __init__(self, Options):
+		#
+		self.opt_response_with = None # (optional) Defined function/method that is fired instead of print(...)
+		self.opt_response_done = None # (optional) To know that response is finished and can be used as print(..) as well
+		#
+		self.Options  = Options
+		self._normalize_working_dir()
+		self._init_modules()
+		self._init_state()
+		self._init_koslenium()
+
+	#
+	def _load_module(self, name, opts):
+		&quot;&quot;&quot;Dynamically import and instantiate a core module by name.&quot;&quot;&quot;
+		return initmodule(importmodule(name, True, {&#x27;path&#x27;: &#x27;src&#x27;}), name, opts)
+
+	#
+	def _normalize_working_dir(self):
+		# Normalize working_dir — if same as framework path, treat as None
+		# so PLAN.md / HISTORY.md don&#x27;t get saved in the framework directory
+		framework_dir = self.Options.get(&#x27;path&#x27;, &#x27;&#x27;).rstrip(&#x27;/&#x27;)
+		wd = self.Options.get(&#x27;working_dir&#x27;)
+		if wd and wd == framework_dir:
+			self.Options[&#x27;working_dir&#x27;] = None
+		# Defensive fallback: if working_dir is still None and CWD differs
+		# from framework_dir, set it to CWD. Catches edge cases where
+		# run.py&#x27;s setup didn&#x27;t set it (malformed aiia.json, stale Options
+		# on !UPDATE HANDLE / !NEW SESSION, override files, etc.).
+		if not self.Options.get(&#x27;working_dir&#x27;):
+			_cwd = os.getcwd()
+			if _cwd != framework_dir:
+				self.Options[&#x27;working_dir&#x27;] = _cwd
+
+	#
+	def _init_modules(self):
+		#self.cmds    = self.Commands(self)
+		self.cmds    = self._load_module(&quot;Commands&quot;, {&#x27;handle&#x27;: self,})
+		#
+		self.hLG     = self._load_module(&quot;Log&quot;, {&#x27;handle&#x27;: self, &#x27;debug&#x27;: self.Options[&#x27;DEBUG&#x27;]})
+		self.hTC     = self._load_module(&quot;ToolChooser&quot;, {&#x27;handle&#x27;: self,})
+		self.hTP     = self._load_module(&quot;ToolParser&quot;, {&#x27;logger&#x27;: None, &#x27;handle&#x27;: self,})
+		self.hPP     = self._load_module(&quot;Prepare&quot;, {&#x27;handle&#x27;: self,})
+		self.hHM     = self._load_module(&quot;HistoryManager&quot;, {&#x27;handle&#x27;: self, &#x27;quiet&#x27;: self.Options[&#x27;QUIET&#x27;], &#x27;path&#x27;: self.Options[&#x27;path&#x27;]})
+		self.hIM     = self._load_module(&quot;InstructManager&quot;, {&#x27;handle&#x27;: self,})
+		self.hTM     = self._load_module(&quot;TipManager&quot;, {&#x27;handle&#x27;: self,})
+		# LLM backend (ollama / vllm) — lazily resolved on first use
+		self.hBackend = None
+		# Add tools directory to sys.path for dynamic tool loading
+		tools_path = self.Options.get(&#x27;tools_path&#x27;, &#x27;&#x27;)
+		if tools_path and tools_path not in sys.path:
+			sys.path.append(tools_path.rstrip(&#x27;/&#x27;))
+
+		# Initialize path approver for project sandboxing
+		self.hPA = PathApprover(working_dir=self.Options.get(&#x27;working_dir&#x27;))
+		self.Options[&#x27;path_approver&#x27;] = self.hPA
+
+	#
+	def _init_state(self):
+		self.hPM     = PlanBase
+		self.tool_iteration = 0
+		self.tool_errors                = 0
+		self._last_failed_tool          = None
+		self._last_failed_tool_count    = 0
+		self._last_ai_had_tools        = False
+		self._iterations_since_nextTask = 0
+		self._pb_clean_counter = 0 # assistant responses since latest plan/build task anchor (AI_PLANBUILD_AUTOCLEAN)
+		self._consumed_tips = set()
+		self._last_response_hash = None
+		self._direct_tool_results = [] # results from direct user tool calls (no AI)
+		self.file_buffer_cache = {} # {fileName: full content} assembled from write tools (plan-gated)
+
+	#
+	def _init_koslenium(self):
+		# Eager-import _koslenium_server so its module is cached in sys.modules.
+		# Without this, the dynamic tool reloader may re-execute it, resetting
+		# _server_state and orphaning the background server process.
+		import tools._koslenium_server
+
+		# Eager start koslenium server in background (daemon thread, non-blocking)
+		self._start_koslenium_server_async()
+
+	#
+
+	def _get_backend(self):
+		&quot;&quot;&quot;Lazily return the LLM backend, re-creating it if AI_BACKEND changed
+		(e.g. via !BACKEND or !SET AI_BACKEND at runtime).&quot;&quot;&quot;
+		from src.LLMBackends import get_backend
+		requested = (self.Options.get(&#x27;AI_BACKEND&#x27;) or &#x27;ollama&#x27;).lower()
+		if self.hBackend is None or self.hBackend.name != requested:
+			self.hBackend = get_backend(self.Options)
+		return self.hBackend
+
+	#
+
+	def Init(self):
+		#
+		# Per-project state: when working_dir differs from framework,
+		# store state.aiia in the project dir for isolated state.
+		working_dir = self.Options.get(&#x27;working_dir&#x27;)
+		framework_dir = self.Options.get(&#x27;path&#x27;, &#x27;&#x27;).rstrip(&#x27;/&#x27;)
+		if working_dir and working_dir != framework_dir:
+			fname = os.path.basename(self.Options.get(&#x27;AI_FILE_STATE&#x27;, &#x27;&#x27;))
+			self.Options[&#x27;AI_FILE_STATE&#x27;] = &quot;{}/{}&quot;.format(working_dir, fname)
+		#
+		# Compute a stable hash for history filenames
+		# so different projects never collide in the shared root history dir.
+		hp = &quot;{}/history&quot;.format(self.Options.get(&#x27;path&#x27;, &#x27;&#x27;))
+		self.Options[&#x27;AI_SESS_PREFIX&#x27;] = crc32b(os.path.abspath(hp))[:8]
+		# Per-project background.log
+		_project_dir = working_dir if working_dir and working_dir != framework_dir else framework_dir
+		self.Options[&#x27;BACKGROUND_LOG&#x27;] = &quot;{}/background.log&quot;.format(_project_dir)
+		#
+		self.hPP.GetSessionId()
+		self.hPP.UpdateFileNames()
+		#
+		self.hTMR = TimerManager(self)
+		#
+		self.Options[&#x27;handle_tools&#x27;]  = {}
+		self.Options[&#x27;current_tools&#x27;] = []
+		self.Options[&#x27;AI_ROW_ID&#x27;]     = 0
+		self._consumed_tips = set()
+		
+		# Clear caches on fresh session (not continue)
+		if not self.Options.get(&#x27;CONTINUE&#x27;):
+			self.hTM.clear_all_caches()
+		
+		# Handle -c / --continue flag
+		if self.Options.get(&#x27;CONTINUE&#x27;):
+			self._load_continue_session()
+		self.bg_log(&quot;Session started, sess_id={}, mode={}, model={}&quot;.format(
+			self.Options.get(&#x27;AI_SESS_ID&#x27;, &#x27;?&#x27;),
+			self.Options.get(&#x27;MODE&#x27;, &#x27;?&#x27;),
+			self.Options.get(&#x27;AI_MODEL&#x27;, &#x27;?&#x27;)))
+
+	#
+
+	def _start_koslenium_server_async(self):
+		&quot;&quot;&quot;Eager-start the koslenium server in a background daemon thread.&quot;&quot;&quot;
+		def _start():
+			try:
+				from tools._koslenium_server import start_background
+				start_background(browser=False, wait=True)
+			except Exception as e:
+				self.hLG.echo(&quot;koslenium server background start: {}&quot;.format(e), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;yellow&#x27;})
+		t = threading.Thread(target=_start, daemon=True)
+		t.start()
+		self.bg_log(&quot;Koslenium server thread started&quot;)
+
+	#
+
+	def Response(self,role=&#x27;user&#x27;,opts=None):
+		if opts is None:
+			opts = {}
+		#
+		opt_content       = opts.get(&#x27;content&#x27;, &#x27;&#x27;)
+		opt_thinking      = opts.get(&#x27;thinking&#x27;)
+		opt_name          = opts.get(&#x27;name&#x27;)
+		opt_parse         = opts.get(&#x27;parse&#x27;, False)
+		opt_return_object = opts.get(&#x27;return_object&#x27;, False)
+		opt_log_options   = opts.get(&#x27;log_options&#x27;, {&#x27;color&#x27;:True})
+		opt_skip_history  = opts.get(&#x27;skip_history&#x27;, False)
+		opt_images        = opts.get(&#x27;images&#x27;)
+		opt_image_refs    = opts.get(&#x27;image_refs&#x27;)
+
+		# Print response
+		# Generate response object
+		obj = self._build_response_obj(role, opt_content, opt_thinking, opt_name, opt_images, opt_image_refs)
+
+		# Embed token counts in the message (before writing to disk)
+		if role == &#x27;assistant&#x27;:
+			self._embed_token_counts(obj, opts)
+
+		#
+		if opt_return_object:
+			return obj
+		# Write history here. (similar to save memory just here we save all chat history)
+		self._persist_response(obj, opt_skip_history)
+		return True
+
+	#
+
+	def _build_response_obj(self, role, opt_content, opt_thinking, opt_name, opt_images, opt_image_refs):
+		&quot;&quot;&quot;Generate the response message object with session/row/timestamp fields.&quot;&quot;&quot;
+		obj = {
+			&#x27;role&#x27;     :role,
+			&#x27;content&#x27;  :opt_content,
+			#
+			&#x27;sessionId&#x27;:self.Options[&#x27;AI_SESS_ID&#x27;],
+			&#x27;rowId&#x27;    :self.Options[&#x27;AI_ROW_ID&#x27;],
+			&#x27;timestamp&#x27;:time.time(),
+			&#x27;date&#x27;     :&quot;{}&quot;.format(date.today()),
+		}
+		# append thinking
+		if opt_thinking != None:
+			obj[&#x27;thinking&#x27;] = opt_thinking
+		#
+		if opt_name != None:
+			obj[&quot;name&quot;] = opt_name
+
+		# Append images (base64 strings for vision models)
+		if opt_images and self.Options.get(&#x27;AI_VISION_ENABLED&#x27;, True):
+			obj[&#x27;images&#x27;] = opt_images
+
+		# Lightweight image references (stored in history instead of base64)
+		if opt_image_refs and self.Options.get(&#x27;AI_VISION_ENABLED&#x27;, True):
+			obj[&#x27;image_refs&#x27;] = opt_image_refs
+		return obj
+
+	#
+
+	def _embed_token_counts(self, obj, opts):
+		&quot;&quot;&quot;Embed token counts in an assistant message and update the counters.&quot;&quot;&quot;
+		prompt_tokens = opts.get(&#x27;prompt_tokens&#x27;, 0)
+		response_tokens = opts.get(&#x27;response_tokens&#x27;, 0)
+		obj[&#x27;prompt_tokens&#x27;] = prompt_tokens
+		obj[&#x27;response_tokens&#x27;] = response_tokens
+		self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;] = prompt_tokens
+		self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;] = response_tokens
+		self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;] = self.Options.get(&#x27;NUM_PROMPT_TOKENS&#x27;, 0) + prompt_tokens
+		self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;] = self.Options.get(&#x27;NUM_RESPONSE_TOKENS&#x27;, 0) + response_tokens
+		self._write_state({
+			&#x27;NUM_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;],
+			&#x27;NUM_LAST_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;],
+		})
+		self.bg_log(&quot;AI response: {} prompt + {} response tokens (total: {} / {})&quot;.format(
+			prompt_tokens, response_tokens,
+			self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;], self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;]))
+
+	#
+
+	def _persist_response(self, obj, opt_skip_history):
+		&quot;&quot;&quot;Write history here. (similar to save memory just here we save all chat history)
+		Used messages are saved with SaveMemory()&quot;&quot;&quot;
+		# AI_FREEZE_HISTORY: skip every history append (disk + HISTORY.md + hHM.msgs)
+		# so the model keeps seeing the exact frozen context. Testing flag — flip
+		# back to 0 with !SET to resume normal history recording.
+		if self.Options.get(&#x27;AI_FREEZE_HISTORY&#x27;, 0):
+			return
+		if opt_skip_history==False:
+			history_path = &quot;{}/{}&quot;.format(&quot;{}/history&quot;.format(self.Options.get(&#x27;path&#x27;, &#x27;&#x27;)), self.Options[&#x27;AI_FILE_HISTORY&#x27;])
+			fwrite(history_path,&quot;{}\n&quot;.format(json.dumps(obj)),False)
+		# Save to HISTORY.md (working dir only)
+		working_dir = self.Options.get(&#x27;working_dir&#x27;)
+		PlanSaver.save_history(obj, working_dir)
+		# Append to chat history. (All data of session)
+		self.hHM.msgs.append( obj )
+
+	#
+
+	def bg_log(self, msg, level=&quot;INFO&quot;):
+		&quot;&quot;&quot;Write a timestamped line to background.log.&quot;&quot;&quot;
+		log_path = self.Options.get(&#x27;BACKGROUND_LOG&#x27;)
+		if not log_path:
+			return
+		try:
+			import datetime
+			ts = datetime.datetime.now().strftime(&#x27;%H:%M:%S&#x27;)
+			with open(log_path, &#x27;a&#x27;) as f:
+				f.write(&quot;[{}] {}: {}\n&quot;.format(ts, level, msg))
+		except Exception:
+			pass
+
+	#
+
+	def _project_tip_key(self):
+		&quot;&quot;&quot;Return a stable short key for the current project/working_dir, or None
+		when running in the framework directory with no project.&quot;&quot;&quot;
+		wd = self.Options.get(&#x27;working_dir&#x27;)
+		if not wd:
+			return None
+		import hashlib
+		return hashlib.md5(wd.encode(&#x27;utf-8&#x27;)).hexdigest()[:12]
+
+	#
+
+	def _save_clear_tip(self, archive_name, msg_count):
+		&quot;&quot;&quot;Save a tip recording that the session was cleared, with archive info.
+		Session-cleared tips are project-scoped so they don&#x27;t clutter other
+		projects&#x27; model contexts.&quot;&quot;&quot;
+		try:
+			sid = self.Options[&#x27;AI_SESS_ID&#x27;]
+			project_key = self._project_tip_key()
+			source = &#x27;model&#x27;
+			if project_key:
+				source = &#x27;model/p_{}&#x27;.format(project_key)
+			summary = (&quot;Session {} was cleared to free context. &quot;
+				&quot;{} messages archived to {}. &quot;
+				&quot;Use &lt;GetTip title=&#x27;session_{}_cleared&#x27;&gt; to retrieve this note.&quot;.format(
+					sid, msg_count, archive_name, sid))
+			self.hTM.save(&quot;session_{}_cleared&quot;.format(sid), source, [
+				{&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[Session {} archive: {} — {} messages]&quot;.format(
+					sid, archive_name, msg_count)}
+			])
+			self.hLG.echo(&quot;Saved clear tip: session_{}_cleared (project: {})&quot;.format(
+				sid, project_key or &#x27;none&#x27;),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;cyan&#x27;})
+		except Exception as e:
+			self.hLG.echo(&quot;Failed to save clear tip: {}&quot;.format(e),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;})</pre></details></div>
+<div class="api-entry" id="func-_load_module"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _load_module</h3><p class="doc">Dynamically import and instantiate a core module by name.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _load_module(self, name, opts):
+		&quot;&quot;&quot;Dynamically import and instantiate a core module by name.&quot;&quot;&quot;
+		return initmodule(importmodule(name, True, {&#x27;path&#x27;: &#x27;src&#x27;}), name, opts)
+
+	#
+	def _normalize_working_dir(self):
+		# Normalize working_dir — if same as framework path, treat as None
+		# so PLAN.md / HISTORY.md don&#x27;t get saved in the framework directory
+		framework_dir = self.Options.get(&#x27;path&#x27;, &#x27;&#x27;).rstrip(&#x27;/&#x27;)
+		wd = self.Options.get(&#x27;working_dir&#x27;)
+		if wd and wd == framework_dir:
+			self.Options[&#x27;working_dir&#x27;] = None
+		# Defensive fallback: if working_dir is still None and CWD differs
+		# from framework_dir, set it to CWD. Catches edge cases where
+		# run.py&#x27;s setup didn&#x27;t set it (malformed aiia.json, stale Options
+		# on !UPDATE HANDLE / !NEW SESSION, override files, etc.).
+		if not self.Options.get(&#x27;working_dir&#x27;):
+			_cwd = os.getcwd()
+			if _cwd != framework_dir:
+				self.Options[&#x27;working_dir&#x27;] = _cwd
+
+	#
+	def _init_modules(self):
+		#self.cmds    = self.Commands(self)
+		self.cmds    = self._load_module(&quot;Commands&quot;, {&#x27;handle&#x27;: self,})
+		#
+		self.hLG     = self._load_module(&quot;Log&quot;, {&#x27;handle&#x27;: self, &#x27;debug&#x27;: self.Options[&#x27;DEBUG&#x27;]})
+		self.hTC     = self._load_module(&quot;ToolChooser&quot;, {&#x27;handle&#x27;: self,})
+		self.hTP     = self._load_module(&quot;ToolParser&quot;, {&#x27;logger&#x27;: None, &#x27;handle&#x27;: self,})
+		self.hPP     = self._load_module(&quot;Prepare&quot;, {&#x27;handle&#x27;: self,})
+		self.hHM     = self._load_module(&quot;HistoryManager&quot;, {&#x27;handle&#x27;: self, &#x27;quiet&#x27;: self.Options[&#x27;QUIET&#x27;], &#x27;path&#x27;: self.Options[&#x27;path&#x27;]})
+		self.hIM     = self._load_module(&quot;InstructManager&quot;, {&#x27;handle&#x27;: self,})
+		self.hTM     = self._load_module(&quot;TipManager&quot;, {&#x27;handle&#x27;: self,})
+		# LLM backend (ollama / vllm) — lazily resolved on first use
+		self.hBackend = None
+		# Add tools directory to sys.path for dynamic tool loading
+		tools_path = self.Options.get(&#x27;tools_path&#x27;, &#x27;&#x27;)
+		if tools_path and tools_path not in sys.path:
+			sys.path.append(tools_path.rstrip(&#x27;/&#x27;))
+
+		# Initialize path approver for project sandboxing
+		self.hPA = PathApprover(working_dir=self.Options.get(&#x27;working_dir&#x27;))
+		self.Options[&#x27;path_approver&#x27;] = self.hPA
+
+	#
+	def _init_state(self):
+		self.hPM     = PlanBase
+		self.tool_iteration = 0
+		self.tool_errors                = 0
+		self._last_failed_tool          = None
+		self._last_failed_tool_count    = 0
+		self._last_ai_had_tools        = False
+		self._iterations_since_nextTask = 0
+		self._pb_clean_counter = 0 # assistant responses since latest plan/build task anchor (AI_PLANBUILD_AUTOCLEAN)
+		self._consumed_tips = set()
+		self._last_response_hash = None
+		self._direct_tool_results = [] # results from direct user tool calls (no AI)
+		self.file_buffer_cache = {} # {fileName: full content} assembled from write tools (plan-gated)
+
+	#
+	def _init_koslenium(self):
+		# Eager-import _koslenium_server so its module is cached in sys.modules.
+		# Without this, the dynamic tool reloader may re-execute it, resetting
+		# _server_state and orphaning the background server process.
+		import tools._koslenium_server
+
+		# Eager start koslenium server in background (daemon thread, non-blocking)
+		self._start_koslenium_server_async()
+
+	#
+
+	def _get_backend(self):
+		&quot;&quot;&quot;Lazily return the LLM backend, re-creating it if AI_BACKEND changed
+		(e.g. via !BACKEND or !SET AI_BACKEND at runtime).&quot;&quot;&quot;
+		from src.LLMBackends import get_backend
+		requested = (self.Options.get(&#x27;AI_BACKEND&#x27;) or &#x27;ollama&#x27;).lower()
+		if self.hBackend is None or self.hBackend.name != requested:
+			self.hBackend = get_backend(self.Options)
+		return self.hBackend
+
+	#
+
+	def Init(self):
+		#
+		# Per-project state: when working_dir differs from framework,
+		# store state.aiia in the project dir for isolated state.
+		working_dir = self.Options.get(&#x27;working_dir&#x27;)
+		framework_dir = self.Options.get(&#x27;path&#x27;, &#x27;&#x27;).rstrip(&#x27;/&#x27;)
+		if working_dir and working_dir != framework_dir:
+			fname = os.path.basename(self.Options.get(&#x27;AI_FILE_STATE&#x27;, &#x27;&#x27;))
+			self.Options[&#x27;AI_FILE_STATE&#x27;] = &quot;{}/{}&quot;.format(working_dir, fname)
+		#
+		# Compute a stable hash for history filenames
+		# so different projects never collide in the shared root history dir.
+		hp = &quot;{}/history&quot;.format(self.Options.get(&#x27;path&#x27;, &#x27;&#x27;))
+		self.Options[&#x27;AI_SESS_PREFIX&#x27;] = crc32b(os.path.abspath(hp))[:8]
+		# Per-project background.log
+		_project_dir = working_dir if working_dir and working_dir != framework_dir else framework_dir
+		self.Options[&#x27;BACKGROUND_LOG&#x27;] = &quot;{}/background.log&quot;.format(_project_dir)
+		#
+		self.hPP.GetSessionId()
+		self.hPP.UpdateFileNames()
+		#
+		self.hTMR = TimerManager(self)
+		#
+		self.Options[&#x27;handle_tools&#x27;]  = {}
+		self.Options[&#x27;current_tools&#x27;] = []
+		self.Options[&#x27;AI_ROW_ID&#x27;]     = 0
+		self._consumed_tips = set()
+		
+		# Clear caches on fresh session (not continue)
+		if not self.Options.get(&#x27;CONTINUE&#x27;):
+			self.hTM.clear_all_caches()
+		
+		# Handle -c / --continue flag
+		if self.Options.get(&#x27;CONTINUE&#x27;):
+			self._load_continue_session()
+		self.bg_log(&quot;Session started, sess_id={}, mode={}, model={}&quot;.format(
+			self.Options.get(&#x27;AI_SESS_ID&#x27;, &#x27;?&#x27;),
+			self.Options.get(&#x27;MODE&#x27;, &#x27;?&#x27;),
+			self.Options.get(&#x27;AI_MODEL&#x27;, &#x27;?&#x27;)))
+
+	#
+
+	def _start_koslenium_server_async(self):
+		&quot;&quot;&quot;Eager-start the koslenium server in a background daemon thread.&quot;&quot;&quot;
+		def _start():
+			try:
+				from tools._koslenium_server import start_background
+				start_background(browser=False, wait=True)
+			except Exception as e:
+				self.hLG.echo(&quot;koslenium server background start: {}&quot;.format(e), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;yellow&#x27;})
+		t = threading.Thread(target=_start, daemon=True)
+		t.start()
+		self.bg_log(&quot;Koslenium server thread started&quot;)
+
+	#
+
+	def Response(self,role=&#x27;user&#x27;,opts=None):
+		if opts is None:
+			opts = {}
+		#
+		opt_content       = opts.get(&#x27;content&#x27;, &#x27;&#x27;)
+		opt_thinking      = opts.get(&#x27;thinking&#x27;)
+		opt_name          = opts.get(&#x27;name&#x27;)
+		opt_parse         = opts.get(&#x27;parse&#x27;, False)
+		opt_return_object = opts.get(&#x27;return_object&#x27;, False)
+		opt_log_options   = opts.get(&#x27;log_options&#x27;, {&#x27;color&#x27;:True})
+		opt_skip_history  = opts.get(&#x27;skip_history&#x27;, False)
+		opt_images        = opts.get(&#x27;images&#x27;)
+		opt_image_refs    = opts.get(&#x27;image_refs&#x27;)
+
+		# Print response
+		# Generate response object
+		obj = self._build_response_obj(role, opt_content, opt_thinking, opt_name, opt_images, opt_image_refs)
+
+		# Embed token counts in the message (before writing to disk)
+		if role == &#x27;assistant&#x27;:
+			self._embed_token_counts(obj, opts)
+
+		#
+		if opt_return_object:
+			return obj
+		# Write history here. (similar to save memory just here we save all chat history)
+		self._persist_response(obj, opt_skip_history)
+		return True
+
+	#
+
+	def _build_response_obj(self, role, opt_content, opt_thinking, opt_name, opt_images, opt_image_refs):
+		&quot;&quot;&quot;Generate the response message object with session/row/timestamp fields.&quot;&quot;&quot;
+		obj = {
+			&#x27;role&#x27;     :role,
+			&#x27;content&#x27;  :opt_content,
+			#
+			&#x27;sessionId&#x27;:self.Options[&#x27;AI_SESS_ID&#x27;],
+			&#x27;rowId&#x27;    :self.Options[&#x27;AI_ROW_ID&#x27;],
+			&#x27;timestamp&#x27;:time.time(),
+			&#x27;date&#x27;     :&quot;{}&quot;.format(date.today()),
+		}
+		# append thinking
+		if opt_thinking != None:
+			obj[&#x27;thinking&#x27;] = opt_thinking
+		#
+		if opt_name != None:
+			obj[&quot;name&quot;] = opt_name
+
+		# Append images (base64 strings for vision models)
+		if opt_images and self.Options.get(&#x27;AI_VISION_ENABLED&#x27;, True):
+			obj[&#x27;images&#x27;] = opt_images
+
+		# Lightweight image references (stored in history instead of base64)
+		if opt_image_refs and self.Options.get(&#x27;AI_VISION_ENABLED&#x27;, True):
+			obj[&#x27;image_refs&#x27;] = opt_image_refs
+		return obj
+
+	#
+
+	def _embed_token_counts(self, obj, opts):
+		&quot;&quot;&quot;Embed token counts in an assistant message and update the counters.&quot;&quot;&quot;
+		prompt_tokens = opts.get(&#x27;prompt_tokens&#x27;, 0)
+		response_tokens = opts.get(&#x27;response_tokens&#x27;, 0)
+		obj[&#x27;prompt_tokens&#x27;] = prompt_tokens
+		obj[&#x27;response_tokens&#x27;] = response_tokens
+		self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;] = prompt_tokens
+		self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;] = response_tokens
+		self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;] = self.Options.get(&#x27;NUM_PROMPT_TOKENS&#x27;, 0) + prompt_tokens
+		self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;] = self.Options.get(&#x27;NUM_RESPONSE_TOKENS&#x27;, 0) + response_tokens
+		self._write_state({
+			&#x27;NUM_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;],
+			&#x27;NUM_LAST_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;],
+		})
+		self.bg_log(&quot;AI response: {} prompt + {} response tokens (total: {} / {})&quot;.format(
+			prompt_tokens, response_tokens,
+			self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;], self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;]))
+
+	#
+
+	def _persist_response(self, obj, opt_skip_history):
+		&quot;&quot;&quot;Write history here. (similar to save memory just here we save all chat history)
+		Used messages are saved with SaveMemory()&quot;&quot;&quot;
+		# AI_FREEZE_HISTORY: skip every history append (disk + HISTORY.md + hHM.msgs)
+		# so the model keeps seeing the exact frozen context. Testing flag — flip
+		# back to 0 with !SET to resume normal history recording.
+		if self.Options.get(&#x27;AI_FREEZE_HISTORY&#x27;, 0):
+			return
+		if opt_skip_history==False:
+			history_path = &quot;{}/{}&quot;.format(&quot;{}/history&quot;.format(self.Options.get(&#x27;path&#x27;, &#x27;&#x27;)), self.Options[&#x27;AI_FILE_HISTORY&#x27;])
+			fwrite(history_path,&quot;{}\n&quot;.format(json.dumps(obj)),False)
+		# Save to HISTORY.md (working dir only)
+		working_dir = self.Options.get(&#x27;working_dir&#x27;)
+		PlanSaver.save_history(obj, working_dir)
+		# Append to chat history. (All data of session)
+		self.hHM.msgs.append( obj )
+
+	#
+
+	def bg_log(self, msg, level=&quot;INFO&quot;):
+		&quot;&quot;&quot;Write a timestamped line to background.log.&quot;&quot;&quot;
+		log_path = self.Options.get(&#x27;BACKGROUND_LOG&#x27;)
+		if not log_path:
+			return
+		try:
+			import datetime
+			ts = datetime.datetime.now().strftime(&#x27;%H:%M:%S&#x27;)
+			with open(log_path, &#x27;a&#x27;) as f:
+				f.write(&quot;[{}] {}: {}\n&quot;.format(ts, level, msg))
+		except Exception:
+			pass
+
+	#
+
+	def _project_tip_key(self):
+		&quot;&quot;&quot;Return a stable short key for the current project/working_dir, or None
+		when running in the framework directory with no project.&quot;&quot;&quot;
+		wd = self.Options.get(&#x27;working_dir&#x27;)
+		if not wd:
+			return None
+		import hashlib
+		return hashlib.md5(wd.encode(&#x27;utf-8&#x27;)).hexdigest()[:12]
+
+	#
+
+	def _save_clear_tip(self, archive_name, msg_count):
+		&quot;&quot;&quot;Save a tip recording that the session was cleared, with archive info.
+		Session-cleared tips are project-scoped so they don&#x27;t clutter other
+		projects&#x27; model contexts.&quot;&quot;&quot;
+		try:
+			sid = self.Options[&#x27;AI_SESS_ID&#x27;]
+			project_key = self._project_tip_key()
+			source = &#x27;model&#x27;
+			if project_key:
+				source = &#x27;model/p_{}&#x27;.format(project_key)
+			summary = (&quot;Session {} was cleared to free context. &quot;
+				&quot;{} messages archived to {}. &quot;
+				&quot;Use &lt;GetTip title=&#x27;session_{}_cleared&#x27;&gt; to retrieve this note.&quot;.format(
+					sid, msg_count, archive_name, sid))
+			self.hTM.save(&quot;session_{}_cleared&quot;.format(sid), source, [
+				{&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[Session {} archive: {} — {} messages]&quot;.format(
+					sid, archive_name, msg_count)}
+			])
+			self.hLG.echo(&quot;Saved clear tip: session_{}_cleared (project: {})&quot;.format(
+				sid, project_key or &#x27;none&#x27;),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;cyan&#x27;})
+		except Exception as e:
+			self.hLG.echo(&quot;Failed to save clear tip: {}&quot;.format(e),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;})</pre></details></div>
+<div class="api-entry" id="func-_normalize_working_dir"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _normalize_working_dir</h3><p class="doc">Lazily return the LLM backend, re-creating it if AI_BACKEND changed
+		(e.g. via !BACKEND or !SET AI_BACKEND at runtime).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _normalize_working_dir(self):
+		# Normalize working_dir — if same as framework path, treat as None
+		# so PLAN.md / HISTORY.md don&#x27;t get saved in the framework directory
+		framework_dir = self.Options.get(&#x27;path&#x27;, &#x27;&#x27;).rstrip(&#x27;/&#x27;)
+		wd = self.Options.get(&#x27;working_dir&#x27;)
+		if wd and wd == framework_dir:
+			self.Options[&#x27;working_dir&#x27;] = None
+		# Defensive fallback: if working_dir is still None and CWD differs
+		# from framework_dir, set it to CWD. Catches edge cases where
+		# run.py&#x27;s setup didn&#x27;t set it (malformed aiia.json, stale Options
+		# on !UPDATE HANDLE / !NEW SESSION, override files, etc.).
+		if not self.Options.get(&#x27;working_dir&#x27;):
+			_cwd = os.getcwd()
+			if _cwd != framework_dir:
+				self.Options[&#x27;working_dir&#x27;] = _cwd
+
+	#
+	def _init_modules(self):
+		#self.cmds    = self.Commands(self)
+		self.cmds    = self._load_module(&quot;Commands&quot;, {&#x27;handle&#x27;: self,})
+		#
+		self.hLG     = self._load_module(&quot;Log&quot;, {&#x27;handle&#x27;: self, &#x27;debug&#x27;: self.Options[&#x27;DEBUG&#x27;]})
+		self.hTC     = self._load_module(&quot;ToolChooser&quot;, {&#x27;handle&#x27;: self,})
+		self.hTP     = self._load_module(&quot;ToolParser&quot;, {&#x27;logger&#x27;: None, &#x27;handle&#x27;: self,})
+		self.hPP     = self._load_module(&quot;Prepare&quot;, {&#x27;handle&#x27;: self,})
+		self.hHM     = self._load_module(&quot;HistoryManager&quot;, {&#x27;handle&#x27;: self, &#x27;quiet&#x27;: self.Options[&#x27;QUIET&#x27;], &#x27;path&#x27;: self.Options[&#x27;path&#x27;]})
+		self.hIM     = self._load_module(&quot;InstructManager&quot;, {&#x27;handle&#x27;: self,})
+		self.hTM     = self._load_module(&quot;TipManager&quot;, {&#x27;handle&#x27;: self,})
+		# LLM backend (ollama / vllm) — lazily resolved on first use
+		self.hBackend = None
+		# Add tools directory to sys.path for dynamic tool loading
+		tools_path = self.Options.get(&#x27;tools_path&#x27;, &#x27;&#x27;)
+		if tools_path and tools_path not in sys.path:
+			sys.path.append(tools_path.rstrip(&#x27;/&#x27;))
+
+		# Initialize path approver for project sandboxing
+		self.hPA = PathApprover(working_dir=self.Options.get(&#x27;working_dir&#x27;))
+		self.Options[&#x27;path_approver&#x27;] = self.hPA
+
+	#
+	def _init_state(self):
+		self.hPM     = PlanBase
+		self.tool_iteration = 0
+		self.tool_errors                = 0
+		self._last_failed_tool          = None
+		self._last_failed_tool_count    = 0
+		self._last_ai_had_tools        = False
+		self._iterations_since_nextTask = 0
+		self._pb_clean_counter = 0 # assistant responses since latest plan/build task anchor (AI_PLANBUILD_AUTOCLEAN)
+		self._consumed_tips = set()
+		self._last_response_hash = None
+		self._direct_tool_results = [] # results from direct user tool calls (no AI)
+		self.file_buffer_cache = {} # {fileName: full content} assembled from write tools (plan-gated)
+
+	#
+	def _init_koslenium(self):
+		# Eager-import _koslenium_server so its module is cached in sys.modules.
+		# Without this, the dynamic tool reloader may re-execute it, resetting
+		# _server_state and orphaning the background server process.
+		import tools._koslenium_server
+
+		# Eager start koslenium server in background (daemon thread, non-blocking)
+		self._start_koslenium_server_async()
+
+	#
+
+	def _get_backend(self):
+		&quot;&quot;&quot;Lazily return the LLM backend, re-creating it if AI_BACKEND changed
+		(e.g. via !BACKEND or !SET AI_BACKEND at runtime).&quot;&quot;&quot;
+		from src.LLMBackends import get_backend
+		requested = (self.Options.get(&#x27;AI_BACKEND&#x27;) or &#x27;ollama&#x27;).lower()
+		if self.hBackend is None or self.hBackend.name != requested:
+			self.hBackend = get_backend(self.Options)
+		return self.hBackend
+
+	#
+
+	def Init(self):
+		#
+		# Per-project state: when working_dir differs from framework,
+		# store state.aiia in the project dir for isolated state.
+		working_dir = self.Options.get(&#x27;working_dir&#x27;)
+		framework_dir = self.Options.get(&#x27;path&#x27;, &#x27;&#x27;).rstrip(&#x27;/&#x27;)
+		if working_dir and working_dir != framework_dir:
+			fname = os.path.basename(self.Options.get(&#x27;AI_FILE_STATE&#x27;, &#x27;&#x27;))
+			self.Options[&#x27;AI_FILE_STATE&#x27;] = &quot;{}/{}&quot;.format(working_dir, fname)
+		#
+		# Compute a stable hash for history filenames
+		# so different projects never collide in the shared root history dir.
+		hp = &quot;{}/history&quot;.format(self.Options.get(&#x27;path&#x27;, &#x27;&#x27;))
+		self.Options[&#x27;AI_SESS_PREFIX&#x27;] = crc32b(os.path.abspath(hp))[:8]
+		# Per-project background.log
+		_project_dir = working_dir if working_dir and working_dir != framework_dir else framework_dir
+		self.Options[&#x27;BACKGROUND_LOG&#x27;] = &quot;{}/background.log&quot;.format(_project_dir)
+		#
+		self.hPP.GetSessionId()
+		self.hPP.UpdateFileNames()
+		#
+		self.hTMR = TimerManager(self)
+		#
+		self.Options[&#x27;handle_tools&#x27;]  = {}
+		self.Options[&#x27;current_tools&#x27;] = []
+		self.Options[&#x27;AI_ROW_ID&#x27;]     = 0
+		self._consumed_tips = set()
+		
+		# Clear caches on fresh session (not continue)
+		if not self.Options.get(&#x27;CONTINUE&#x27;):
+			self.hTM.clear_all_caches()
+		
+		# Handle -c / --continue flag
+		if self.Options.get(&#x27;CONTINUE&#x27;):
+			self._load_continue_session()
+		self.bg_log(&quot;Session started, sess_id={}, mode={}, model={}&quot;.format(
+			self.Options.get(&#x27;AI_SESS_ID&#x27;, &#x27;?&#x27;),
+			self.Options.get(&#x27;MODE&#x27;, &#x27;?&#x27;),
+			self.Options.get(&#x27;AI_MODEL&#x27;, &#x27;?&#x27;)))
+
+	#
+
+	def _start_koslenium_server_async(self):
+		&quot;&quot;&quot;Eager-start the koslenium server in a background daemon thread.&quot;&quot;&quot;
+		def _start():
+			try:
+				from tools._koslenium_server import start_background
+				start_background(browser=False, wait=True)
+			except Exception as e:
+				self.hLG.echo(&quot;koslenium server background start: {}&quot;.format(e), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;yellow&#x27;})
+		t = threading.Thread(target=_start, daemon=True)
+		t.start()
+		self.bg_log(&quot;Koslenium server thread started&quot;)
+
+	#
+
+	def Response(self,role=&#x27;user&#x27;,opts=None):
+		if opts is None:
+			opts = {}
+		#
+		opt_content       = opts.get(&#x27;content&#x27;, &#x27;&#x27;)
+		opt_thinking      = opts.get(&#x27;thinking&#x27;)
+		opt_name          = opts.get(&#x27;name&#x27;)
+		opt_parse         = opts.get(&#x27;parse&#x27;, False)
+		opt_return_object = opts.get(&#x27;return_object&#x27;, False)
+		opt_log_options   = opts.get(&#x27;log_options&#x27;, {&#x27;color&#x27;:True})
+		opt_skip_history  = opts.get(&#x27;skip_history&#x27;, False)
+		opt_images        = opts.get(&#x27;images&#x27;)
+		opt_image_refs    = opts.get(&#x27;image_refs&#x27;)
+
+		# Print response
+		# Generate response object
+		obj = self._build_response_obj(role, opt_content, opt_thinking, opt_name, opt_images, opt_image_refs)
+
+		# Embed token counts in the message (before writing to disk)
+		if role == &#x27;assistant&#x27;:
+			self._embed_token_counts(obj, opts)
+
+		#
+		if opt_return_object:
+			return obj
+		# Write history here. (similar to save memory just here we save all chat history)
+		self._persist_response(obj, opt_skip_history)
+		return True
+
+	#
+
+	def _build_response_obj(self, role, opt_content, opt_thinking, opt_name, opt_images, opt_image_refs):
+		&quot;&quot;&quot;Generate the response message object with session/row/timestamp fields.&quot;&quot;&quot;
+		obj = {
+			&#x27;role&#x27;     :role,
+			&#x27;content&#x27;  :opt_content,
+			#
+			&#x27;sessionId&#x27;:self.Options[&#x27;AI_SESS_ID&#x27;],
+			&#x27;rowId&#x27;    :self.Options[&#x27;AI_ROW_ID&#x27;],
+			&#x27;timestamp&#x27;:time.time(),
+			&#x27;date&#x27;     :&quot;{}&quot;.format(date.today()),
+		}
+		# append thinking
+		if opt_thinking != None:
+			obj[&#x27;thinking&#x27;] = opt_thinking
+		#
+		if opt_name != None:
+			obj[&quot;name&quot;] = opt_name
+
+		# Append images (base64 strings for vision models)
+		if opt_images and self.Options.get(&#x27;AI_VISION_ENABLED&#x27;, True):
+			obj[&#x27;images&#x27;] = opt_images
+
+		# Lightweight image references (stored in history instead of base64)
+		if opt_image_refs and self.Options.get(&#x27;AI_VISION_ENABLED&#x27;, True):
+			obj[&#x27;image_refs&#x27;] = opt_image_refs
+		return obj
+
+	#
+
+	def _embed_token_counts(self, obj, opts):
+		&quot;&quot;&quot;Embed token counts in an assistant message and update the counters.&quot;&quot;&quot;
+		prompt_tokens = opts.get(&#x27;prompt_tokens&#x27;, 0)
+		response_tokens = opts.get(&#x27;response_tokens&#x27;, 0)
+		obj[&#x27;prompt_tokens&#x27;] = prompt_tokens
+		obj[&#x27;response_tokens&#x27;] = response_tokens
+		self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;] = prompt_tokens
+		self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;] = response_tokens
+		self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;] = self.Options.get(&#x27;NUM_PROMPT_TOKENS&#x27;, 0) + prompt_tokens
+		self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;] = self.Options.get(&#x27;NUM_RESPONSE_TOKENS&#x27;, 0) + response_tokens
+		self._write_state({
+			&#x27;NUM_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;],
+			&#x27;NUM_LAST_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;],
+		})
+		self.bg_log(&quot;AI response: {} prompt + {} response tokens (total: {} / {})&quot;.format(
+			prompt_tokens, response_tokens,
+			self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;], self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;]))
+
+	#
+
+	def _persist_response(self, obj, opt_skip_history):
+		&quot;&quot;&quot;Write history here. (similar to save memory just here we save all chat history)
+		Used messages are saved with SaveMemory()&quot;&quot;&quot;
+		# AI_FREEZE_HISTORY: skip every history append (disk + HISTORY.md + hHM.msgs)
+		# so the model keeps seeing the exact frozen context. Testing flag — flip
+		# back to 0 with !SET to resume normal history recording.
+		if self.Options.get(&#x27;AI_FREEZE_HISTORY&#x27;, 0):
+			return
+		if opt_skip_history==False:
+			history_path = &quot;{}/{}&quot;.format(&quot;{}/history&quot;.format(self.Options.get(&#x27;path&#x27;, &#x27;&#x27;)), self.Options[&#x27;AI_FILE_HISTORY&#x27;])
+			fwrite(history_path,&quot;{}\n&quot;.format(json.dumps(obj)),False)
+		# Save to HISTORY.md (working dir only)
+		working_dir = self.Options.get(&#x27;working_dir&#x27;)
+		PlanSaver.save_history(obj, working_dir)
+		# Append to chat history. (All data of session)
+		self.hHM.msgs.append( obj )
+
+	#
+
+	def bg_log(self, msg, level=&quot;INFO&quot;):
+		&quot;&quot;&quot;Write a timestamped line to background.log.&quot;&quot;&quot;
+		log_path = self.Options.get(&#x27;BACKGROUND_LOG&#x27;)
+		if not log_path:
+			return
+		try:
+			import datetime
+			ts = datetime.datetime.now().strftime(&#x27;%H:%M:%S&#x27;)
+			with open(log_path, &#x27;a&#x27;) as f:
+				f.write(&quot;[{}] {}: {}\n&quot;.format(ts, level, msg))
+		except Exception:
+			pass
+
+	#
+
+	def _project_tip_key(self):
+		&quot;&quot;&quot;Return a stable short key for the current project/working_dir, or None
+		when running in the framework directory with no project.&quot;&quot;&quot;
+		wd = self.Options.get(&#x27;working_dir&#x27;)
+		if not wd:
+			return None
+		import hashlib
+		return hashlib.md5(wd.encode(&#x27;utf-8&#x27;)).hexdigest()[:12]
+
+	#
+
+	def _save_clear_tip(self, archive_name, msg_count):
+		&quot;&quot;&quot;Save a tip recording that the session was cleared, with archive info.
+		Session-cleared tips are project-scoped so they don&#x27;t clutter other
+		projects&#x27; model contexts.&quot;&quot;&quot;
+		try:
+			sid = self.Options[&#x27;AI_SESS_ID&#x27;]
+			project_key = self._project_tip_key()
+			source = &#x27;model&#x27;
+			if project_key:
+				source = &#x27;model/p_{}&#x27;.format(project_key)
+			summary = (&quot;Session {} was cleared to free context. &quot;
+				&quot;{} messages archived to {}. &quot;
+				&quot;Use &lt;GetTip title=&#x27;session_{}_cleared&#x27;&gt; to retrieve this note.&quot;.format(
+					sid, msg_count, archive_name, sid))
+			self.hTM.save(&quot;session_{}_cleared&quot;.format(sid), source, [
+				{&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[Session {} archive: {} — {} messages]&quot;.format(
+					sid, archive_name, msg_count)}
+			])
+			self.hLG.echo(&quot;Saved clear tip: session_{}_cleared (project: {})&quot;.format(
+				sid, project_key or &#x27;none&#x27;),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;cyan&#x27;})
+		except Exception as e:
+			self.hLG.echo(&quot;Failed to save clear tip: {}&quot;.format(e),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;})</pre></details></div>
+<div class="api-entry" id="func-_init_modules"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _init_modules</h3><p class="doc">Lazily return the LLM backend, re-creating it if AI_BACKEND changed
+		(e.g. via !BACKEND or !SET AI_BACKEND at runtime).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _init_modules(self):
+		#self.cmds    = self.Commands(self)
+		self.cmds    = self._load_module(&quot;Commands&quot;, {&#x27;handle&#x27;: self,})
+		#
+		self.hLG     = self._load_module(&quot;Log&quot;, {&#x27;handle&#x27;: self, &#x27;debug&#x27;: self.Options[&#x27;DEBUG&#x27;]})
+		self.hTC     = self._load_module(&quot;ToolChooser&quot;, {&#x27;handle&#x27;: self,})
+		self.hTP     = self._load_module(&quot;ToolParser&quot;, {&#x27;logger&#x27;: None, &#x27;handle&#x27;: self,})
+		self.hPP     = self._load_module(&quot;Prepare&quot;, {&#x27;handle&#x27;: self,})
+		self.hHM     = self._load_module(&quot;HistoryManager&quot;, {&#x27;handle&#x27;: self, &#x27;quiet&#x27;: self.Options[&#x27;QUIET&#x27;], &#x27;path&#x27;: self.Options[&#x27;path&#x27;]})
+		self.hIM     = self._load_module(&quot;InstructManager&quot;, {&#x27;handle&#x27;: self,})
+		self.hTM     = self._load_module(&quot;TipManager&quot;, {&#x27;handle&#x27;: self,})
+		# LLM backend (ollama / vllm) — lazily resolved on first use
+		self.hBackend = None
+		# Add tools directory to sys.path for dynamic tool loading
+		tools_path = self.Options.get(&#x27;tools_path&#x27;, &#x27;&#x27;)
+		if tools_path and tools_path not in sys.path:
+			sys.path.append(tools_path.rstrip(&#x27;/&#x27;))
+
+		# Initialize path approver for project sandboxing
+		self.hPA = PathApprover(working_dir=self.Options.get(&#x27;working_dir&#x27;))
+		self.Options[&#x27;path_approver&#x27;] = self.hPA
+
+	#
+	def _init_state(self):
+		self.hPM     = PlanBase
+		self.tool_iteration = 0
+		self.tool_errors                = 0
+		self._last_failed_tool          = None
+		self._last_failed_tool_count    = 0
+		self._last_ai_had_tools        = False
+		self._iterations_since_nextTask = 0
+		self._pb_clean_counter = 0 # assistant responses since latest plan/build task anchor (AI_PLANBUILD_AUTOCLEAN)
+		self._consumed_tips = set()
+		self._last_response_hash = None
+		self._direct_tool_results = [] # results from direct user tool calls (no AI)
+		self.file_buffer_cache = {} # {fileName: full content} assembled from write tools (plan-gated)
+
+	#
+	def _init_koslenium(self):
+		# Eager-import _koslenium_server so its module is cached in sys.modules.
+		# Without this, the dynamic tool reloader may re-execute it, resetting
+		# _server_state and orphaning the background server process.
+		import tools._koslenium_server
+
+		# Eager start koslenium server in background (daemon thread, non-blocking)
+		self._start_koslenium_server_async()
+
+	#
+
+	def _get_backend(self):
+		&quot;&quot;&quot;Lazily return the LLM backend, re-creating it if AI_BACKEND changed
+		(e.g. via !BACKEND or !SET AI_BACKEND at runtime).&quot;&quot;&quot;
+		from src.LLMBackends import get_backend
+		requested = (self.Options.get(&#x27;AI_BACKEND&#x27;) or &#x27;ollama&#x27;).lower()
+		if self.hBackend is None or self.hBackend.name != requested:
+			self.hBackend = get_backend(self.Options)
+		return self.hBackend
+
+	#
+
+	def Init(self):
+		#
+		# Per-project state: when working_dir differs from framework,
+		# store state.aiia in the project dir for isolated state.
+		working_dir = self.Options.get(&#x27;working_dir&#x27;)
+		framework_dir = self.Options.get(&#x27;path&#x27;, &#x27;&#x27;).rstrip(&#x27;/&#x27;)
+		if working_dir and working_dir != framework_dir:
+			fname = os.path.basename(self.Options.get(&#x27;AI_FILE_STATE&#x27;, &#x27;&#x27;))
+			self.Options[&#x27;AI_FILE_STATE&#x27;] = &quot;{}/{}&quot;.format(working_dir, fname)
+		#
+		# Compute a stable hash for history filenames
+		# so different projects never collide in the shared root history dir.
+		hp = &quot;{}/history&quot;.format(self.Options.get(&#x27;path&#x27;, &#x27;&#x27;))
+		self.Options[&#x27;AI_SESS_PREFIX&#x27;] = crc32b(os.path.abspath(hp))[:8]
+		# Per-project background.log
+		_project_dir = working_dir if working_dir and working_dir != framework_dir else framework_dir
+		self.Options[&#x27;BACKGROUND_LOG&#x27;] = &quot;{}/background.log&quot;.format(_project_dir)
+		#
+		self.hPP.GetSessionId()
+		self.hPP.UpdateFileNames()
+		#
+		self.hTMR = TimerManager(self)
+		#
+		self.Options[&#x27;handle_tools&#x27;]  = {}
+		self.Options[&#x27;current_tools&#x27;] = []
+		self.Options[&#x27;AI_ROW_ID&#x27;]     = 0
+		self._consumed_tips = set()
+		
+		# Clear caches on fresh session (not continue)
+		if not self.Options.get(&#x27;CONTINUE&#x27;):
+			self.hTM.clear_all_caches()
+		
+		# Handle -c / --continue flag
+		if self.Options.get(&#x27;CONTINUE&#x27;):
+			self._load_continue_session()
+		self.bg_log(&quot;Session started, sess_id={}, mode={}, model={}&quot;.format(
+			self.Options.get(&#x27;AI_SESS_ID&#x27;, &#x27;?&#x27;),
+			self.Options.get(&#x27;MODE&#x27;, &#x27;?&#x27;),
+			self.Options.get(&#x27;AI_MODEL&#x27;, &#x27;?&#x27;)))
+
+	#
+
+	def _start_koslenium_server_async(self):
+		&quot;&quot;&quot;Eager-start the koslenium server in a background daemon thread.&quot;&quot;&quot;
+		def _start():
+			try:
+				from tools._koslenium_server import start_background
+				start_background(browser=False, wait=True)
+			except Exception as e:
+				self.hLG.echo(&quot;koslenium server background start: {}&quot;.format(e), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;yellow&#x27;})
+		t = threading.Thread(target=_start, daemon=True)
+		t.start()
+		self.bg_log(&quot;Koslenium server thread started&quot;)
+
+	#
+
+	def Response(self,role=&#x27;user&#x27;,opts=None):
+		if opts is None:
+			opts = {}
+		#
+		opt_content       = opts.get(&#x27;content&#x27;, &#x27;&#x27;)
+		opt_thinking      = opts.get(&#x27;thinking&#x27;)
+		opt_name          = opts.get(&#x27;name&#x27;)
+		opt_parse         = opts.get(&#x27;parse&#x27;, False)
+		opt_return_object = opts.get(&#x27;return_object&#x27;, False)
+		opt_log_options   = opts.get(&#x27;log_options&#x27;, {&#x27;color&#x27;:True})
+		opt_skip_history  = opts.get(&#x27;skip_history&#x27;, False)
+		opt_images        = opts.get(&#x27;images&#x27;)
+		opt_image_refs    = opts.get(&#x27;image_refs&#x27;)
+
+		# Print response
+		# Generate response object
+		obj = self._build_response_obj(role, opt_content, opt_thinking, opt_name, opt_images, opt_image_refs)
+
+		# Embed token counts in the message (before writing to disk)
+		if role == &#x27;assistant&#x27;:
+			self._embed_token_counts(obj, opts)
+
+		#
+		if opt_return_object:
+			return obj
+		# Write history here. (similar to save memory just here we save all chat history)
+		self._persist_response(obj, opt_skip_history)
+		return True
+
+	#
+
+	def _build_response_obj(self, role, opt_content, opt_thinking, opt_name, opt_images, opt_image_refs):
+		&quot;&quot;&quot;Generate the response message object with session/row/timestamp fields.&quot;&quot;&quot;
+		obj = {
+			&#x27;role&#x27;     :role,
+			&#x27;content&#x27;  :opt_content,
+			#
+			&#x27;sessionId&#x27;:self.Options[&#x27;AI_SESS_ID&#x27;],
+			&#x27;rowId&#x27;    :self.Options[&#x27;AI_ROW_ID&#x27;],
+			&#x27;timestamp&#x27;:time.time(),
+			&#x27;date&#x27;     :&quot;{}&quot;.format(date.today()),
+		}
+		# append thinking
+		if opt_thinking != None:
+			obj[&#x27;thinking&#x27;] = opt_thinking
+		#
+		if opt_name != None:
+			obj[&quot;name&quot;] = opt_name
+
+		# Append images (base64 strings for vision models)
+		if opt_images and self.Options.get(&#x27;AI_VISION_ENABLED&#x27;, True):
+			obj[&#x27;images&#x27;] = opt_images
+
+		# Lightweight image references (stored in history instead of base64)
+		if opt_image_refs and self.Options.get(&#x27;AI_VISION_ENABLED&#x27;, True):
+			obj[&#x27;image_refs&#x27;] = opt_image_refs
+		return obj
+
+	#
+
+	def _embed_token_counts(self, obj, opts):
+		&quot;&quot;&quot;Embed token counts in an assistant message and update the counters.&quot;&quot;&quot;
+		prompt_tokens = opts.get(&#x27;prompt_tokens&#x27;, 0)
+		response_tokens = opts.get(&#x27;response_tokens&#x27;, 0)
+		obj[&#x27;prompt_tokens&#x27;] = prompt_tokens
+		obj[&#x27;response_tokens&#x27;] = response_tokens
+		self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;] = prompt_tokens
+		self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;] = response_tokens
+		self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;] = self.Options.get(&#x27;NUM_PROMPT_TOKENS&#x27;, 0) + prompt_tokens
+		self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;] = self.Options.get(&#x27;NUM_RESPONSE_TOKENS&#x27;, 0) + response_tokens
+		self._write_state({
+			&#x27;NUM_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;],
+			&#x27;NUM_LAST_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;],
+		})
+		self.bg_log(&quot;AI response: {} prompt + {} response tokens (total: {} / {})&quot;.format(
+			prompt_tokens, response_tokens,
+			self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;], self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;]))
+
+	#
+
+	def _persist_response(self, obj, opt_skip_history):
+		&quot;&quot;&quot;Write history here. (similar to save memory just here we save all chat history)
+		Used messages are saved with SaveMemory()&quot;&quot;&quot;
+		# AI_FREEZE_HISTORY: skip every history append (disk + HISTORY.md + hHM.msgs)
+		# so the model keeps seeing the exact frozen context. Testing flag — flip
+		# back to 0 with !SET to resume normal history recording.
+		if self.Options.get(&#x27;AI_FREEZE_HISTORY&#x27;, 0):
+			return
+		if opt_skip_history==False:
+			history_path = &quot;{}/{}&quot;.format(&quot;{}/history&quot;.format(self.Options.get(&#x27;path&#x27;, &#x27;&#x27;)), self.Options[&#x27;AI_FILE_HISTORY&#x27;])
+			fwrite(history_path,&quot;{}\n&quot;.format(json.dumps(obj)),False)
+		# Save to HISTORY.md (working dir only)
+		working_dir = self.Options.get(&#x27;working_dir&#x27;)
+		PlanSaver.save_history(obj, working_dir)
+		# Append to chat history. (All data of session)
+		self.hHM.msgs.append( obj )
+
+	#
+
+	def bg_log(self, msg, level=&quot;INFO&quot;):
+		&quot;&quot;&quot;Write a timestamped line to background.log.&quot;&quot;&quot;
+		log_path = self.Options.get(&#x27;BACKGROUND_LOG&#x27;)
+		if not log_path:
+			return
+		try:
+			import datetime
+			ts = datetime.datetime.now().strftime(&#x27;%H:%M:%S&#x27;)
+			with open(log_path, &#x27;a&#x27;) as f:
+				f.write(&quot;[{}] {}: {}\n&quot;.format(ts, level, msg))
+		except Exception:
+			pass
+
+	#
+
+	def _project_tip_key(self):
+		&quot;&quot;&quot;Return a stable short key for the current project/working_dir, or None
+		when running in the framework directory with no project.&quot;&quot;&quot;
+		wd = self.Options.get(&#x27;working_dir&#x27;)
+		if not wd:
+			return None
+		import hashlib
+		return hashlib.md5(wd.encode(&#x27;utf-8&#x27;)).hexdigest()[:12]
+
+	#
+
+	def _save_clear_tip(self, archive_name, msg_count):
+		&quot;&quot;&quot;Save a tip recording that the session was cleared, with archive info.
+		Session-cleared tips are project-scoped so they don&#x27;t clutter other
+		projects&#x27; model contexts.&quot;&quot;&quot;
+		try:
+			sid = self.Options[&#x27;AI_SESS_ID&#x27;]
+			project_key = self._project_tip_key()
+			source = &#x27;model&#x27;
+			if project_key:
+				source = &#x27;model/p_{}&#x27;.format(project_key)
+			summary = (&quot;Session {} was cleared to free context. &quot;
+				&quot;{} messages archived to {}. &quot;
+				&quot;Use &lt;GetTip title=&#x27;session_{}_cleared&#x27;&gt; to retrieve this note.&quot;.format(
+					sid, msg_count, archive_name, sid))
+			self.hTM.save(&quot;session_{}_cleared&quot;.format(sid), source, [
+				{&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[Session {} archive: {} — {} messages]&quot;.format(
+					sid, archive_name, msg_count)}
+			])
+			self.hLG.echo(&quot;Saved clear tip: session_{}_cleared (project: {})&quot;.format(
+				sid, project_key or &#x27;none&#x27;),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;cyan&#x27;})
+		except Exception as e:
+			self.hLG.echo(&quot;Failed to save clear tip: {}&quot;.format(e),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;})</pre></details></div>
+<div class="api-entry" id="func-_init_state"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _init_state</h3><p class="doc">Lazily return the LLM backend, re-creating it if AI_BACKEND changed
+		(e.g. via !BACKEND or !SET AI_BACKEND at runtime).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _init_state(self):
+		self.hPM     = PlanBase
+		self.tool_iteration = 0
+		self.tool_errors                = 0
+		self._last_failed_tool          = None
+		self._last_failed_tool_count    = 0
+		self._last_ai_had_tools        = False
+		self._iterations_since_nextTask = 0
+		self._pb_clean_counter = 0 # assistant responses since latest plan/build task anchor (AI_PLANBUILD_AUTOCLEAN)
+		self._consumed_tips = set()
+		self._last_response_hash = None
+		self._direct_tool_results = [] # results from direct user tool calls (no AI)
+		self.file_buffer_cache = {} # {fileName: full content} assembled from write tools (plan-gated)
+
+	#
+	def _init_koslenium(self):
+		# Eager-import _koslenium_server so its module is cached in sys.modules.
+		# Without this, the dynamic tool reloader may re-execute it, resetting
+		# _server_state and orphaning the background server process.
+		import tools._koslenium_server
+
+		# Eager start koslenium server in background (daemon thread, non-blocking)
+		self._start_koslenium_server_async()
+
+	#
+
+	def _get_backend(self):
+		&quot;&quot;&quot;Lazily return the LLM backend, re-creating it if AI_BACKEND changed
+		(e.g. via !BACKEND or !SET AI_BACKEND at runtime).&quot;&quot;&quot;
+		from src.LLMBackends import get_backend
+		requested = (self.Options.get(&#x27;AI_BACKEND&#x27;) or &#x27;ollama&#x27;).lower()
+		if self.hBackend is None or self.hBackend.name != requested:
+			self.hBackend = get_backend(self.Options)
+		return self.hBackend
+
+	#
+
+	def Init(self):
+		#
+		# Per-project state: when working_dir differs from framework,
+		# store state.aiia in the project dir for isolated state.
+		working_dir = self.Options.get(&#x27;working_dir&#x27;)
+		framework_dir = self.Options.get(&#x27;path&#x27;, &#x27;&#x27;).rstrip(&#x27;/&#x27;)
+		if working_dir and working_dir != framework_dir:
+			fname = os.path.basename(self.Options.get(&#x27;AI_FILE_STATE&#x27;, &#x27;&#x27;))
+			self.Options[&#x27;AI_FILE_STATE&#x27;] = &quot;{}/{}&quot;.format(working_dir, fname)
+		#
+		# Compute a stable hash for history filenames
+		# so different projects never collide in the shared root history dir.
+		hp = &quot;{}/history&quot;.format(self.Options.get(&#x27;path&#x27;, &#x27;&#x27;))
+		self.Options[&#x27;AI_SESS_PREFIX&#x27;] = crc32b(os.path.abspath(hp))[:8]
+		# Per-project background.log
+		_project_dir = working_dir if working_dir and working_dir != framework_dir else framework_dir
+		self.Options[&#x27;BACKGROUND_LOG&#x27;] = &quot;{}/background.log&quot;.format(_project_dir)
+		#
+		self.hPP.GetSessionId()
+		self.hPP.UpdateFileNames()
+		#
+		self.hTMR = TimerManager(self)
+		#
+		self.Options[&#x27;handle_tools&#x27;]  = {}
+		self.Options[&#x27;current_tools&#x27;] = []
+		self.Options[&#x27;AI_ROW_ID&#x27;]     = 0
+		self._consumed_tips = set()
+		
+		# Clear caches on fresh session (not continue)
+		if not self.Options.get(&#x27;CONTINUE&#x27;):
+			self.hTM.clear_all_caches()
+		
+		# Handle -c / --continue flag
+		if self.Options.get(&#x27;CONTINUE&#x27;):
+			self._load_continue_session()
+		self.bg_log(&quot;Session started, sess_id={}, mode={}, model={}&quot;.format(
+			self.Options.get(&#x27;AI_SESS_ID&#x27;, &#x27;?&#x27;),
+			self.Options.get(&#x27;MODE&#x27;, &#x27;?&#x27;),
+			self.Options.get(&#x27;AI_MODEL&#x27;, &#x27;?&#x27;)))
+
+	#
+
+	def _start_koslenium_server_async(self):
+		&quot;&quot;&quot;Eager-start the koslenium server in a background daemon thread.&quot;&quot;&quot;
+		def _start():
+			try:
+				from tools._koslenium_server import start_background
+				start_background(browser=False, wait=True)
+			except Exception as e:
+				self.hLG.echo(&quot;koslenium server background start: {}&quot;.format(e), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;yellow&#x27;})
+		t = threading.Thread(target=_start, daemon=True)
+		t.start()
+		self.bg_log(&quot;Koslenium server thread started&quot;)
+
+	#
+
+	def Response(self,role=&#x27;user&#x27;,opts=None):
+		if opts is None:
+			opts = {}
+		#
+		opt_content       = opts.get(&#x27;content&#x27;, &#x27;&#x27;)
+		opt_thinking      = opts.get(&#x27;thinking&#x27;)
+		opt_name          = opts.get(&#x27;name&#x27;)
+		opt_parse         = opts.get(&#x27;parse&#x27;, False)
+		opt_return_object = opts.get(&#x27;return_object&#x27;, False)
+		opt_log_options   = opts.get(&#x27;log_options&#x27;, {&#x27;color&#x27;:True})
+		opt_skip_history  = opts.get(&#x27;skip_history&#x27;, False)
+		opt_images        = opts.get(&#x27;images&#x27;)
+		opt_image_refs    = opts.get(&#x27;image_refs&#x27;)
+
+		# Print response
+		# Generate response object
+		obj = self._build_response_obj(role, opt_content, opt_thinking, opt_name, opt_images, opt_image_refs)
+
+		# Embed token counts in the message (before writing to disk)
+		if role == &#x27;assistant&#x27;:
+			self._embed_token_counts(obj, opts)
+
+		#
+		if opt_return_object:
+			return obj
+		# Write history here. (similar to save memory just here we save all chat history)
+		self._persist_response(obj, opt_skip_history)
+		return True
+
+	#
+
+	def _build_response_obj(self, role, opt_content, opt_thinking, opt_name, opt_images, opt_image_refs):
+		&quot;&quot;&quot;Generate the response message object with session/row/timestamp fields.&quot;&quot;&quot;
+		obj = {
+			&#x27;role&#x27;     :role,
+			&#x27;content&#x27;  :opt_content,
+			#
+			&#x27;sessionId&#x27;:self.Options[&#x27;AI_SESS_ID&#x27;],
+			&#x27;rowId&#x27;    :self.Options[&#x27;AI_ROW_ID&#x27;],
+			&#x27;timestamp&#x27;:time.time(),
+			&#x27;date&#x27;     :&quot;{}&quot;.format(date.today()),
+		}
+		# append thinking
+		if opt_thinking != None:
+			obj[&#x27;thinking&#x27;] = opt_thinking
+		#
+		if opt_name != None:
+			obj[&quot;name&quot;] = opt_name
+
+		# Append images (base64 strings for vision models)
+		if opt_images and self.Options.get(&#x27;AI_VISION_ENABLED&#x27;, True):
+			obj[&#x27;images&#x27;] = opt_images
+
+		# Lightweight image references (stored in history instead of base64)
+		if opt_image_refs and self.Options.get(&#x27;AI_VISION_ENABLED&#x27;, True):
+			obj[&#x27;image_refs&#x27;] = opt_image_refs
+		return obj
+
+	#
+
+	def _embed_token_counts(self, obj, opts):
+		&quot;&quot;&quot;Embed token counts in an assistant message and update the counters.&quot;&quot;&quot;
+		prompt_tokens = opts.get(&#x27;prompt_tokens&#x27;, 0)
+		response_tokens = opts.get(&#x27;response_tokens&#x27;, 0)
+		obj[&#x27;prompt_tokens&#x27;] = prompt_tokens
+		obj[&#x27;response_tokens&#x27;] = response_tokens
+		self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;] = prompt_tokens
+		self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;] = response_tokens
+		self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;] = self.Options.get(&#x27;NUM_PROMPT_TOKENS&#x27;, 0) + prompt_tokens
+		self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;] = self.Options.get(&#x27;NUM_RESPONSE_TOKENS&#x27;, 0) + response_tokens
+		self._write_state({
+			&#x27;NUM_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;],
+			&#x27;NUM_LAST_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;],
+		})
+		self.bg_log(&quot;AI response: {} prompt + {} response tokens (total: {} / {})&quot;.format(
+			prompt_tokens, response_tokens,
+			self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;], self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;]))
+
+	#
+
+	def _persist_response(self, obj, opt_skip_history):
+		&quot;&quot;&quot;Write history here. (similar to save memory just here we save all chat history)
+		Used messages are saved with SaveMemory()&quot;&quot;&quot;
+		# AI_FREEZE_HISTORY: skip every history append (disk + HISTORY.md + hHM.msgs)
+		# so the model keeps seeing the exact frozen context. Testing flag — flip
+		# back to 0 with !SET to resume normal history recording.
+		if self.Options.get(&#x27;AI_FREEZE_HISTORY&#x27;, 0):
+			return
+		if opt_skip_history==False:
+			history_path = &quot;{}/{}&quot;.format(&quot;{}/history&quot;.format(self.Options.get(&#x27;path&#x27;, &#x27;&#x27;)), self.Options[&#x27;AI_FILE_HISTORY&#x27;])
+			fwrite(history_path,&quot;{}\n&quot;.format(json.dumps(obj)),False)
+		# Save to HISTORY.md (working dir only)
+		working_dir = self.Options.get(&#x27;working_dir&#x27;)
+		PlanSaver.save_history(obj, working_dir)
+		# Append to chat history. (All data of session)
+		self.hHM.msgs.append( obj )
+
+	#
+
+	def bg_log(self, msg, level=&quot;INFO&quot;):
+		&quot;&quot;&quot;Write a timestamped line to background.log.&quot;&quot;&quot;
+		log_path = self.Options.get(&#x27;BACKGROUND_LOG&#x27;)
+		if not log_path:
+			return
+		try:
+			import datetime
+			ts = datetime.datetime.now().strftime(&#x27;%H:%M:%S&#x27;)
+			with open(log_path, &#x27;a&#x27;) as f:
+				f.write(&quot;[{}] {}: {}\n&quot;.format(ts, level, msg))
+		except Exception:
+			pass
+
+	#
+
+	def _project_tip_key(self):
+		&quot;&quot;&quot;Return a stable short key for the current project/working_dir, or None
+		when running in the framework directory with no project.&quot;&quot;&quot;
+		wd = self.Options.get(&#x27;working_dir&#x27;)
+		if not wd:
+			return None
+		import hashlib
+		return hashlib.md5(wd.encode(&#x27;utf-8&#x27;)).hexdigest()[:12]
+
+	#
+
+	def _save_clear_tip(self, archive_name, msg_count):
+		&quot;&quot;&quot;Save a tip recording that the session was cleared, with archive info.
+		Session-cleared tips are project-scoped so they don&#x27;t clutter other
+		projects&#x27; model contexts.&quot;&quot;&quot;
+		try:
+			sid = self.Options[&#x27;AI_SESS_ID&#x27;]
+			project_key = self._project_tip_key()
+			source = &#x27;model&#x27;
+			if project_key:
+				source = &#x27;model/p_{}&#x27;.format(project_key)
+			summary = (&quot;Session {} was cleared to free context. &quot;
+				&quot;{} messages archived to {}. &quot;
+				&quot;Use &lt;GetTip title=&#x27;session_{}_cleared&#x27;&gt; to retrieve this note.&quot;.format(
+					sid, msg_count, archive_name, sid))
+			self.hTM.save(&quot;session_{}_cleared&quot;.format(sid), source, [
+				{&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[Session {} archive: {} — {} messages]&quot;.format(
+					sid, archive_name, msg_count)}
+			])
+			self.hLG.echo(&quot;Saved clear tip: session_{}_cleared (project: {})&quot;.format(
+				sid, project_key or &#x27;none&#x27;),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;cyan&#x27;})
+		except Exception as e:
+			self.hLG.echo(&quot;Failed to save clear tip: {}&quot;.format(e),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;})</pre></details></div>
+<div class="api-entry" id="func-_init_koslenium"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _init_koslenium</h3><p class="doc">Lazily return the LLM backend, re-creating it if AI_BACKEND changed
+		(e.g. via !BACKEND or !SET AI_BACKEND at runtime).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _init_koslenium(self):
+		# Eager-import _koslenium_server so its module is cached in sys.modules.
+		# Without this, the dynamic tool reloader may re-execute it, resetting
+		# _server_state and orphaning the background server process.
+		import tools._koslenium_server
+
+		# Eager start koslenium server in background (daemon thread, non-blocking)
+		self._start_koslenium_server_async()
+
+	#
+
+	def _get_backend(self):
+		&quot;&quot;&quot;Lazily return the LLM backend, re-creating it if AI_BACKEND changed
+		(e.g. via !BACKEND or !SET AI_BACKEND at runtime).&quot;&quot;&quot;
+		from src.LLMBackends import get_backend
+		requested = (self.Options.get(&#x27;AI_BACKEND&#x27;) or &#x27;ollama&#x27;).lower()
+		if self.hBackend is None or self.hBackend.name != requested:
+			self.hBackend = get_backend(self.Options)
+		return self.hBackend
+
+	#
+
+	def Init(self):
+		#
+		# Per-project state: when working_dir differs from framework,
+		# store state.aiia in the project dir for isolated state.
+		working_dir = self.Options.get(&#x27;working_dir&#x27;)
+		framework_dir = self.Options.get(&#x27;path&#x27;, &#x27;&#x27;).rstrip(&#x27;/&#x27;)
+		if working_dir and working_dir != framework_dir:
+			fname = os.path.basename(self.Options.get(&#x27;AI_FILE_STATE&#x27;, &#x27;&#x27;))
+			self.Options[&#x27;AI_FILE_STATE&#x27;] = &quot;{}/{}&quot;.format(working_dir, fname)
+		#
+		# Compute a stable hash for history filenames
+		# so different projects never collide in the shared root history dir.
+		hp = &quot;{}/history&quot;.format(self.Options.get(&#x27;path&#x27;, &#x27;&#x27;))
+		self.Options[&#x27;AI_SESS_PREFIX&#x27;] = crc32b(os.path.abspath(hp))[:8]
+		# Per-project background.log
+		_project_dir = working_dir if working_dir and working_dir != framework_dir else framework_dir
+		self.Options[&#x27;BACKGROUND_LOG&#x27;] = &quot;{}/background.log&quot;.format(_project_dir)
+		#
+		self.hPP.GetSessionId()
+		self.hPP.UpdateFileNames()
+		#
+		self.hTMR = TimerManager(self)
+		#
+		self.Options[&#x27;handle_tools&#x27;]  = {}
+		self.Options[&#x27;current_tools&#x27;] = []
+		self.Options[&#x27;AI_ROW_ID&#x27;]     = 0
+		self._consumed_tips = set()
+		
+		# Clear caches on fresh session (not continue)
+		if not self.Options.get(&#x27;CONTINUE&#x27;):
+			self.hTM.clear_all_caches()
+		
+		# Handle -c / --continue flag
+		if self.Options.get(&#x27;CONTINUE&#x27;):
+			self._load_continue_session()
+		self.bg_log(&quot;Session started, sess_id={}, mode={}, model={}&quot;.format(
+			self.Options.get(&#x27;AI_SESS_ID&#x27;, &#x27;?&#x27;),
+			self.Options.get(&#x27;MODE&#x27;, &#x27;?&#x27;),
+			self.Options.get(&#x27;AI_MODEL&#x27;, &#x27;?&#x27;)))
+
+	#
+
+	def _start_koslenium_server_async(self):
+		&quot;&quot;&quot;Eager-start the koslenium server in a background daemon thread.&quot;&quot;&quot;
+		def _start():
+			try:
+				from tools._koslenium_server import start_background
+				start_background(browser=False, wait=True)
+			except Exception as e:
+				self.hLG.echo(&quot;koslenium server background start: {}&quot;.format(e), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;yellow&#x27;})
+		t = threading.Thread(target=_start, daemon=True)
+		t.start()
+		self.bg_log(&quot;Koslenium server thread started&quot;)
+
+	#
+
+	def Response(self,role=&#x27;user&#x27;,opts=None):
+		if opts is None:
+			opts = {}
+		#
+		opt_content       = opts.get(&#x27;content&#x27;, &#x27;&#x27;)
+		opt_thinking      = opts.get(&#x27;thinking&#x27;)
+		opt_name          = opts.get(&#x27;name&#x27;)
+		opt_parse         = opts.get(&#x27;parse&#x27;, False)
+		opt_return_object = opts.get(&#x27;return_object&#x27;, False)
+		opt_log_options   = opts.get(&#x27;log_options&#x27;, {&#x27;color&#x27;:True})
+		opt_skip_history  = opts.get(&#x27;skip_history&#x27;, False)
+		opt_images        = opts.get(&#x27;images&#x27;)
+		opt_image_refs    = opts.get(&#x27;image_refs&#x27;)
+
+		# Print response
+		# Generate response object
+		obj = self._build_response_obj(role, opt_content, opt_thinking, opt_name, opt_images, opt_image_refs)
+
+		# Embed token counts in the message (before writing to disk)
+		if role == &#x27;assistant&#x27;:
+			self._embed_token_counts(obj, opts)
+
+		#
+		if opt_return_object:
+			return obj
+		# Write history here. (similar to save memory just here we save all chat history)
+		self._persist_response(obj, opt_skip_history)
+		return True
+
+	#
+
+	def _build_response_obj(self, role, opt_content, opt_thinking, opt_name, opt_images, opt_image_refs):
+		&quot;&quot;&quot;Generate the response message object with session/row/timestamp fields.&quot;&quot;&quot;
+		obj = {
+			&#x27;role&#x27;     :role,
+			&#x27;content&#x27;  :opt_content,
+			#
+			&#x27;sessionId&#x27;:self.Options[&#x27;AI_SESS_ID&#x27;],
+			&#x27;rowId&#x27;    :self.Options[&#x27;AI_ROW_ID&#x27;],
+			&#x27;timestamp&#x27;:time.time(),
+			&#x27;date&#x27;     :&quot;{}&quot;.format(date.today()),
+		}
+		# append thinking
+		if opt_thinking != None:
+			obj[&#x27;thinking&#x27;] = opt_thinking
+		#
+		if opt_name != None:
+			obj[&quot;name&quot;] = opt_name
+
+		# Append images (base64 strings for vision models)
+		if opt_images and self.Options.get(&#x27;AI_VISION_ENABLED&#x27;, True):
+			obj[&#x27;images&#x27;] = opt_images
+
+		# Lightweight image references (stored in history instead of base64)
+		if opt_image_refs and self.Options.get(&#x27;AI_VISION_ENABLED&#x27;, True):
+			obj[&#x27;image_refs&#x27;] = opt_image_refs
+		return obj
+
+	#
+
+	def _embed_token_counts(self, obj, opts):
+		&quot;&quot;&quot;Embed token counts in an assistant message and update the counters.&quot;&quot;&quot;
+		prompt_tokens = opts.get(&#x27;prompt_tokens&#x27;, 0)
+		response_tokens = opts.get(&#x27;response_tokens&#x27;, 0)
+		obj[&#x27;prompt_tokens&#x27;] = prompt_tokens
+		obj[&#x27;response_tokens&#x27;] = response_tokens
+		self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;] = prompt_tokens
+		self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;] = response_tokens
+		self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;] = self.Options.get(&#x27;NUM_PROMPT_TOKENS&#x27;, 0) + prompt_tokens
+		self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;] = self.Options.get(&#x27;NUM_RESPONSE_TOKENS&#x27;, 0) + response_tokens
+		self._write_state({
+			&#x27;NUM_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;],
+			&#x27;NUM_LAST_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;],
+		})
+		self.bg_log(&quot;AI response: {} prompt + {} response tokens (total: {} / {})&quot;.format(
+			prompt_tokens, response_tokens,
+			self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;], self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;]))
+
+	#
+
+	def _persist_response(self, obj, opt_skip_history):
+		&quot;&quot;&quot;Write history here. (similar to save memory just here we save all chat history)
+		Used messages are saved with SaveMemory()&quot;&quot;&quot;
+		# AI_FREEZE_HISTORY: skip every history append (disk + HISTORY.md + hHM.msgs)
+		# so the model keeps seeing the exact frozen context. Testing flag — flip
+		# back to 0 with !SET to resume normal history recording.
+		if self.Options.get(&#x27;AI_FREEZE_HISTORY&#x27;, 0):
+			return
+		if opt_skip_history==False:
+			history_path = &quot;{}/{}&quot;.format(&quot;{}/history&quot;.format(self.Options.get(&#x27;path&#x27;, &#x27;&#x27;)), self.Options[&#x27;AI_FILE_HISTORY&#x27;])
+			fwrite(history_path,&quot;{}\n&quot;.format(json.dumps(obj)),False)
+		# Save to HISTORY.md (working dir only)
+		working_dir = self.Options.get(&#x27;working_dir&#x27;)
+		PlanSaver.save_history(obj, working_dir)
+		# Append to chat history. (All data of session)
+		self.hHM.msgs.append( obj )
+
+	#
+
+	def bg_log(self, msg, level=&quot;INFO&quot;):
+		&quot;&quot;&quot;Write a timestamped line to background.log.&quot;&quot;&quot;
+		log_path = self.Options.get(&#x27;BACKGROUND_LOG&#x27;)
+		if not log_path:
+			return
+		try:
+			import datetime
+			ts = datetime.datetime.now().strftime(&#x27;%H:%M:%S&#x27;)
+			with open(log_path, &#x27;a&#x27;) as f:
+				f.write(&quot;[{}] {}: {}\n&quot;.format(ts, level, msg))
+		except Exception:
+			pass
+
+	#
+
+	def _project_tip_key(self):
+		&quot;&quot;&quot;Return a stable short key for the current project/working_dir, or None
+		when running in the framework directory with no project.&quot;&quot;&quot;
+		wd = self.Options.get(&#x27;working_dir&#x27;)
+		if not wd:
+			return None
+		import hashlib
+		return hashlib.md5(wd.encode(&#x27;utf-8&#x27;)).hexdigest()[:12]
+
+	#
+
+	def _save_clear_tip(self, archive_name, msg_count):
+		&quot;&quot;&quot;Save a tip recording that the session was cleared, with archive info.
+		Session-cleared tips are project-scoped so they don&#x27;t clutter other
+		projects&#x27; model contexts.&quot;&quot;&quot;
+		try:
+			sid = self.Options[&#x27;AI_SESS_ID&#x27;]
+			project_key = self._project_tip_key()
+			source = &#x27;model&#x27;
+			if project_key:
+				source = &#x27;model/p_{}&#x27;.format(project_key)
+			summary = (&quot;Session {} was cleared to free context. &quot;
+				&quot;{} messages archived to {}. &quot;
+				&quot;Use &lt;GetTip title=&#x27;session_{}_cleared&#x27;&gt; to retrieve this note.&quot;.format(
+					sid, msg_count, archive_name, sid))
+			self.hTM.save(&quot;session_{}_cleared&quot;.format(sid), source, [
+				{&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[Session {} archive: {} — {} messages]&quot;.format(
+					sid, archive_name, msg_count)}
+			])
+			self.hLG.echo(&quot;Saved clear tip: session_{}_cleared (project: {})&quot;.format(
+				sid, project_key or &#x27;none&#x27;),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;cyan&#x27;})
+		except Exception as e:
+			self.hLG.echo(&quot;Failed to save clear tip: {}&quot;.format(e),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;})</pre></details></div>
+<div class="api-entry" id="func-_get_backend"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _get_backend</h3><p class="doc">Lazily return the LLM backend, re-creating it if AI_BACKEND changed
+		(e.g. via !BACKEND or !SET AI_BACKEND at runtime).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _get_backend(self):
+		&quot;&quot;&quot;Lazily return the LLM backend, re-creating it if AI_BACKEND changed
+		(e.g. via !BACKEND or !SET AI_BACKEND at runtime).&quot;&quot;&quot;
+		from src.LLMBackends import get_backend
+		requested = (self.Options.get(&#x27;AI_BACKEND&#x27;) or &#x27;ollama&#x27;).lower()
+		if self.hBackend is None or self.hBackend.name != requested:
+			self.hBackend = get_backend(self.Options)
+		return self.hBackend
+
+	#
+
+	def Init(self):
+		#
+		# Per-project state: when working_dir differs from framework,
+		# store state.aiia in the project dir for isolated state.
+		working_dir = self.Options.get(&#x27;working_dir&#x27;)
+		framework_dir = self.Options.get(&#x27;path&#x27;, &#x27;&#x27;).rstrip(&#x27;/&#x27;)
+		if working_dir and working_dir != framework_dir:
+			fname = os.path.basename(self.Options.get(&#x27;AI_FILE_STATE&#x27;, &#x27;&#x27;))
+			self.Options[&#x27;AI_FILE_STATE&#x27;] = &quot;{}/{}&quot;.format(working_dir, fname)
+		#
+		# Compute a stable hash for history filenames
+		# so different projects never collide in the shared root history dir.
+		hp = &quot;{}/history&quot;.format(self.Options.get(&#x27;path&#x27;, &#x27;&#x27;))
+		self.Options[&#x27;AI_SESS_PREFIX&#x27;] = crc32b(os.path.abspath(hp))[:8]
+		# Per-project background.log
+		_project_dir = working_dir if working_dir and working_dir != framework_dir else framework_dir
+		self.Options[&#x27;BACKGROUND_LOG&#x27;] = &quot;{}/background.log&quot;.format(_project_dir)
+		#
+		self.hPP.GetSessionId()
+		self.hPP.UpdateFileNames()
+		#
+		self.hTMR = TimerManager(self)
+		#
+		self.Options[&#x27;handle_tools&#x27;]  = {}
+		self.Options[&#x27;current_tools&#x27;] = []
+		self.Options[&#x27;AI_ROW_ID&#x27;]     = 0
+		self._consumed_tips = set()
+		
+		# Clear caches on fresh session (not continue)
+		if not self.Options.get(&#x27;CONTINUE&#x27;):
+			self.hTM.clear_all_caches()
+		
+		# Handle -c / --continue flag
+		if self.Options.get(&#x27;CONTINUE&#x27;):
+			self._load_continue_session()
+		self.bg_log(&quot;Session started, sess_id={}, mode={}, model={}&quot;.format(
+			self.Options.get(&#x27;AI_SESS_ID&#x27;, &#x27;?&#x27;),
+			self.Options.get(&#x27;MODE&#x27;, &#x27;?&#x27;),
+			self.Options.get(&#x27;AI_MODEL&#x27;, &#x27;?&#x27;)))
+
+	#
+
+	def _start_koslenium_server_async(self):
+		&quot;&quot;&quot;Eager-start the koslenium server in a background daemon thread.&quot;&quot;&quot;
+		def _start():
+			try:
+				from tools._koslenium_server import start_background
+				start_background(browser=False, wait=True)
+			except Exception as e:
+				self.hLG.echo(&quot;koslenium server background start: {}&quot;.format(e), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;yellow&#x27;})
+		t = threading.Thread(target=_start, daemon=True)
+		t.start()
+		self.bg_log(&quot;Koslenium server thread started&quot;)
+
+	#
+
+	def Response(self,role=&#x27;user&#x27;,opts=None):
+		if opts is None:
+			opts = {}
+		#
+		opt_content       = opts.get(&#x27;content&#x27;, &#x27;&#x27;)
+		opt_thinking      = opts.get(&#x27;thinking&#x27;)
+		opt_name          = opts.get(&#x27;name&#x27;)
+		opt_parse         = opts.get(&#x27;parse&#x27;, False)
+		opt_return_object = opts.get(&#x27;return_object&#x27;, False)
+		opt_log_options   = opts.get(&#x27;log_options&#x27;, {&#x27;color&#x27;:True})
+		opt_skip_history  = opts.get(&#x27;skip_history&#x27;, False)
+		opt_images        = opts.get(&#x27;images&#x27;)
+		opt_image_refs    = opts.get(&#x27;image_refs&#x27;)
+
+		# Print response
+		# Generate response object
+		obj = self._build_response_obj(role, opt_content, opt_thinking, opt_name, opt_images, opt_image_refs)
+
+		# Embed token counts in the message (before writing to disk)
+		if role == &#x27;assistant&#x27;:
+			self._embed_token_counts(obj, opts)
+
+		#
+		if opt_return_object:
+			return obj
+		# Write history here. (similar to save memory just here we save all chat history)
+		self._persist_response(obj, opt_skip_history)
+		return True
+
+	#
+
+	def _build_response_obj(self, role, opt_content, opt_thinking, opt_name, opt_images, opt_image_refs):
+		&quot;&quot;&quot;Generate the response message object with session/row/timestamp fields.&quot;&quot;&quot;
+		obj = {
+			&#x27;role&#x27;     :role,
+			&#x27;content&#x27;  :opt_content,
+			#
+			&#x27;sessionId&#x27;:self.Options[&#x27;AI_SESS_ID&#x27;],
+			&#x27;rowId&#x27;    :self.Options[&#x27;AI_ROW_ID&#x27;],
+			&#x27;timestamp&#x27;:time.time(),
+			&#x27;date&#x27;     :&quot;{}&quot;.format(date.today()),
+		}
+		# append thinking
+		if opt_thinking != None:
+			obj[&#x27;thinking&#x27;] = opt_thinking
+		#
+		if opt_name != None:
+			obj[&quot;name&quot;] = opt_name
+
+		# Append images (base64 strings for vision models)
+		if opt_images and self.Options.get(&#x27;AI_VISION_ENABLED&#x27;, True):
+			obj[&#x27;images&#x27;] = opt_images
+
+		# Lightweight image references (stored in history instead of base64)
+		if opt_image_refs and self.Options.get(&#x27;AI_VISION_ENABLED&#x27;, True):
+			obj[&#x27;image_refs&#x27;] = opt_image_refs
+		return obj
+
+	#
+
+	def _embed_token_counts(self, obj, opts):
+		&quot;&quot;&quot;Embed token counts in an assistant message and update the counters.&quot;&quot;&quot;
+		prompt_tokens = opts.get(&#x27;prompt_tokens&#x27;, 0)
+		response_tokens = opts.get(&#x27;response_tokens&#x27;, 0)
+		obj[&#x27;prompt_tokens&#x27;] = prompt_tokens
+		obj[&#x27;response_tokens&#x27;] = response_tokens
+		self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;] = prompt_tokens
+		self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;] = response_tokens
+		self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;] = self.Options.get(&#x27;NUM_PROMPT_TOKENS&#x27;, 0) + prompt_tokens
+		self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;] = self.Options.get(&#x27;NUM_RESPONSE_TOKENS&#x27;, 0) + response_tokens
+		self._write_state({
+			&#x27;NUM_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;],
+			&#x27;NUM_LAST_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;],
+		})
+		self.bg_log(&quot;AI response: {} prompt + {} response tokens (total: {} / {})&quot;.format(
+			prompt_tokens, response_tokens,
+			self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;], self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;]))
+
+	#
+
+	def _persist_response(self, obj, opt_skip_history):
+		&quot;&quot;&quot;Write history here. (similar to save memory just here we save all chat history)
+		Used messages are saved with SaveMemory()&quot;&quot;&quot;
+		# AI_FREEZE_HISTORY: skip every history append (disk + HISTORY.md + hHM.msgs)
+		# so the model keeps seeing the exact frozen context. Testing flag — flip
+		# back to 0 with !SET to resume normal history recording.
+		if self.Options.get(&#x27;AI_FREEZE_HISTORY&#x27;, 0):
+			return
+		if opt_skip_history==False:
+			history_path = &quot;{}/{}&quot;.format(&quot;{}/history&quot;.format(self.Options.get(&#x27;path&#x27;, &#x27;&#x27;)), self.Options[&#x27;AI_FILE_HISTORY&#x27;])
+			fwrite(history_path,&quot;{}\n&quot;.format(json.dumps(obj)),False)
+		# Save to HISTORY.md (working dir only)
+		working_dir = self.Options.get(&#x27;working_dir&#x27;)
+		PlanSaver.save_history(obj, working_dir)
+		# Append to chat history. (All data of session)
+		self.hHM.msgs.append( obj )
+
+	#
+
+	def bg_log(self, msg, level=&quot;INFO&quot;):
+		&quot;&quot;&quot;Write a timestamped line to background.log.&quot;&quot;&quot;
+		log_path = self.Options.get(&#x27;BACKGROUND_LOG&#x27;)
+		if not log_path:
+			return
+		try:
+			import datetime
+			ts = datetime.datetime.now().strftime(&#x27;%H:%M:%S&#x27;)
+			with open(log_path, &#x27;a&#x27;) as f:
+				f.write(&quot;[{}] {}: {}\n&quot;.format(ts, level, msg))
+		except Exception:
+			pass
+
+	#
+
+	def _project_tip_key(self):
+		&quot;&quot;&quot;Return a stable short key for the current project/working_dir, or None
+		when running in the framework directory with no project.&quot;&quot;&quot;
+		wd = self.Options.get(&#x27;working_dir&#x27;)
+		if not wd:
+			return None
+		import hashlib
+		return hashlib.md5(wd.encode(&#x27;utf-8&#x27;)).hexdigest()[:12]
+
+	#
+
+	def _save_clear_tip(self, archive_name, msg_count):
+		&quot;&quot;&quot;Save a tip recording that the session was cleared, with archive info.
+		Session-cleared tips are project-scoped so they don&#x27;t clutter other
+		projects&#x27; model contexts.&quot;&quot;&quot;
+		try:
+			sid = self.Options[&#x27;AI_SESS_ID&#x27;]
+			project_key = self._project_tip_key()
+			source = &#x27;model&#x27;
+			if project_key:
+				source = &#x27;model/p_{}&#x27;.format(project_key)
+			summary = (&quot;Session {} was cleared to free context. &quot;
+				&quot;{} messages archived to {}. &quot;
+				&quot;Use &lt;GetTip title=&#x27;session_{}_cleared&#x27;&gt; to retrieve this note.&quot;.format(
+					sid, msg_count, archive_name, sid))
+			self.hTM.save(&quot;session_{}_cleared&quot;.format(sid), source, [
+				{&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[Session {} archive: {} — {} messages]&quot;.format(
+					sid, archive_name, msg_count)}
+			])
+			self.hLG.echo(&quot;Saved clear tip: session_{}_cleared (project: {})&quot;.format(
+				sid, project_key or &#x27;none&#x27;),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;cyan&#x27;})
+		except Exception as e:
+			self.hLG.echo(&quot;Failed to save clear tip: {}&quot;.format(e),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;})</pre></details></div>
+<div class="api-entry" id="func-Init"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON Init</h3><p class="doc">Eager-start the koslenium server in a background daemon thread.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def Init(self):
+		#
+		# Per-project state: when working_dir differs from framework,
+		# store state.aiia in the project dir for isolated state.
+		working_dir = self.Options.get(&#x27;working_dir&#x27;)
+		framework_dir = self.Options.get(&#x27;path&#x27;, &#x27;&#x27;).rstrip(&#x27;/&#x27;)
+		if working_dir and working_dir != framework_dir:
+			fname = os.path.basename(self.Options.get(&#x27;AI_FILE_STATE&#x27;, &#x27;&#x27;))
+			self.Options[&#x27;AI_FILE_STATE&#x27;] = &quot;{}/{}&quot;.format(working_dir, fname)
+		#
+		# Compute a stable hash for history filenames
+		# so different projects never collide in the shared root history dir.
+		hp = &quot;{}/history&quot;.format(self.Options.get(&#x27;path&#x27;, &#x27;&#x27;))
+		self.Options[&#x27;AI_SESS_PREFIX&#x27;] = crc32b(os.path.abspath(hp))[:8]
+		# Per-project background.log
+		_project_dir = working_dir if working_dir and working_dir != framework_dir else framework_dir
+		self.Options[&#x27;BACKGROUND_LOG&#x27;] = &quot;{}/background.log&quot;.format(_project_dir)
+		#
+		self.hPP.GetSessionId()
+		self.hPP.UpdateFileNames()
+		#
+		self.hTMR = TimerManager(self)
+		#
+		self.Options[&#x27;handle_tools&#x27;]  = {}
+		self.Options[&#x27;current_tools&#x27;] = []
+		self.Options[&#x27;AI_ROW_ID&#x27;]     = 0
+		self._consumed_tips = set()
+		
+		# Clear caches on fresh session (not continue)
+		if not self.Options.get(&#x27;CONTINUE&#x27;):
+			self.hTM.clear_all_caches()
+		
+		# Handle -c / --continue flag
+		if self.Options.get(&#x27;CONTINUE&#x27;):
+			self._load_continue_session()
+		self.bg_log(&quot;Session started, sess_id={}, mode={}, model={}&quot;.format(
+			self.Options.get(&#x27;AI_SESS_ID&#x27;, &#x27;?&#x27;),
+			self.Options.get(&#x27;MODE&#x27;, &#x27;?&#x27;),
+			self.Options.get(&#x27;AI_MODEL&#x27;, &#x27;?&#x27;)))
+
+	#
+
+	def _start_koslenium_server_async(self):
+		&quot;&quot;&quot;Eager-start the koslenium server in a background daemon thread.&quot;&quot;&quot;
+		def _start():
+			try:
+				from tools._koslenium_server import start_background
+				start_background(browser=False, wait=True)
+			except Exception as e:
+				self.hLG.echo(&quot;koslenium server background start: {}&quot;.format(e), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;yellow&#x27;})
+		t = threading.Thread(target=_start, daemon=True)
+		t.start()
+		self.bg_log(&quot;Koslenium server thread started&quot;)
+
+	#
+
+	def Response(self,role=&#x27;user&#x27;,opts=None):
+		if opts is None:
+			opts = {}
+		#
+		opt_content       = opts.get(&#x27;content&#x27;, &#x27;&#x27;)
+		opt_thinking      = opts.get(&#x27;thinking&#x27;)
+		opt_name          = opts.get(&#x27;name&#x27;)
+		opt_parse         = opts.get(&#x27;parse&#x27;, False)
+		opt_return_object = opts.get(&#x27;return_object&#x27;, False)
+		opt_log_options   = opts.get(&#x27;log_options&#x27;, {&#x27;color&#x27;:True})
+		opt_skip_history  = opts.get(&#x27;skip_history&#x27;, False)
+		opt_images        = opts.get(&#x27;images&#x27;)
+		opt_image_refs    = opts.get(&#x27;image_refs&#x27;)
+
+		# Print response
+		# Generate response object
+		obj = self._build_response_obj(role, opt_content, opt_thinking, opt_name, opt_images, opt_image_refs)
+
+		# Embed token counts in the message (before writing to disk)
+		if role == &#x27;assistant&#x27;:
+			self._embed_token_counts(obj, opts)
+
+		#
+		if opt_return_object:
+			return obj
+		# Write history here. (similar to save memory just here we save all chat history)
+		self._persist_response(obj, opt_skip_history)
+		return True
+
+	#
+
+	def _build_response_obj(self, role, opt_content, opt_thinking, opt_name, opt_images, opt_image_refs):
+		&quot;&quot;&quot;Generate the response message object with session/row/timestamp fields.&quot;&quot;&quot;
+		obj = {
+			&#x27;role&#x27;     :role,
+			&#x27;content&#x27;  :opt_content,
+			#
+			&#x27;sessionId&#x27;:self.Options[&#x27;AI_SESS_ID&#x27;],
+			&#x27;rowId&#x27;    :self.Options[&#x27;AI_ROW_ID&#x27;],
+			&#x27;timestamp&#x27;:time.time(),
+			&#x27;date&#x27;     :&quot;{}&quot;.format(date.today()),
+		}
+		# append thinking
+		if opt_thinking != None:
+			obj[&#x27;thinking&#x27;] = opt_thinking
+		#
+		if opt_name != None:
+			obj[&quot;name&quot;] = opt_name
+
+		# Append images (base64 strings for vision models)
+		if opt_images and self.Options.get(&#x27;AI_VISION_ENABLED&#x27;, True):
+			obj[&#x27;images&#x27;] = opt_images
+
+		# Lightweight image references (stored in history instead of base64)
+		if opt_image_refs and self.Options.get(&#x27;AI_VISION_ENABLED&#x27;, True):
+			obj[&#x27;image_refs&#x27;] = opt_image_refs
+		return obj
+
+	#
+
+	def _embed_token_counts(self, obj, opts):
+		&quot;&quot;&quot;Embed token counts in an assistant message and update the counters.&quot;&quot;&quot;
+		prompt_tokens = opts.get(&#x27;prompt_tokens&#x27;, 0)
+		response_tokens = opts.get(&#x27;response_tokens&#x27;, 0)
+		obj[&#x27;prompt_tokens&#x27;] = prompt_tokens
+		obj[&#x27;response_tokens&#x27;] = response_tokens
+		self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;] = prompt_tokens
+		self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;] = response_tokens
+		self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;] = self.Options.get(&#x27;NUM_PROMPT_TOKENS&#x27;, 0) + prompt_tokens
+		self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;] = self.Options.get(&#x27;NUM_RESPONSE_TOKENS&#x27;, 0) + response_tokens
+		self._write_state({
+			&#x27;NUM_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;],
+			&#x27;NUM_LAST_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;],
+		})
+		self.bg_log(&quot;AI response: {} prompt + {} response tokens (total: {} / {})&quot;.format(
+			prompt_tokens, response_tokens,
+			self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;], self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;]))
+
+	#
+
+	def _persist_response(self, obj, opt_skip_history):
+		&quot;&quot;&quot;Write history here. (similar to save memory just here we save all chat history)
+		Used messages are saved with SaveMemory()&quot;&quot;&quot;
+		# AI_FREEZE_HISTORY: skip every history append (disk + HISTORY.md + hHM.msgs)
+		# so the model keeps seeing the exact frozen context. Testing flag — flip
+		# back to 0 with !SET to resume normal history recording.
+		if self.Options.get(&#x27;AI_FREEZE_HISTORY&#x27;, 0):
+			return
+		if opt_skip_history==False:
+			history_path = &quot;{}/{}&quot;.format(&quot;{}/history&quot;.format(self.Options.get(&#x27;path&#x27;, &#x27;&#x27;)), self.Options[&#x27;AI_FILE_HISTORY&#x27;])
+			fwrite(history_path,&quot;{}\n&quot;.format(json.dumps(obj)),False)
+		# Save to HISTORY.md (working dir only)
+		working_dir = self.Options.get(&#x27;working_dir&#x27;)
+		PlanSaver.save_history(obj, working_dir)
+		# Append to chat history. (All data of session)
+		self.hHM.msgs.append( obj )
+
+	#
+
+	def bg_log(self, msg, level=&quot;INFO&quot;):
+		&quot;&quot;&quot;Write a timestamped line to background.log.&quot;&quot;&quot;
+		log_path = self.Options.get(&#x27;BACKGROUND_LOG&#x27;)
+		if not log_path:
+			return
+		try:
+			import datetime
+			ts = datetime.datetime.now().strftime(&#x27;%H:%M:%S&#x27;)
+			with open(log_path, &#x27;a&#x27;) as f:
+				f.write(&quot;[{}] {}: {}\n&quot;.format(ts, level, msg))
+		except Exception:
+			pass
+
+	#
+
+	def _project_tip_key(self):
+		&quot;&quot;&quot;Return a stable short key for the current project/working_dir, or None
+		when running in the framework directory with no project.&quot;&quot;&quot;
+		wd = self.Options.get(&#x27;working_dir&#x27;)
+		if not wd:
+			return None
+		import hashlib
+		return hashlib.md5(wd.encode(&#x27;utf-8&#x27;)).hexdigest()[:12]
+
+	#
+
+	def _save_clear_tip(self, archive_name, msg_count):
+		&quot;&quot;&quot;Save a tip recording that the session was cleared, with archive info.
+		Session-cleared tips are project-scoped so they don&#x27;t clutter other
+		projects&#x27; model contexts.&quot;&quot;&quot;
+		try:
+			sid = self.Options[&#x27;AI_SESS_ID&#x27;]
+			project_key = self._project_tip_key()
+			source = &#x27;model&#x27;
+			if project_key:
+				source = &#x27;model/p_{}&#x27;.format(project_key)
+			summary = (&quot;Session {} was cleared to free context. &quot;
+				&quot;{} messages archived to {}. &quot;
+				&quot;Use &lt;GetTip title=&#x27;session_{}_cleared&#x27;&gt; to retrieve this note.&quot;.format(
+					sid, msg_count, archive_name, sid))
+			self.hTM.save(&quot;session_{}_cleared&quot;.format(sid), source, [
+				{&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[Session {} archive: {} — {} messages]&quot;.format(
+					sid, archive_name, msg_count)}
+			])
+			self.hLG.echo(&quot;Saved clear tip: session_{}_cleared (project: {})&quot;.format(
+				sid, project_key or &#x27;none&#x27;),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;cyan&#x27;})
+		except Exception as e:
+			self.hLG.echo(&quot;Failed to save clear tip: {}&quot;.format(e),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;})</pre></details></div>
+<div class="api-entry" id="func-_start_koslenium_server_async"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _start_koslenium_server_async</h3><p class="doc">Eager-start the koslenium server in a background daemon thread.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _start_koslenium_server_async(self):
+		&quot;&quot;&quot;Eager-start the koslenium server in a background daemon thread.&quot;&quot;&quot;
+		def _start():
+			try:
+				from tools._koslenium_server import start_background
+				start_background(browser=False, wait=True)
+			except Exception as e:
+				self.hLG.echo(&quot;koslenium server background start: {}&quot;.format(e), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;yellow&#x27;})
+		t = threading.Thread(target=_start, daemon=True)
+		t.start()
+		self.bg_log(&quot;Koslenium server thread started&quot;)
+
+	#
+
+	def Response(self,role=&#x27;user&#x27;,opts=None):
+		if opts is None:
+			opts = {}
+		#
+		opt_content       = opts.get(&#x27;content&#x27;, &#x27;&#x27;)
+		opt_thinking      = opts.get(&#x27;thinking&#x27;)
+		opt_name          = opts.get(&#x27;name&#x27;)
+		opt_parse         = opts.get(&#x27;parse&#x27;, False)
+		opt_return_object = opts.get(&#x27;return_object&#x27;, False)
+		opt_log_options   = opts.get(&#x27;log_options&#x27;, {&#x27;color&#x27;:True})
+		opt_skip_history  = opts.get(&#x27;skip_history&#x27;, False)
+		opt_images        = opts.get(&#x27;images&#x27;)
+		opt_image_refs    = opts.get(&#x27;image_refs&#x27;)
+
+		# Print response
+		# Generate response object
+		obj = self._build_response_obj(role, opt_content, opt_thinking, opt_name, opt_images, opt_image_refs)
+
+		# Embed token counts in the message (before writing to disk)
+		if role == &#x27;assistant&#x27;:
+			self._embed_token_counts(obj, opts)
+
+		#
+		if opt_return_object:
+			return obj
+		# Write history here. (similar to save memory just here we save all chat history)
+		self._persist_response(obj, opt_skip_history)
+		return True
+
+	#
+
+	def _build_response_obj(self, role, opt_content, opt_thinking, opt_name, opt_images, opt_image_refs):
+		&quot;&quot;&quot;Generate the response message object with session/row/timestamp fields.&quot;&quot;&quot;
+		obj = {
+			&#x27;role&#x27;     :role,
+			&#x27;content&#x27;  :opt_content,
+			#
+			&#x27;sessionId&#x27;:self.Options[&#x27;AI_SESS_ID&#x27;],
+			&#x27;rowId&#x27;    :self.Options[&#x27;AI_ROW_ID&#x27;],
+			&#x27;timestamp&#x27;:time.time(),
+			&#x27;date&#x27;     :&quot;{}&quot;.format(date.today()),
+		}
+		# append thinking
+		if opt_thinking != None:
+			obj[&#x27;thinking&#x27;] = opt_thinking
+		#
+		if opt_name != None:
+			obj[&quot;name&quot;] = opt_name
+
+		# Append images (base64 strings for vision models)
+		if opt_images and self.Options.get(&#x27;AI_VISION_ENABLED&#x27;, True):
+			obj[&#x27;images&#x27;] = opt_images
+
+		# Lightweight image references (stored in history instead of base64)
+		if opt_image_refs and self.Options.get(&#x27;AI_VISION_ENABLED&#x27;, True):
+			obj[&#x27;image_refs&#x27;] = opt_image_refs
+		return obj
+
+	#
+
+	def _embed_token_counts(self, obj, opts):
+		&quot;&quot;&quot;Embed token counts in an assistant message and update the counters.&quot;&quot;&quot;
+		prompt_tokens = opts.get(&#x27;prompt_tokens&#x27;, 0)
+		response_tokens = opts.get(&#x27;response_tokens&#x27;, 0)
+		obj[&#x27;prompt_tokens&#x27;] = prompt_tokens
+		obj[&#x27;response_tokens&#x27;] = response_tokens
+		self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;] = prompt_tokens
+		self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;] = response_tokens
+		self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;] = self.Options.get(&#x27;NUM_PROMPT_TOKENS&#x27;, 0) + prompt_tokens
+		self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;] = self.Options.get(&#x27;NUM_RESPONSE_TOKENS&#x27;, 0) + response_tokens
+		self._write_state({
+			&#x27;NUM_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;],
+			&#x27;NUM_LAST_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;],
+		})
+		self.bg_log(&quot;AI response: {} prompt + {} response tokens (total: {} / {})&quot;.format(
+			prompt_tokens, response_tokens,
+			self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;], self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;]))
+
+	#
+
+	def _persist_response(self, obj, opt_skip_history):
+		&quot;&quot;&quot;Write history here. (similar to save memory just here we save all chat history)
+		Used messages are saved with SaveMemory()&quot;&quot;&quot;
+		# AI_FREEZE_HISTORY: skip every history append (disk + HISTORY.md + hHM.msgs)
+		# so the model keeps seeing the exact frozen context. Testing flag — flip
+		# back to 0 with !SET to resume normal history recording.
+		if self.Options.get(&#x27;AI_FREEZE_HISTORY&#x27;, 0):
+			return
+		if opt_skip_history==False:
+			history_path = &quot;{}/{}&quot;.format(&quot;{}/history&quot;.format(self.Options.get(&#x27;path&#x27;, &#x27;&#x27;)), self.Options[&#x27;AI_FILE_HISTORY&#x27;])
+			fwrite(history_path,&quot;{}\n&quot;.format(json.dumps(obj)),False)
+		# Save to HISTORY.md (working dir only)
+		working_dir = self.Options.get(&#x27;working_dir&#x27;)
+		PlanSaver.save_history(obj, working_dir)
+		# Append to chat history. (All data of session)
+		self.hHM.msgs.append( obj )
+
+	#
+
+	def bg_log(self, msg, level=&quot;INFO&quot;):
+		&quot;&quot;&quot;Write a timestamped line to background.log.&quot;&quot;&quot;
+		log_path = self.Options.get(&#x27;BACKGROUND_LOG&#x27;)
+		if not log_path:
+			return
+		try:
+			import datetime
+			ts = datetime.datetime.now().strftime(&#x27;%H:%M:%S&#x27;)
+			with open(log_path, &#x27;a&#x27;) as f:
+				f.write(&quot;[{}] {}: {}\n&quot;.format(ts, level, msg))
+		except Exception:
+			pass
+
+	#
+
+	def _project_tip_key(self):
+		&quot;&quot;&quot;Return a stable short key for the current project/working_dir, or None
+		when running in the framework directory with no project.&quot;&quot;&quot;
+		wd = self.Options.get(&#x27;working_dir&#x27;)
+		if not wd:
+			return None
+		import hashlib
+		return hashlib.md5(wd.encode(&#x27;utf-8&#x27;)).hexdigest()[:12]
+
+	#
+
+	def _save_clear_tip(self, archive_name, msg_count):
+		&quot;&quot;&quot;Save a tip recording that the session was cleared, with archive info.
+		Session-cleared tips are project-scoped so they don&#x27;t clutter other
+		projects&#x27; model contexts.&quot;&quot;&quot;
+		try:
+			sid = self.Options[&#x27;AI_SESS_ID&#x27;]
+			project_key = self._project_tip_key()
+			source = &#x27;model&#x27;
+			if project_key:
+				source = &#x27;model/p_{}&#x27;.format(project_key)
+			summary = (&quot;Session {} was cleared to free context. &quot;
+				&quot;{} messages archived to {}. &quot;
+				&quot;Use &lt;GetTip title=&#x27;session_{}_cleared&#x27;&gt; to retrieve this note.&quot;.format(
+					sid, msg_count, archive_name, sid))
+			self.hTM.save(&quot;session_{}_cleared&quot;.format(sid), source, [
+				{&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[Session {} archive: {} — {} messages]&quot;.format(
+					sid, archive_name, msg_count)}
+			])
+			self.hLG.echo(&quot;Saved clear tip: session_{}_cleared (project: {})&quot;.format(
+				sid, project_key or &#x27;none&#x27;),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;cyan&#x27;})
+		except Exception as e:
+			self.hLG.echo(&quot;Failed to save clear tip: {}&quot;.format(e),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;})</pre></details></div>
+<div class="api-entry" id="func-_start"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _start</h3><p class="doc">Generate the response message object with session/row/timestamp fields.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _start():
+			try:
+				from tools._koslenium_server import start_background
+				start_background(browser=False, wait=True)
+			except Exception as e:
+				self.hLG.echo(&quot;koslenium server background start: {}&quot;.format(e), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;yellow&#x27;})
+		t = threading.Thread(target=_start, daemon=True)
+		t.start()
+		self.bg_log(&quot;Koslenium server thread started&quot;)
+
+	#
+
+	def Response(self,role=&#x27;user&#x27;,opts=None):
+		if opts is None:
+			opts = {}
+		#
+		opt_content       = opts.get(&#x27;content&#x27;, &#x27;&#x27;)
+		opt_thinking      = opts.get(&#x27;thinking&#x27;)
+		opt_name          = opts.get(&#x27;name&#x27;)
+		opt_parse         = opts.get(&#x27;parse&#x27;, False)
+		opt_return_object = opts.get(&#x27;return_object&#x27;, False)
+		opt_log_options   = opts.get(&#x27;log_options&#x27;, {&#x27;color&#x27;:True})
+		opt_skip_history  = opts.get(&#x27;skip_history&#x27;, False)
+		opt_images        = opts.get(&#x27;images&#x27;)
+		opt_image_refs    = opts.get(&#x27;image_refs&#x27;)
+
+		# Print response
+		# Generate response object
+		obj = self._build_response_obj(role, opt_content, opt_thinking, opt_name, opt_images, opt_image_refs)
+
+		# Embed token counts in the message (before writing to disk)
+		if role == &#x27;assistant&#x27;:
+			self._embed_token_counts(obj, opts)
+
+		#
+		if opt_return_object:
+			return obj
+		# Write history here. (similar to save memory just here we save all chat history)
+		self._persist_response(obj, opt_skip_history)
+		return True
+
+	#
+
+	def _build_response_obj(self, role, opt_content, opt_thinking, opt_name, opt_images, opt_image_refs):
+		&quot;&quot;&quot;Generate the response message object with session/row/timestamp fields.&quot;&quot;&quot;
+		obj = {
+			&#x27;role&#x27;     :role,
+			&#x27;content&#x27;  :opt_content,
+			#
+			&#x27;sessionId&#x27;:self.Options[&#x27;AI_SESS_ID&#x27;],
+			&#x27;rowId&#x27;    :self.Options[&#x27;AI_ROW_ID&#x27;],
+			&#x27;timestamp&#x27;:time.time(),
+			&#x27;date&#x27;     :&quot;{}&quot;.format(date.today()),
+		}
+		# append thinking
+		if opt_thinking != None:
+			obj[&#x27;thinking&#x27;] = opt_thinking
+		#
+		if opt_name != None:
+			obj[&quot;name&quot;] = opt_name
+
+		# Append images (base64 strings for vision models)
+		if opt_images and self.Options.get(&#x27;AI_VISION_ENABLED&#x27;, True):
+			obj[&#x27;images&#x27;] = opt_images
+
+		# Lightweight image references (stored in history instead of base64)
+		if opt_image_refs and self.Options.get(&#x27;AI_VISION_ENABLED&#x27;, True):
+			obj[&#x27;image_refs&#x27;] = opt_image_refs
+		return obj
+
+	#
+
+	def _embed_token_counts(self, obj, opts):
+		&quot;&quot;&quot;Embed token counts in an assistant message and update the counters.&quot;&quot;&quot;
+		prompt_tokens = opts.get(&#x27;prompt_tokens&#x27;, 0)
+		response_tokens = opts.get(&#x27;response_tokens&#x27;, 0)
+		obj[&#x27;prompt_tokens&#x27;] = prompt_tokens
+		obj[&#x27;response_tokens&#x27;] = response_tokens
+		self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;] = prompt_tokens
+		self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;] = response_tokens
+		self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;] = self.Options.get(&#x27;NUM_PROMPT_TOKENS&#x27;, 0) + prompt_tokens
+		self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;] = self.Options.get(&#x27;NUM_RESPONSE_TOKENS&#x27;, 0) + response_tokens
+		self._write_state({
+			&#x27;NUM_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;],
+			&#x27;NUM_LAST_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;],
+		})
+		self.bg_log(&quot;AI response: {} prompt + {} response tokens (total: {} / {})&quot;.format(
+			prompt_tokens, response_tokens,
+			self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;], self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;]))
+
+	#
+
+	def _persist_response(self, obj, opt_skip_history):
+		&quot;&quot;&quot;Write history here. (similar to save memory just here we save all chat history)
+		Used messages are saved with SaveMemory()&quot;&quot;&quot;
+		# AI_FREEZE_HISTORY: skip every history append (disk + HISTORY.md + hHM.msgs)
+		# so the model keeps seeing the exact frozen context. Testing flag — flip
+		# back to 0 with !SET to resume normal history recording.
+		if self.Options.get(&#x27;AI_FREEZE_HISTORY&#x27;, 0):
+			return
+		if opt_skip_history==False:
+			history_path = &quot;{}/{}&quot;.format(&quot;{}/history&quot;.format(self.Options.get(&#x27;path&#x27;, &#x27;&#x27;)), self.Options[&#x27;AI_FILE_HISTORY&#x27;])
+			fwrite(history_path,&quot;{}\n&quot;.format(json.dumps(obj)),False)
+		# Save to HISTORY.md (working dir only)
+		working_dir = self.Options.get(&#x27;working_dir&#x27;)
+		PlanSaver.save_history(obj, working_dir)
+		# Append to chat history. (All data of session)
+		self.hHM.msgs.append( obj )
+
+	#
+
+	def bg_log(self, msg, level=&quot;INFO&quot;):
+		&quot;&quot;&quot;Write a timestamped line to background.log.&quot;&quot;&quot;
+		log_path = self.Options.get(&#x27;BACKGROUND_LOG&#x27;)
+		if not log_path:
+			return
+		try:
+			import datetime
+			ts = datetime.datetime.now().strftime(&#x27;%H:%M:%S&#x27;)
+			with open(log_path, &#x27;a&#x27;) as f:
+				f.write(&quot;[{}] {}: {}\n&quot;.format(ts, level, msg))
+		except Exception:
+			pass
+
+	#
+
+	def _project_tip_key(self):
+		&quot;&quot;&quot;Return a stable short key for the current project/working_dir, or None
+		when running in the framework directory with no project.&quot;&quot;&quot;
+		wd = self.Options.get(&#x27;working_dir&#x27;)
+		if not wd:
+			return None
+		import hashlib
+		return hashlib.md5(wd.encode(&#x27;utf-8&#x27;)).hexdigest()[:12]
+
+	#
+
+	def _save_clear_tip(self, archive_name, msg_count):
+		&quot;&quot;&quot;Save a tip recording that the session was cleared, with archive info.
+		Session-cleared tips are project-scoped so they don&#x27;t clutter other
+		projects&#x27; model contexts.&quot;&quot;&quot;
+		try:
+			sid = self.Options[&#x27;AI_SESS_ID&#x27;]
+			project_key = self._project_tip_key()
+			source = &#x27;model&#x27;
+			if project_key:
+				source = &#x27;model/p_{}&#x27;.format(project_key)
+			summary = (&quot;Session {} was cleared to free context. &quot;
+				&quot;{} messages archived to {}. &quot;
+				&quot;Use &lt;GetTip title=&#x27;session_{}_cleared&#x27;&gt; to retrieve this note.&quot;.format(
+					sid, msg_count, archive_name, sid))
+			self.hTM.save(&quot;session_{}_cleared&quot;.format(sid), source, [
+				{&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[Session {} archive: {} — {} messages]&quot;.format(
+					sid, archive_name, msg_count)}
+			])
+			self.hLG.echo(&quot;Saved clear tip: session_{}_cleared (project: {})&quot;.format(
+				sid, project_key or &#x27;none&#x27;),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;cyan&#x27;})
+		except Exception as e:
+			self.hLG.echo(&quot;Failed to save clear tip: {}&quot;.format(e),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;})</pre></details></div>
+<div class="api-entry" id="func-Response"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON Response</h3><p class="doc">Generate the response message object with session/row/timestamp fields.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def Response(self,role=&#x27;user&#x27;,opts=None):
+		if opts is None:
+			opts = {}
+		#
+		opt_content       = opts.get(&#x27;content&#x27;, &#x27;&#x27;)
+		opt_thinking      = opts.get(&#x27;thinking&#x27;)
+		opt_name          = opts.get(&#x27;name&#x27;)
+		opt_parse         = opts.get(&#x27;parse&#x27;, False)
+		opt_return_object = opts.get(&#x27;return_object&#x27;, False)
+		opt_log_options   = opts.get(&#x27;log_options&#x27;, {&#x27;color&#x27;:True})
+		opt_skip_history  = opts.get(&#x27;skip_history&#x27;, False)
+		opt_images        = opts.get(&#x27;images&#x27;)
+		opt_image_refs    = opts.get(&#x27;image_refs&#x27;)
+
+		# Print response
+		# Generate response object
+		obj = self._build_response_obj(role, opt_content, opt_thinking, opt_name, opt_images, opt_image_refs)
+
+		# Embed token counts in the message (before writing to disk)
+		if role == &#x27;assistant&#x27;:
+			self._embed_token_counts(obj, opts)
+
+		#
+		if opt_return_object:
+			return obj
+		# Write history here. (similar to save memory just here we save all chat history)
+		self._persist_response(obj, opt_skip_history)
+		return True
+
+	#
+
+	def _build_response_obj(self, role, opt_content, opt_thinking, opt_name, opt_images, opt_image_refs):
+		&quot;&quot;&quot;Generate the response message object with session/row/timestamp fields.&quot;&quot;&quot;
+		obj = {
+			&#x27;role&#x27;     :role,
+			&#x27;content&#x27;  :opt_content,
+			#
+			&#x27;sessionId&#x27;:self.Options[&#x27;AI_SESS_ID&#x27;],
+			&#x27;rowId&#x27;    :self.Options[&#x27;AI_ROW_ID&#x27;],
+			&#x27;timestamp&#x27;:time.time(),
+			&#x27;date&#x27;     :&quot;{}&quot;.format(date.today()),
+		}
+		# append thinking
+		if opt_thinking != None:
+			obj[&#x27;thinking&#x27;] = opt_thinking
+		#
+		if opt_name != None:
+			obj[&quot;name&quot;] = opt_name
+
+		# Append images (base64 strings for vision models)
+		if opt_images and self.Options.get(&#x27;AI_VISION_ENABLED&#x27;, True):
+			obj[&#x27;images&#x27;] = opt_images
+
+		# Lightweight image references (stored in history instead of base64)
+		if opt_image_refs and self.Options.get(&#x27;AI_VISION_ENABLED&#x27;, True):
+			obj[&#x27;image_refs&#x27;] = opt_image_refs
+		return obj
+
+	#
+
+	def _embed_token_counts(self, obj, opts):
+		&quot;&quot;&quot;Embed token counts in an assistant message and update the counters.&quot;&quot;&quot;
+		prompt_tokens = opts.get(&#x27;prompt_tokens&#x27;, 0)
+		response_tokens = opts.get(&#x27;response_tokens&#x27;, 0)
+		obj[&#x27;prompt_tokens&#x27;] = prompt_tokens
+		obj[&#x27;response_tokens&#x27;] = response_tokens
+		self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;] = prompt_tokens
+		self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;] = response_tokens
+		self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;] = self.Options.get(&#x27;NUM_PROMPT_TOKENS&#x27;, 0) + prompt_tokens
+		self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;] = self.Options.get(&#x27;NUM_RESPONSE_TOKENS&#x27;, 0) + response_tokens
+		self._write_state({
+			&#x27;NUM_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;],
+			&#x27;NUM_LAST_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;],
+		})
+		self.bg_log(&quot;AI response: {} prompt + {} response tokens (total: {} / {})&quot;.format(
+			prompt_tokens, response_tokens,
+			self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;], self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;]))
+
+	#
+
+	def _persist_response(self, obj, opt_skip_history):
+		&quot;&quot;&quot;Write history here. (similar to save memory just here we save all chat history)
+		Used messages are saved with SaveMemory()&quot;&quot;&quot;
+		# AI_FREEZE_HISTORY: skip every history append (disk + HISTORY.md + hHM.msgs)
+		# so the model keeps seeing the exact frozen context. Testing flag — flip
+		# back to 0 with !SET to resume normal history recording.
+		if self.Options.get(&#x27;AI_FREEZE_HISTORY&#x27;, 0):
+			return
+		if opt_skip_history==False:
+			history_path = &quot;{}/{}&quot;.format(&quot;{}/history&quot;.format(self.Options.get(&#x27;path&#x27;, &#x27;&#x27;)), self.Options[&#x27;AI_FILE_HISTORY&#x27;])
+			fwrite(history_path,&quot;{}\n&quot;.format(json.dumps(obj)),False)
+		# Save to HISTORY.md (working dir only)
+		working_dir = self.Options.get(&#x27;working_dir&#x27;)
+		PlanSaver.save_history(obj, working_dir)
+		# Append to chat history. (All data of session)
+		self.hHM.msgs.append( obj )
+
+	#
+
+	def bg_log(self, msg, level=&quot;INFO&quot;):
+		&quot;&quot;&quot;Write a timestamped line to background.log.&quot;&quot;&quot;
+		log_path = self.Options.get(&#x27;BACKGROUND_LOG&#x27;)
+		if not log_path:
+			return
+		try:
+			import datetime
+			ts = datetime.datetime.now().strftime(&#x27;%H:%M:%S&#x27;)
+			with open(log_path, &#x27;a&#x27;) as f:
+				f.write(&quot;[{}] {}: {}\n&quot;.format(ts, level, msg))
+		except Exception:
+			pass
+
+	#
+
+	def _project_tip_key(self):
+		&quot;&quot;&quot;Return a stable short key for the current project/working_dir, or None
+		when running in the framework directory with no project.&quot;&quot;&quot;
+		wd = self.Options.get(&#x27;working_dir&#x27;)
+		if not wd:
+			return None
+		import hashlib
+		return hashlib.md5(wd.encode(&#x27;utf-8&#x27;)).hexdigest()[:12]
+
+	#
+
+	def _save_clear_tip(self, archive_name, msg_count):
+		&quot;&quot;&quot;Save a tip recording that the session was cleared, with archive info.
+		Session-cleared tips are project-scoped so they don&#x27;t clutter other
+		projects&#x27; model contexts.&quot;&quot;&quot;
+		try:
+			sid = self.Options[&#x27;AI_SESS_ID&#x27;]
+			project_key = self._project_tip_key()
+			source = &#x27;model&#x27;
+			if project_key:
+				source = &#x27;model/p_{}&#x27;.format(project_key)
+			summary = (&quot;Session {} was cleared to free context. &quot;
+				&quot;{} messages archived to {}. &quot;
+				&quot;Use &lt;GetTip title=&#x27;session_{}_cleared&#x27;&gt; to retrieve this note.&quot;.format(
+					sid, msg_count, archive_name, sid))
+			self.hTM.save(&quot;session_{}_cleared&quot;.format(sid), source, [
+				{&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[Session {} archive: {} — {} messages]&quot;.format(
+					sid, archive_name, msg_count)}
+			])
+			self.hLG.echo(&quot;Saved clear tip: session_{}_cleared (project: {})&quot;.format(
+				sid, project_key or &#x27;none&#x27;),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;cyan&#x27;})
+		except Exception as e:
+			self.hLG.echo(&quot;Failed to save clear tip: {}&quot;.format(e),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;})</pre></details></div>
+<div class="api-entry" id="func-_build_response_obj"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _build_response_obj</h3><p class="doc">Generate the response message object with session/row/timestamp fields.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _build_response_obj(self, role, opt_content, opt_thinking, opt_name, opt_images, opt_image_refs):
+		&quot;&quot;&quot;Generate the response message object with session/row/timestamp fields.&quot;&quot;&quot;
+		obj = {
+			&#x27;role&#x27;     :role,
+			&#x27;content&#x27;  :opt_content,
+			#
+			&#x27;sessionId&#x27;:self.Options[&#x27;AI_SESS_ID&#x27;],
+			&#x27;rowId&#x27;    :self.Options[&#x27;AI_ROW_ID&#x27;],
+			&#x27;timestamp&#x27;:time.time(),
+			&#x27;date&#x27;     :&quot;{}&quot;.format(date.today()),
+		}
+		# append thinking
+		if opt_thinking != None:
+			obj[&#x27;thinking&#x27;] = opt_thinking
+		#
+		if opt_name != None:
+			obj[&quot;name&quot;] = opt_name
+
+		# Append images (base64 strings for vision models)
+		if opt_images and self.Options.get(&#x27;AI_VISION_ENABLED&#x27;, True):
+			obj[&#x27;images&#x27;] = opt_images
+
+		# Lightweight image references (stored in history instead of base64)
+		if opt_image_refs and self.Options.get(&#x27;AI_VISION_ENABLED&#x27;, True):
+			obj[&#x27;image_refs&#x27;] = opt_image_refs
+		return obj
+
+	#
+
+	def _embed_token_counts(self, obj, opts):
+		&quot;&quot;&quot;Embed token counts in an assistant message and update the counters.&quot;&quot;&quot;
+		prompt_tokens = opts.get(&#x27;prompt_tokens&#x27;, 0)
+		response_tokens = opts.get(&#x27;response_tokens&#x27;, 0)
+		obj[&#x27;prompt_tokens&#x27;] = prompt_tokens
+		obj[&#x27;response_tokens&#x27;] = response_tokens
+		self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;] = prompt_tokens
+		self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;] = response_tokens
+		self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;] = self.Options.get(&#x27;NUM_PROMPT_TOKENS&#x27;, 0) + prompt_tokens
+		self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;] = self.Options.get(&#x27;NUM_RESPONSE_TOKENS&#x27;, 0) + response_tokens
+		self._write_state({
+			&#x27;NUM_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;],
+			&#x27;NUM_LAST_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;],
+		})
+		self.bg_log(&quot;AI response: {} prompt + {} response tokens (total: {} / {})&quot;.format(
+			prompt_tokens, response_tokens,
+			self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;], self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;]))
+
+	#
+
+	def _persist_response(self, obj, opt_skip_history):
+		&quot;&quot;&quot;Write history here. (similar to save memory just here we save all chat history)
+		Used messages are saved with SaveMemory()&quot;&quot;&quot;
+		# AI_FREEZE_HISTORY: skip every history append (disk + HISTORY.md + hHM.msgs)
+		# so the model keeps seeing the exact frozen context. Testing flag — flip
+		# back to 0 with !SET to resume normal history recording.
+		if self.Options.get(&#x27;AI_FREEZE_HISTORY&#x27;, 0):
+			return
+		if opt_skip_history==False:
+			history_path = &quot;{}/{}&quot;.format(&quot;{}/history&quot;.format(self.Options.get(&#x27;path&#x27;, &#x27;&#x27;)), self.Options[&#x27;AI_FILE_HISTORY&#x27;])
+			fwrite(history_path,&quot;{}\n&quot;.format(json.dumps(obj)),False)
+		# Save to HISTORY.md (working dir only)
+		working_dir = self.Options.get(&#x27;working_dir&#x27;)
+		PlanSaver.save_history(obj, working_dir)
+		# Append to chat history. (All data of session)
+		self.hHM.msgs.append( obj )
+
+	#
+
+	def bg_log(self, msg, level=&quot;INFO&quot;):
+		&quot;&quot;&quot;Write a timestamped line to background.log.&quot;&quot;&quot;
+		log_path = self.Options.get(&#x27;BACKGROUND_LOG&#x27;)
+		if not log_path:
+			return
+		try:
+			import datetime
+			ts = datetime.datetime.now().strftime(&#x27;%H:%M:%S&#x27;)
+			with open(log_path, &#x27;a&#x27;) as f:
+				f.write(&quot;[{}] {}: {}\n&quot;.format(ts, level, msg))
+		except Exception:
+			pass
+
+	#
+
+	def _project_tip_key(self):
+		&quot;&quot;&quot;Return a stable short key for the current project/working_dir, or None
+		when running in the framework directory with no project.&quot;&quot;&quot;
+		wd = self.Options.get(&#x27;working_dir&#x27;)
+		if not wd:
+			return None
+		import hashlib
+		return hashlib.md5(wd.encode(&#x27;utf-8&#x27;)).hexdigest()[:12]
+
+	#
+
+	def _save_clear_tip(self, archive_name, msg_count):
+		&quot;&quot;&quot;Save a tip recording that the session was cleared, with archive info.
+		Session-cleared tips are project-scoped so they don&#x27;t clutter other
+		projects&#x27; model contexts.&quot;&quot;&quot;
+		try:
+			sid = self.Options[&#x27;AI_SESS_ID&#x27;]
+			project_key = self._project_tip_key()
+			source = &#x27;model&#x27;
+			if project_key:
+				source = &#x27;model/p_{}&#x27;.format(project_key)
+			summary = (&quot;Session {} was cleared to free context. &quot;
+				&quot;{} messages archived to {}. &quot;
+				&quot;Use &lt;GetTip title=&#x27;session_{}_cleared&#x27;&gt; to retrieve this note.&quot;.format(
+					sid, msg_count, archive_name, sid))
+			self.hTM.save(&quot;session_{}_cleared&quot;.format(sid), source, [
+				{&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[Session {} archive: {} — {} messages]&quot;.format(
+					sid, archive_name, msg_count)}
+			])
+			self.hLG.echo(&quot;Saved clear tip: session_{}_cleared (project: {})&quot;.format(
+				sid, project_key or &#x27;none&#x27;),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;cyan&#x27;})
+		except Exception as e:
+			self.hLG.echo(&quot;Failed to save clear tip: {}&quot;.format(e),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;})</pre></details></div>
+<div class="api-entry" id="func-_embed_token_counts"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _embed_token_counts</h3><p class="doc">Embed token counts in an assistant message and update the counters.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _embed_token_counts(self, obj, opts):
+		&quot;&quot;&quot;Embed token counts in an assistant message and update the counters.&quot;&quot;&quot;
+		prompt_tokens = opts.get(&#x27;prompt_tokens&#x27;, 0)
+		response_tokens = opts.get(&#x27;response_tokens&#x27;, 0)
+		obj[&#x27;prompt_tokens&#x27;] = prompt_tokens
+		obj[&#x27;response_tokens&#x27;] = response_tokens
+		self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;] = prompt_tokens
+		self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;] = response_tokens
+		self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;] = self.Options.get(&#x27;NUM_PROMPT_TOKENS&#x27;, 0) + prompt_tokens
+		self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;] = self.Options.get(&#x27;NUM_RESPONSE_TOKENS&#x27;, 0) + response_tokens
+		self._write_state({
+			&#x27;NUM_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;],
+			&#x27;NUM_LAST_PROMPT_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;],
+			&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;: self.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;],
+		})
+		self.bg_log(&quot;AI response: {} prompt + {} response tokens (total: {} / {})&quot;.format(
+			prompt_tokens, response_tokens,
+			self.Options[&#x27;NUM_PROMPT_TOKENS&#x27;], self.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;]))
+
+	#
+
+	def _persist_response(self, obj, opt_skip_history):
+		&quot;&quot;&quot;Write history here. (similar to save memory just here we save all chat history)
+		Used messages are saved with SaveMemory()&quot;&quot;&quot;
+		# AI_FREEZE_HISTORY: skip every history append (disk + HISTORY.md + hHM.msgs)
+		# so the model keeps seeing the exact frozen context. Testing flag — flip
+		# back to 0 with !SET to resume normal history recording.
+		if self.Options.get(&#x27;AI_FREEZE_HISTORY&#x27;, 0):
+			return
+		if opt_skip_history==False:
+			history_path = &quot;{}/{}&quot;.format(&quot;{}/history&quot;.format(self.Options.get(&#x27;path&#x27;, &#x27;&#x27;)), self.Options[&#x27;AI_FILE_HISTORY&#x27;])
+			fwrite(history_path,&quot;{}\n&quot;.format(json.dumps(obj)),False)
+		# Save to HISTORY.md (working dir only)
+		working_dir = self.Options.get(&#x27;working_dir&#x27;)
+		PlanSaver.save_history(obj, working_dir)
+		# Append to chat history. (All data of session)
+		self.hHM.msgs.append( obj )
+
+	#
+
+	def bg_log(self, msg, level=&quot;INFO&quot;):
+		&quot;&quot;&quot;Write a timestamped line to background.log.&quot;&quot;&quot;
+		log_path = self.Options.get(&#x27;BACKGROUND_LOG&#x27;)
+		if not log_path:
+			return
+		try:
+			import datetime
+			ts = datetime.datetime.now().strftime(&#x27;%H:%M:%S&#x27;)
+			with open(log_path, &#x27;a&#x27;) as f:
+				f.write(&quot;[{}] {}: {}\n&quot;.format(ts, level, msg))
+		except Exception:
+			pass
+
+	#
+
+	def _project_tip_key(self):
+		&quot;&quot;&quot;Return a stable short key for the current project/working_dir, or None
+		when running in the framework directory with no project.&quot;&quot;&quot;
+		wd = self.Options.get(&#x27;working_dir&#x27;)
+		if not wd:
+			return None
+		import hashlib
+		return hashlib.md5(wd.encode(&#x27;utf-8&#x27;)).hexdigest()[:12]
+
+	#
+
+	def _save_clear_tip(self, archive_name, msg_count):
+		&quot;&quot;&quot;Save a tip recording that the session was cleared, with archive info.
+		Session-cleared tips are project-scoped so they don&#x27;t clutter other
+		projects&#x27; model contexts.&quot;&quot;&quot;
+		try:
+			sid = self.Options[&#x27;AI_SESS_ID&#x27;]
+			project_key = self._project_tip_key()
+			source = &#x27;model&#x27;
+			if project_key:
+				source = &#x27;model/p_{}&#x27;.format(project_key)
+			summary = (&quot;Session {} was cleared to free context. &quot;
+				&quot;{} messages archived to {}. &quot;
+				&quot;Use &lt;GetTip title=&#x27;session_{}_cleared&#x27;&gt; to retrieve this note.&quot;.format(
+					sid, msg_count, archive_name, sid))
+			self.hTM.save(&quot;session_{}_cleared&quot;.format(sid), source, [
+				{&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[Session {} archive: {} — {} messages]&quot;.format(
+					sid, archive_name, msg_count)}
+			])
+			self.hLG.echo(&quot;Saved clear tip: session_{}_cleared (project: {})&quot;.format(
+				sid, project_key or &#x27;none&#x27;),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;cyan&#x27;})
+		except Exception as e:
+			self.hLG.echo(&quot;Failed to save clear tip: {}&quot;.format(e),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;})</pre></details></div>
+<div class="api-entry" id="func-_persist_response"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _persist_response</h3><p class="doc">Write history here. (similar to save memory just here we save all chat history)
+		Used messages are saved with SaveMemory()</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _persist_response(self, obj, opt_skip_history):
+		&quot;&quot;&quot;Write history here. (similar to save memory just here we save all chat history)
+		Used messages are saved with SaveMemory()&quot;&quot;&quot;
+		# AI_FREEZE_HISTORY: skip every history append (disk + HISTORY.md + hHM.msgs)
+		# so the model keeps seeing the exact frozen context. Testing flag — flip
+		# back to 0 with !SET to resume normal history recording.
+		if self.Options.get(&#x27;AI_FREEZE_HISTORY&#x27;, 0):
+			return
+		if opt_skip_history==False:
+			history_path = &quot;{}/{}&quot;.format(&quot;{}/history&quot;.format(self.Options.get(&#x27;path&#x27;, &#x27;&#x27;)), self.Options[&#x27;AI_FILE_HISTORY&#x27;])
+			fwrite(history_path,&quot;{}\n&quot;.format(json.dumps(obj)),False)
+		# Save to HISTORY.md (working dir only)
+		working_dir = self.Options.get(&#x27;working_dir&#x27;)
+		PlanSaver.save_history(obj, working_dir)
+		# Append to chat history. (All data of session)
+		self.hHM.msgs.append( obj )
+
+	#
+
+	def bg_log(self, msg, level=&quot;INFO&quot;):
+		&quot;&quot;&quot;Write a timestamped line to background.log.&quot;&quot;&quot;
+		log_path = self.Options.get(&#x27;BACKGROUND_LOG&#x27;)
+		if not log_path:
+			return
+		try:
+			import datetime
+			ts = datetime.datetime.now().strftime(&#x27;%H:%M:%S&#x27;)
+			with open(log_path, &#x27;a&#x27;) as f:
+				f.write(&quot;[{}] {}: {}\n&quot;.format(ts, level, msg))
+		except Exception:
+			pass
+
+	#
+
+	def _project_tip_key(self):
+		&quot;&quot;&quot;Return a stable short key for the current project/working_dir, or None
+		when running in the framework directory with no project.&quot;&quot;&quot;
+		wd = self.Options.get(&#x27;working_dir&#x27;)
+		if not wd:
+			return None
+		import hashlib
+		return hashlib.md5(wd.encode(&#x27;utf-8&#x27;)).hexdigest()[:12]
+
+	#
+
+	def _save_clear_tip(self, archive_name, msg_count):
+		&quot;&quot;&quot;Save a tip recording that the session was cleared, with archive info.
+		Session-cleared tips are project-scoped so they don&#x27;t clutter other
+		projects&#x27; model contexts.&quot;&quot;&quot;
+		try:
+			sid = self.Options[&#x27;AI_SESS_ID&#x27;]
+			project_key = self._project_tip_key()
+			source = &#x27;model&#x27;
+			if project_key:
+				source = &#x27;model/p_{}&#x27;.format(project_key)
+			summary = (&quot;Session {} was cleared to free context. &quot;
+				&quot;{} messages archived to {}. &quot;
+				&quot;Use &lt;GetTip title=&#x27;session_{}_cleared&#x27;&gt; to retrieve this note.&quot;.format(
+					sid, msg_count, archive_name, sid))
+			self.hTM.save(&quot;session_{}_cleared&quot;.format(sid), source, [
+				{&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[Session {} archive: {} — {} messages]&quot;.format(
+					sid, archive_name, msg_count)}
+			])
+			self.hLG.echo(&quot;Saved clear tip: session_{}_cleared (project: {})&quot;.format(
+				sid, project_key or &#x27;none&#x27;),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;cyan&#x27;})
+		except Exception as e:
+			self.hLG.echo(&quot;Failed to save clear tip: {}&quot;.format(e),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;})</pre></details></div>
+<div class="api-entry" id="func-bg_log"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON bg_log</h3><p class="doc">Write a timestamped line to background.log.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def bg_log(self, msg, level=&quot;INFO&quot;):
+		&quot;&quot;&quot;Write a timestamped line to background.log.&quot;&quot;&quot;
+		log_path = self.Options.get(&#x27;BACKGROUND_LOG&#x27;)
+		if not log_path:
+			return
+		try:
+			import datetime
+			ts = datetime.datetime.now().strftime(&#x27;%H:%M:%S&#x27;)
+			with open(log_path, &#x27;a&#x27;) as f:
+				f.write(&quot;[{}] {}: {}\n&quot;.format(ts, level, msg))
+		except Exception:
+			pass
+
+	#
+
+	def _project_tip_key(self):
+		&quot;&quot;&quot;Return a stable short key for the current project/working_dir, or None
+		when running in the framework directory with no project.&quot;&quot;&quot;
+		wd = self.Options.get(&#x27;working_dir&#x27;)
+		if not wd:
+			return None
+		import hashlib
+		return hashlib.md5(wd.encode(&#x27;utf-8&#x27;)).hexdigest()[:12]
+
+	#
+
+	def _save_clear_tip(self, archive_name, msg_count):
+		&quot;&quot;&quot;Save a tip recording that the session was cleared, with archive info.
+		Session-cleared tips are project-scoped so they don&#x27;t clutter other
+		projects&#x27; model contexts.&quot;&quot;&quot;
+		try:
+			sid = self.Options[&#x27;AI_SESS_ID&#x27;]
+			project_key = self._project_tip_key()
+			source = &#x27;model&#x27;
+			if project_key:
+				source = &#x27;model/p_{}&#x27;.format(project_key)
+			summary = (&quot;Session {} was cleared to free context. &quot;
+				&quot;{} messages archived to {}. &quot;
+				&quot;Use &lt;GetTip title=&#x27;session_{}_cleared&#x27;&gt; to retrieve this note.&quot;.format(
+					sid, msg_count, archive_name, sid))
+			self.hTM.save(&quot;session_{}_cleared&quot;.format(sid), source, [
+				{&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[Session {} archive: {} — {} messages]&quot;.format(
+					sid, archive_name, msg_count)}
+			])
+			self.hLG.echo(&quot;Saved clear tip: session_{}_cleared (project: {})&quot;.format(
+				sid, project_key or &#x27;none&#x27;),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;cyan&#x27;})
+		except Exception as e:
+			self.hLG.echo(&quot;Failed to save clear tip: {}&quot;.format(e),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;})</pre></details></div>
+<div class="api-entry" id="func-_project_tip_key"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _project_tip_key</h3><p class="doc">Return a stable short key for the current project/working_dir, or None
+		when running in the framework directory with no project.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _project_tip_key(self):
+		&quot;&quot;&quot;Return a stable short key for the current project/working_dir, or None
+		when running in the framework directory with no project.&quot;&quot;&quot;
+		wd = self.Options.get(&#x27;working_dir&#x27;)
+		if not wd:
+			return None
+		import hashlib
+		return hashlib.md5(wd.encode(&#x27;utf-8&#x27;)).hexdigest()[:12]
+
+	#
+
+	def _save_clear_tip(self, archive_name, msg_count):
+		&quot;&quot;&quot;Save a tip recording that the session was cleared, with archive info.
+		Session-cleared tips are project-scoped so they don&#x27;t clutter other
+		projects&#x27; model contexts.&quot;&quot;&quot;
+		try:
+			sid = self.Options[&#x27;AI_SESS_ID&#x27;]
+			project_key = self._project_tip_key()
+			source = &#x27;model&#x27;
+			if project_key:
+				source = &#x27;model/p_{}&#x27;.format(project_key)
+			summary = (&quot;Session {} was cleared to free context. &quot;
+				&quot;{} messages archived to {}. &quot;
+				&quot;Use &lt;GetTip title=&#x27;session_{}_cleared&#x27;&gt; to retrieve this note.&quot;.format(
+					sid, msg_count, archive_name, sid))
+			self.hTM.save(&quot;session_{}_cleared&quot;.format(sid), source, [
+				{&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[Session {} archive: {} — {} messages]&quot;.format(
+					sid, archive_name, msg_count)}
+			])
+			self.hLG.echo(&quot;Saved clear tip: session_{}_cleared (project: {})&quot;.format(
+				sid, project_key or &#x27;none&#x27;),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;cyan&#x27;})
+		except Exception as e:
+			self.hLG.echo(&quot;Failed to save clear tip: {}&quot;.format(e),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;})</pre></details></div>
+<div class="api-entry" id="func-_save_clear_tip"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _save_clear_tip</h3><p class="doc">Save a tip recording that the session was cleared, with archive info.
+		Session-cleared tips are project-scoped so they don't clutter other
+		projects' model contexts.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _save_clear_tip(self, archive_name, msg_count):
+		&quot;&quot;&quot;Save a tip recording that the session was cleared, with archive info.
+		Session-cleared tips are project-scoped so they don&#x27;t clutter other
+		projects&#x27; model contexts.&quot;&quot;&quot;
+		try:
+			sid = self.Options[&#x27;AI_SESS_ID&#x27;]
+			project_key = self._project_tip_key()
+			source = &#x27;model&#x27;
+			if project_key:
+				source = &#x27;model/p_{}&#x27;.format(project_key)
+			summary = (&quot;Session {} was cleared to free context. &quot;
+				&quot;{} messages archived to {}. &quot;
+				&quot;Use &lt;GetTip title=&#x27;session_{}_cleared&#x27;&gt; to retrieve this note.&quot;.format(
+					sid, msg_count, archive_name, sid))
+			self.hTM.save(&quot;session_{}_cleared&quot;.format(sid), source, [
+				{&#x27;role&#x27;: &#x27;system&#x27;, &#x27;content&#x27;: &quot;[Session {} archive: {} — {} messages]&quot;.format(
+					sid, archive_name, msg_count)}
+			])
+			self.hLG.echo(&quot;Saved clear tip: session_{}_cleared (project: {})&quot;.format(
+				sid, project_key or &#x27;none&#x27;),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;cyan&#x27;})
+		except Exception as e:
+			self.hLG.echo(&quot;Failed to save clear tip: {}&quot;.format(e),
+				{&#x27;color&#x27;: True, &#x27;colorValue&#x27;: &#x27;red&#x27;})</pre></details></div></section></div><footer>Generated by <b>kosgendoc v1.0.0</b> on 2026-12-12 02:04:16</footer><button id="back-to-top" title="Back to top">&#8657;</button><script>
+(function(){
+  var KEY='kosgendoc-theme';
+  var THEMES=['dark','light','contrast'];
+  function curTheme(){return document.documentElement.getAttribute('data-theme');}
+  function apply(t){
+    t=THEMES.indexOf(t)>-1?t:null;
+    if(t){document.documentElement.setAttribute('data-theme',t);
+      try{localStorage.setItem(KEY,t);}catch(e){}}
+    else{document.documentElement.removeAttribute('data-theme');
+      try{localStorage.removeItem(KEY);}catch(e){}}
+  }
+  var saved=null;
+  try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved){
+    var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+    saved=dark?'dark':'light';
+  }
+  apply(saved);
+  var sel=document.querySelector('#theme-select');
+  if(sel){
+    sel.value=THEMES.indexOf(curTheme())>-1?curTheme():'light';
+    sel.addEventListener('change',function(){apply(sel.value);});
+  }
+})();
+
+(function(){
+  function openFullscreen(pre){
+    if(!pre)return;
+    var code=pre.innerHTML;
+    var overlay=document.createElement('div');
+    overlay.className='src-fs-overlay';
+    overlay.innerHTML=
+      '<div class="src-fs-inner">'
+      +'<div class="src-fs-bar"><span>Source</span>'
+      +'<button type="button" class="src-fs-close" title="Close">&#x2715;</button>'
+      +'</div>'
+      +'<pre class="src-fs">'+code+'</pre>'
+      +'</div>';
+    document.body.appendChild(overlay);
+    overlay.querySelector('.src-fs-close').addEventListener('click',function(){overlay.remove();});
+    overlay.addEventListener('click',function(e){if(e.target===overlay){overlay.remove();}});
+    document.addEventListener('keydown',function(k){if(k.key==='Escape'){overlay.remove();}}, {once:true});
+  }
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('.src-fs-btn');
+    if(btn){
+      e.preventDefault();
+      e.stopPropagation();
+      var dl=btn.closest('details');
+      var pre=dl?dl.querySelector('pre.src'):null;
+      openFullscreen(pre);
+    }
+  });
+})();
+(function(){var b=document.getElementById("back-to-top");if(!b){return;}var vis=false;function up(){var s=window.scrollY||document.documentElement.scrollTop;var v=s>1000;if(v!==vis){vis=v;b.classList.toggle("visible",v);}}window.addEventListener("scroll",up,{passive:true});up();b.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});})();</script></body></html>

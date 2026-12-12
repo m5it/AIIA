@@ -820,6 +820,257 @@ class CommandsSession():
 		print("Unpinned {} row(s): {}".format(changed, ", ".join(str(x) for x in rows)))
 		return 2
 
+	def _pm_parse_rows_and_note(self, spec, max_len):
+		"""Parse 'rows [:: note]' into (rows, note, bad). Supports '10 12,15 17-20 :: note',
+		'10 --note note', '10 | note' and bare '10 note' (leading rows then remainder as note)."""
+		import re
+		if not spec or not spec.strip():
+			return [], '', []
+		orig = spec.strip()
+		note = ''
+		rows_spec = orig
+		# Explicit delimiters first: :: and |
+		if ' :: ' in orig:
+			parts = orig.split(' :: ', 1)
+			rows_spec, note = parts[0].strip(), parts[1].strip()
+		elif '::' in orig:
+			idx = orig.find('::')
+			left = orig[:idx].strip()
+			right = orig[idx+2:].strip()
+			# treat :: as delimiter if left side looks like rows (digits/commas/ranges)
+			if left and re.match(r'^[\d\s,\-.:]+$', left):
+				rows_spec, note = left, right
+			elif left and any(c.isdigit() for c in left):
+				# fallback: e.g. '10::note'
+				rows_spec, note = left, right
+		elif ' | ' in orig:
+			parts = orig.split(' | ', 1)
+			if re.match(r'^\s*[\d\s,\-.:]+$', parts[0]):
+				rows_spec, note = parts[0].strip(), parts[1].strip()
+		# --note flag
+		if not note:
+			low = orig.lower()
+			if ' --note' in low:
+				idx = low.find('--note')
+				left = orig[:idx].strip()
+				after = orig[idx+6:]
+				after = after.lstrip('= ').strip()
+				# only treat as --note delimiter if left looks like rows or is empty-ish
+				if left != orig:
+					rows_spec = left
+					note = after
+					if len(note) >= 2 and note[0] == note[-1] and note[0] in ('\"', "'"):
+						note = note[1:-1]
+			elif ' -- ' in orig:
+				parts = orig.split(' -- ', 1)
+				if re.match(r'^\s*[\d\s,\-.:]+$', parts[0]):
+					rows_spec, note = parts[0].strip(), parts[1].strip()
+		# If note still empty, try leading-rows extraction (bare '10 note here')
+		if not note:
+			m = re.match(r'^\s*((?:\d+(?:\s*(?:-|\.\.|:)\s*\d+)?)(?:[\s,]+\d+(?:\s*(?:-|\.\.|:)\s*\d+)?)*)', orig)
+			if m:
+				captured = m.group(1).strip()
+				remainder = orig[len(m.group(0)):].strip()
+				if remainder:
+					rows_spec = captured
+					note = remainder
+					if len(note) >= 2 and note[0] == note[-1] and note[0] in ('\"', "'"):
+						note = note[1:-1]
+				else:
+					rows_spec = captured
+					note = ''
+		# Clean note surrounding quotes and leading :/-
+		if note:
+			note = note.strip()
+			if len(note) >= 2 and note[0] == note[-1] and note[0] in ('\"', "'"):
+				note = note[1:-1]
+			if note.startswith('::'):
+				note = note[2:].strip()
+			elif note.startswith(':'):
+				note = note[1:].strip()
+		rows, bad = self._im_parse_rows(rows_spec, max_len)
+		return rows, note, bad
+
+	def CMD_PROBLEM(self, inp=""):
+		"""!PM [rows] [:: note] | !PM --clear [rows] — flag rows with problem, optional notice.
+		Rows spec flexible: 10 12,15 17-20,23. Aliases: !PROBLEM, !BUG, !ISSUE.
+		Note via ':: note', '| note', '--note note' or bare tail: '!PM 12 hallucinated API'.
+		No args lists flagged rows. Stores per-message problem:true + problem_note + problem_ts."""
+		msgs = self.handle.hHM.msgs
+		if not msgs:
+			print("No history.")
+			return 2
+		raw = inp.strip()
+		import re
+		m = re.match(r'^!(?:PM|PROBLEM|BUG|ISSUE)\b\s*(.*)$', raw, re.I | re.S)
+		spec = (m.group(1) or '').strip() if m else ''
+		# No args -> list flagged
+		if not spec:
+			flagged = [(i, mm) for i, mm in enumerate(msgs) if mm.get('problem')]
+			if not flagged:
+				print("No problem-flagged rows. Use !PM <rows> [:: note] to flag (e.g. !PM 10 :: hallucinated).")
+				return 2
+			print("\n{}=== PROBLEM ROWS ({} via !PM) ==={}\n".format(_PH_E, len(flagged), _PH_R))
+			seen = set()
+			for i, mm in flagged:
+				print(_ph_format_row(i, mm, seen))
+			print("{}Use !PH <row> to view, !PM --clear [rows] or !PU to clear.{}\n".format(_PH_D, _PH_R))
+			return 2
+		# Detect clear mode
+		low2 = spec.lower()
+		if low2.startswith('--clear') or low2.startswith('--unflag') or low2.startswith('--off') or low2.startswith('clear') or low2.startswith('--remove') or low2.startswith('--unmark'):
+			clear = True
+			for flag in ('--clear', '--unflag', '--off', 'clear', '--remove', '--unmark'):
+				if low2.startswith(flag):
+					spec = spec[len(flag):].strip()
+					break
+			if not spec:
+				cnt = 0
+				for mm in msgs:
+					if mm.get('problem'):
+						mm.pop('problem', None)
+						mm.pop('problem_note', None)
+						mm.pop('problem_ts', None)
+						cnt += 1
+				self.handle._rewrite_history(msgs)
+				print("Cleared {} problem-flagged row(s).".format(cnt))
+				return 2
+			# spec now is row spec to clear
+			rows, bad = self._im_parse_rows(spec, len(msgs))
+			if bad:
+				print("Warning: ignored invalid/out-of-range entries: {}".format(", ".join(bad)))
+			if not rows:
+				print("No valid rows. Usage: !PM --clear [rows] | !PM <rows> [:: note]")
+				return 2
+			changed = 0
+			for r in rows:
+				if msgs[r].get('problem'):
+					msgs[r].pop('problem', None)
+					msgs[r].pop('problem_note', None)
+					msgs[r].pop('problem_ts', None)
+					changed += 1
+			self.handle._rewrite_history(msgs)
+			print("Cleared problem flag from {} row(s): {}".format(changed, ", ".join(str(x) for x in rows)))
+			return 2
+		# Normal flagging: parse rows + optional note
+		rows, note, bad = self._pm_parse_rows_and_note(spec, len(msgs))
+		if bad:
+			print("Warning: ignored invalid/out-of-range entries: {}".format(", ".join(bad)))
+		if not rows:
+			print("No valid rows. Usage: !PM <rows> [:: note] | !PM --clear [rows]")
+			print("  rows: flexible e.g. 10 12,15 17-20,23")
+			print("  note: '::' separates, e.g. !PM 12 :: hallucinated URL")
+			return 2
+		changed = 0
+		updated_note = 0
+		for r in rows:
+			was = msgs[r].get('problem')
+			if not was:
+				msgs[r]['problem'] = True
+				changed += 1
+			if note:
+				# set/update note
+				prev = msgs[r].get('problem_note', '')
+				if prev != note:
+					updated_note += 1
+				msgs[r]['problem'] = True
+				msgs[r]['problem_note'] = note
+				msgs[r]['problem_ts'] = time.time()
+				if not was:
+					# already counted as changed, not extra
+					pass
+			elif not was:
+				# no note provided, just flag — ensure timestamp
+				msgs[r]['problem_ts'] = time.time()
+		self.handle._rewrite_history(msgs)
+		if note:
+			print("Flagged {} row(s) as problem with note: \"{}\" — rows: {}".format(len(rows), note[:80], ", ".join(str(x) for x in rows)))
+			if changed:
+				print("  ({} newly flagged, {} note updated)".format(changed, updated_note))
+		else:
+			print("Flagged {} row(s) as problem: {}".format(changed if changed else len(rows), ", ".join(str(x) for x in rows)))
+			if changed != len(rows):
+				print("  ({} newly flagged, {} already flagged)".format(changed, len(rows)-changed))
+		seen = set()
+		for r in rows:
+			print(_ph_format_row(r, msgs[r], seen))
+		return 2
+
+	def CMD_PROBLEM_STAT(self, inp=""):
+		"""!PMSTAT — show problem-flagged rows with stats. Aliases: !PROBLEMSTAT, !BUGSTAT."""
+		msgs = self.handle.hHM.msgs
+		if not msgs:
+			print("No history.")
+			return 2
+		flagged = [(i, mm) for i, mm in enumerate(msgs) if mm.get('problem')]
+		if not flagged:
+			print("No problem-flagged rows — use !PM <rows> [:: note] to flag.")
+			return 2
+		print("\n{}=== PROBLEM ROWS ({} flagged, via !PM) ==={}\n".format(_PH_E, len(flagged), _PH_R))
+		roles = {}
+		for _, mm in flagged:
+			r = mm.get('role', '?')
+			roles[r] = roles.get(r, 0) + 1
+		parts = ', '.join("{} {}".format(n, r) for r, n in sorted(roles.items()))
+		print("{}Flagged: {} | Total history: {} rows{}\n".format(_PH_D, parts, len(msgs), _PH_R))
+		seen = set()
+		for i, mm in flagged:
+			print(_ph_format_row(i, mm, seen))
+			note = mm.get('problem_note')
+			if note:
+				print("     {}↳ note: {}{}".format(_PH_E, note[:120] + ('…' if len(note) > 120 else ''), _PH_R))
+		print("\n{}Use !PU <rows> or !PM --clear [rows] to clear; !PH <row> to view.{}\n".format(_PH_D, _PH_R))
+		return 2
+
+	def CMD_UNPROBLEM(self, inp=""):
+		"""!PU [rows] | !PU --all — remove problem flag (shortcut for !PM --clear). Aliases: !UNPROBLEM, !UNBUG."""
+		msgs = self.handle.hHM.msgs
+		if not msgs:
+			print("No history.")
+			return 2
+		raw = inp.strip()
+		import re
+		m = re.match(r'^!(?:PU|UNPROBLEM|UNBUG|RMBUG)\b\s*(.*)$', raw, re.I | re.S)
+		spec = (m.group(1) or '').strip() if m else ''
+		# Also support !PU passed as !PM --clear already handled; here handle --clear prefix
+		if spec.lower().startswith('--clear'):
+			spec = spec[len('--clear'):].strip()
+		elif spec.lower().startswith('--unflag'):
+			spec = spec[len('--unflag'):].strip()
+		low = spec.lower()
+		if low in ('--all', 'all', '*'):
+			spec = ""
+		if not spec:
+			flagged = [i for i, mm in enumerate(msgs) if mm.get('problem')]
+			if not flagged:
+				print("No problem-flagged rows to clear.")
+				return 2
+			cnt = 0
+			for i in flagged:
+				msgs[i].pop('problem', None)
+				msgs[i].pop('problem_note', None)
+				msgs[i].pop('problem_ts', None)
+				cnt += 1
+			self.handle._rewrite_history(msgs)
+			print("Cleared problem flag from {} row(s) (all).".format(cnt))
+			return 2
+		rows, bad = self._im_parse_rows(spec, len(msgs))
+		if bad:
+			print("Warning: ignored invalid/out-of-range entries: {}".format(", ".join(bad)))
+		if not rows:
+			print("No valid rows. Usage: !PU <rows> | !PU --all")
+			return 2
+		changed = 0
+		for r in rows:
+			if msgs[r].get('problem'):
+				msgs[r].pop('problem', None)
+				msgs[r].pop('problem_note', None)
+				msgs[r].pop('problem_ts', None)
+				changed += 1
+		self.handle._rewrite_history(msgs)
+		print("Cleared problem flag from {} row(s): {}".format(changed, ", ".join(str(x) for x in rows)))
+		return 2
+
 	def CMD_UPDATE_HISTORY(self, inp=""):
 		"""!UH <row> [new_content] — edit a history row's content.
 		Shows the row (via !PH view) then either uses inline new_content or
@@ -1106,6 +1357,7 @@ _PH_B = '\033[1;34m'  # blue — tool
 _PH_W = '\033[1;37m'  # white — header
 _PH_D = '\033[2m'     # dim
 _PH_BG = '\033[48;5;236m'  # dark gray background
+_PH_E = '\033[1;31m'  # red — problem
 
 def _ph_crc32(content):
 	"""CRC32B (zlib) hex digest of message content — identical content shares a hash."""
@@ -1137,13 +1389,22 @@ def _ph_row_view(msgs, row):
 	tool_name = msg.get('name', '')
 	thinking = msg.get('thinking', '')
 	pinned = msg.get('important')
+	problem = msg.get('problem')
+	problem_note = msg.get('problem_note', '')
 	time_str = datetime.fromtimestamp(ts).strftime('%H:%M:%S') if ts else '??:??:??'
 	color, label = _ph_label(role, tool_name)
 	# Header
 	print()
 	pin_tag = " {}★ PINNED{}".format(_PH_Y, _PH_R) if pinned else ""
+	prob_tag = " {}⚠ PROBLEM{}".format(_PH_E, _PH_R) if problem else ""
 	print("{}{}═{} {}[{}]{} {} {}{} {}═{}{}{}".format(
-		_PH_D, '═' * 3, _PH_R, _PH_D, time_str, _PH_R, color + label + _PH_R, _PH_W, row, _PH_D, '═' * (40 - len(label)), _PH_R, pin_tag))
+		_PH_D, '═' * 3, _PH_R, _PH_D, time_str, _PH_R, color + label + _PH_R, _PH_W, row, _PH_D, '═' * (40 - len(label)), _PH_R, pin_tag + prob_tag))
+	# Problem notice block (if flagged)
+	if problem:
+		if problem_note:
+			print("\n{}⚠ Problem:{} {}\n".format(_PH_E, _PH_R, problem_note))
+		else:
+			print("\n{}⚠ Problem flagged (no note){}\n".format(_PH_E, _PH_R))
 	# Thinking block
 	if thinking:
 		print("\n{}💡 Thinking:{}\n{}".format(_PH_D, _PH_R, thinking))
@@ -1153,7 +1414,20 @@ def _ph_row_view(msgs, row):
 	else:
 		print("\n{}(empty){}\n".format(_PH_D, _PH_R))
 	# Footer
-	print("{}{}═{} ({} chars) {} crc32b:{} {}{}".format(_PH_D, '═' * 50, _PH_R, len(content), _PH_D, _ph_crc32(content), _PH_R, "★ pinned" if pinned else "", _PH_R))
+	foot_extra = ""
+	if pinned:
+		foot_extra += "★ pinned"
+	if problem:
+		if foot_extra:
+			foot_extra += " "
+		foot_extra += "⚠ problem"
+		if problem_note:
+			# short note in footer for quick scan (trim 60)
+			note_short = problem_note.replace('\n', ' ').strip()
+			if len(note_short) > 60:
+				note_short = note_short[:60] + "…"
+			foot_extra += ': "{}"'.format(note_short)
+	print("{}{}═{} ({} chars) {} crc32b:{} {}{}".format(_PH_D, '═' * 50, _PH_R, len(content), _PH_D, _ph_crc32(content), _PH_R, foot_extra, _PH_R))
 	return 2
 
 #--
@@ -1179,9 +1453,18 @@ def _ph_format_row(i, msg, seen_hashes=None):
 			dup_marker = ' {}DUP{}'.format(_PH_D, _PH_R)
 		seen_hashes.add(hash_str)
 	pin_marker = ' {}★{}'.format(_PH_Y, _PH_R) if msg.get('important') else ''
+	prob_marker = ''
+	if msg.get('problem'):
+		prob_marker = ' {}⚠{}'.format(_PH_E, _PH_R)
+		note = msg.get('problem_note', '')
+		if note:
+			short = note.replace('\n', ' ').strip()
+			if len(short) > 40:
+				short = short[:40] + '…'
+			prob_marker += ' {}"{}"{}'.format(_PH_E, short, _PH_R)
 	return " {:>3} {} {}[{}]{} {:<14} {} {:>6} chars{}{} {}".format(
 		i, _PH_D + hash_str + _PH_R, _PH_D, time_str, _PH_R, color + label + _PH_R,
-		_PH_D, len(content), _PH_R, dup_marker + pin_marker, _PH_D + preview + _PH_R)
+		_PH_D, len(content), _PH_R, dup_marker + pin_marker + prob_marker, _PH_D + preview + _PH_R)
 
 def _ph_stats(msgs):
 	"""Compute per-role stats from history rows.
@@ -1267,6 +1550,7 @@ def _ph_search(msgs, term, regex=False):
 			msg.get('content', ''),
 			msg.get('thinking', ''),
 			msg.get('name', ''),
+			msg.get('problem_note', ''),
 		]
 		if any(match(f) for f in fields):
 			matches.append((i, msg))

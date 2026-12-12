@@ -1,0 +1,795 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Module: ToolXmlParser</title><style>
+:root{--bg:#111827;--card:#1f2937;--bar:#374151;--tx:#e5e7eb;--mut:#9ca3af;
+--hl:#f59e0b;--code:#0d1117;--search:#1e293b;--add:#86efac;--rem:#fca5a5;--upd:#facc15;
+--src-tx:#d1d5db;--diff-before-bg:#3b1f1f;--diff-before-tx:#fca5a5;--diff-after-bg:#123b26;--diff-after-tx:#86efac}
+[data-theme="light"]{--bg:#f9fafb;--card:#ffffff;--bar:#e5e7eb;--tx:#111827;
+--mut:#6b7280;--hl:#b45309;--code:#f3f4f6;--search:#f3f4f6;--add:#15803d;--rem:#b91c1c;--upd:#92400e;
+--src-tx:#374151;--diff-before-bg:#fee2e2;--diff-before-tx:#b91c1c;--diff-after-bg:#dcfce7;--diff-after-tx:#15803d}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{font:16px/1.6 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx)}
+.wrap{max-width:960px;margin:0 auto;padding:0 1.5rem 4rem}
+nav{position:sticky;top:0;background:var(--card);padding:.6rem 1.5rem;
+display:flex;gap:1.2rem;z-index:10;border-bottom:1px solid var(--bar)}
+nav a{color:var(--mut);text-decoration:none;font-weight:600}
+nav a:hover{color:var(--hl)}
+nav a.nav-home{color:var(--hl);font-weight:700}
+header{text-align:center;padding:2rem 0 1.5rem}
+header h1{font-size:2.4rem;color:var(--hl)}
+header p{color:var(--mut);margin-top:.4rem}
+.badge{display:inline-block;padding:.2rem .7rem;border-radius:999px;
+font-size:.78rem;margin:.2rem .15rem 0;font-weight:600;color:#111}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem 1.4rem;
+ margin:.9rem 0 0}
+.stat{text-align:center}
+.stat b{display:block;font-size:1.5rem;color:var(--hl);font-weight:700}
+.stat span{font-size:.7rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}.stat a{display:block;font-size:1.5rem;color:var(--hl);font-weight:700;text-decoration:none}.stat a:hover{color:#fbbf24}
+.section-label{font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.4rem}.link-grid{display:flex;flex-wrap:wrap;gap:.4rem}.link-badge{display:inline-block;padding:.2rem .6rem;border:1px solid var(--bar);border-radius:6px;background:var(--card);color:var(--tx);text-decoration:none;font-size:.85em}.link-badge:hover{border-color:var(--hl);color:var(--hl)}
+section{margin:2.2rem 0}
+h2{font-size:1.35rem;margin-bottom:.9rem}
+h3{font-size:1.1rem;margin:.8rem 0 .3rem}
+pre,code{background:var(--code);padding:.35rem .55rem;border-radius:6px;
+font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+code{color:var(--hl)}
+table{width:100%;border-collapse:collapse;margin:.6rem 0}
+th,td{padding:.55rem .8rem;text-align:left;border-bottom:1px solid var(--bar)}
+th{background:var(--bar)}
+.tree{background:var(--code);padding:1rem;border-radius:6px;
+font:.88em ui-monospace,monospace;white-space:pre;max-height:30vh;overflow:auto}
+.api-entry{border:1px solid var(--bar);border-radius:8px;
+padding:1rem 1.2rem;margin:1rem 0;background:var(--card)}
+.search-box{max-width:640px;margin:1.5rem auto}
+.search-input{position:relative}
+.search-input input{width:100%;display:block;padding:.7rem 1rem .7rem 3.3rem;
+background:var(--search);border:1px solid var(--bar);border-radius:8px;
+color:var(--tx);font-size:1rem;outline:none}
+.search-input input:focus{border-color:var(--hl)}
+.search-input .search-ico{position:absolute;left:.7rem;top:50%;
+transform:translateY(-50%);color:var(--mut);font-size:.85em;
+pointer-events:none;white-space:nowrap}
+.search-results{color:var(--mut);font-size:.85rem;margin-top:.4rem}
+/* icon & results handled above */
+.hidden{display:none}
+.lang-dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;
+margin-right:.4rem;vertical-align:middle}
+.change-banner{background:var(--card);border:1px solid var(--bar);
+border-radius:8px;padding:1rem 1.2rem;margin:1.2rem auto;max-width:760px}
+.change-list{list-style:none;padding:0}
+.change{display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;background:var(--card);
+border:1px solid var(--bar);border-radius:8px;margin:.4rem 0;font-size:.95em;flex-wrap:wrap}
+.change-icon{min-width:1ch}
+.change-kind{font-weight:700;min-width:11ch}
+.change-path{color:var(--mut);font:.8em ui-monospace,monospace}
+.change-symbol{color:var(--tx);font-weight:600}
+.change-detail{color:var(--mut);font-size:.9em}
+.change-group{font-weight:700;margin:.4rem 0}
+.change-group b{color:var(--hl)}.vrow{border:1px solid var(--bar);border-radius:8px;background:var(--card);padding:.6rem .8rem;margin:.4rem 0}.vrow-top{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.vrow-delta{color:var(--mut);font-size:.85em;margin-top:.2rem}.v-badge{display:inline-block;padding:.1rem .5rem;border-radius:999px;font-size:.75em;font-weight:700}.v-link{color:var(--hl);font-size:.85em;text-decoration:none}.v-link:hover{color:#fbbf24}
+.diff{margin-top:.35rem}
+.diff-row{font:.85em ui-monospace,monospace;padding:.2rem .5rem;border-radius:6px;
+overflow-x:auto;max-width:100%}
+.diff-row.before{background:var(--diff-before-bg);color:var(--diff-before-tx)}
+.diff-row.after{background:var(--diff-after-bg);color:var(--diff-after-tx)}
+/* Source blocks */
+.src-details{border:1px solid var(--bar);border-radius:8px;background:var(--card)}
+.src-details summary{padding:.4rem .8rem;font-size:.95em}
+.src{margin:0;max-height:40vh;overflow:auto;background:var(--code);color:var(--src-tx)}
+.src-index{border:1px solid var(--bar);border-radius:8px;background:var(--card);
+ margin:.4rem 0;max-width:100%}
+.src-index summary{padding:.4rem .8rem;font-size:.95em;cursor:pointer;
+ font-weight:600;color:var(--hl);user-select:none}
+.src-fs-btn{background:var(--bar);color:var(--hl);border:1px solid var(--bar);border-radius:6px;padding:0 .4rem;font-size:.8em;cursor:pointer;margin-left:.5rem}
+.src-fs-btn:hover{background:var(--hl);color:#111}
+.src-fs-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:flex;padding:1rem}
+.src-fs-inner{position:relative;width:100%;height:100%;background:var(--card);border:1px solid var(--bar);border-radius:8px;display:flex;flex-direction:column;overflow:hidden}
+.src-fs-bar{display:flex;justify-content:space-between;align-items:center;padding:.4rem .8rem;border-bottom:1px solid var(--bar)}
+.src-fs-close{cursor:pointer;background:var(--bar);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.2rem .7rem;font-size:.9em}
+.src-fs-close:hover{background:var(--hl);color:#111}
+ .src-fs{flex:1;overflow:auto;background:var(--code);color:var(--src-tx);margin:0;padding:.6rem;font:.9em ui-monospace,Menlo,monospace}
+ footer{text-align:center;color:var(--mut);font-size:.72rem;padding:1.4rem 0 1.6rem;letter-spacing:.04em}
+ footer b{color:var(--hl);font-weight:700}
+#back-to-top{position:fixed;right:1.2rem;bottom:1.2rem;z-index:1000;width:42px;height:42px;border-radius:50%;border:1px solid var(--bar);background:var(--card);color:var(--tx);font-size:1.1em;line-height:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,.25);opacity:0;transform:translateY(20px);transition:opacity .25s,transform .25s;pointer-events:none}#back-to-top.visible{opacity:1;transform:translateY(0);pointer-events:auto}#back-to-top:hover{color:var(--hl);border-color:var(--hl)}</style></head><body><nav><a href="/" class="nav-home">Home</a><a href="../index.html">← Index</a><a href="../api.html">API</a><a href="../readme.html">README</a><a href="../changes.html">Changes</a><a href="../versions.html">Versions</a><select id="theme-select" title="Theme" style="background:var(--card);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.25rem .4rem;font-size:.85em;margin-left:.4rem;"><option value="dark">Dark</option><option value="light">Light</option><option value="contrast">Contrast</option></select></nav><div class="wrap"><header><h1><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON ToolXmlParser</h1><p>src/ToolXmlParser.py</p><p class="doc">Return a human-readable action description for a tool invocation.</p></header><section><div class="section-label">Types (1)</div><div class="api-entry" id="class-ToolXmlParser"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: ToolXmlParser</h3><p class="doc">Return a human-readable action description for a tool invocation.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>ParseTextToolInvocation((self, text))</code></td><td>Return a human-readable action description for a tool invocation.</td></tr><tr><td><code>_strip_ignored_xml((self, text))</code></td><td>Return a human-readable action description for a tool invocation.</td></tr><tr><td><code>_parse_self_closing((self, text))</code></td><td>Return a human-readable action description for a tool invocation.</td></tr><tr><td><code>_parse_inner_params((self, inner_content))</code></td><td>Return a human-readable action description for a tool invocation.</td></tr><tr><td><code>CheckJobDone((self, text))</code></td><td>Return a human-readable action description for a tool invocation.</td></tr><tr><td><code>ExtractToolResult((self, text))</code></td><td>Return a human-readable action description for a tool invocation.</td></tr><tr><td><code>_format_action((self, toolName, params))</code></td><td>Return a human-readable action description for a tool invocation.</td></tr><tr><td><code>_format_ReplaceLine((params))</code></td><td>—</td></tr><tr><td><code>_format_WriteFile((params))</code></td><td>—</td></tr><tr><td><code>_format_AppendFile((params))</code></td><td>—</td></tr><tr><td><code>_format_CreateFile((params))</code></td><td>—</td></tr><tr><td><code>_format_ReadFile((params))</code></td><td>—</td></tr><tr><td><code>_format_Terminal((params))</code></td><td>—</td></tr><tr><td><code>_format_WWW((params))</code></td><td>—</td></tr><tr><td><code>_format_Grep((params))</code></td><td>—</td></tr><tr><td><code>_format_listTools((params))</code></td><td>—</td></tr><tr><td><code>_format_TreeView((params))</code></td><td>—</td></tr><tr><td><code>_format_List((params))</code></td><td>—</td></tr><tr><td><code>_format_Find((params))</code></td><td>—</td></tr><tr><td><code>_format_ExecuteScript((params))</code></td><td>—</td></tr><tr><td><code>_format_Head((params))</code></td><td>—</td></tr><tr><td><code>_format_Tail((params))</code></td><td>—</td></tr><tr><td><code>_format_Sed((params))</code></td><td>—</td></tr><tr><td><code>_format_Diff((params))</code></td><td>—</td></tr><tr><td><code>_format_Sort((params))</code></td><td>—</td></tr><tr><td><code>_format_SaveTip((params))</code></td><td>—</td></tr><tr><td><code>_format_GetTip((params))</code></td><td>—</td></tr><tr><td><code>_format_ListTips((params))</code></td><td>—</td></tr><tr><td><code>_format_DeleteTip((params))</code></td><td>—</td></tr><tr><td><code>_format_ReinsertTip((params))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class ToolXmlParser():
+	def ParseTextToolInvocation(self, text):
+		# Parse XML-style tool invocations like: &lt;ReadFile&gt;&lt;fileName&gt;test.txt&lt;/fileName&gt;&lt;/ReadFile&gt;
+		# Also handles self-closing tags: &lt;listTools/&gt;
+		# Returns: [{&#x27;name&#x27;:&#x27;ReadFile&#x27;, &#x27;parameters&#x27;:{&#x27;fileName&#x27;:&#x27;test.txt&#x27;}}, ...]
+		#
+		# Strip comments/think blocks first — they are NOT new tool invocations
+		text = self._strip_ignored_xml(text)
+		#
+		results = self._parse_self_closing(text)
+		#
+		# Then, find all regular tags with content: &lt;TagName&gt;...&lt;/TagName&gt;
+		i = 0
+		text_lower = text.lower()
+		#
+		while i &lt; len(text):
+			# Find next opening tag (case-insensitive)
+			open_match = re.search(r&#x27;&lt;(\w+)&gt;&#x27;, text[i:])
+			if not open_match:
+				break
+			#
+			toolName = open_match.group(1)
+			inner_start = i + open_match.end()
+			#
+			# Find matching closing tag (case-insensitive)
+			close_tag = &#x27;&lt;/{}&gt;&#x27;.format(toolName)
+			close_tag_lower = &#x27;&lt;/{}&gt;&#x27;.format(toolName.lower())
+			#
+			pos = text_lower.find(close_tag_lower, inner_start)
+			if pos == -1:
+				pos = text.find(close_tag, inner_start)
+			#
+			if pos == -1:
+				i = inner_start
+				continue
+			#
+			# Extract inner content and parse parameters
+			inner_content = text[inner_start:pos]
+			params = self._parse_inner_params(inner_content)
+			#
+			results.append({
+				&#x27;name&#x27;: toolName,
+				&#x27;parameters&#x27;: params
+			})
+			#
+			i = pos + len(close_tag)
+		#
+		return results
+
+	def _strip_ignored_xml(self, text):
+		# Strip HTML comments first — the model may regurgitate HISTORY.md which
+		# contains old tool calls embedded in &lt;!-- ... --&gt; blocks. These are NOT
+		# new tool invocations and should not be detected.
+		text = re.sub(r&#x27;&lt;!--.*?--&gt;&#x27;, &#x27;&#x27;, text, flags=re.DOTALL)
+		#
+		# Strip &lt;think&gt;...&lt;/think&gt; tags — the model may include these in the
+		# content field (separate from the native thinking API).  They should
+		# NOT be treated as tool calls.  Once &lt;think&gt; opens, everything until
+		# &lt;/think&gt; is concatenated into the buffer (nested &lt;think&gt; is data);
+		# only the closing tag stops it.  Handles case variants, attributes,
+		# orphan closers, and unclosed blocks at the end.
+		text = re.sub(r&#x27;&lt;think\b[^&gt;]*&gt;.*?&lt;/think\s*&gt;&#x27;, &#x27;&#x27;, text, flags=re.I | re.DOTALL)
+		text = re.sub(r&#x27;&lt;/think\s*&gt;&#x27;, &#x27;&#x27;, text, flags=re.I)
+		text = re.sub(r&#x27;&lt;think\b[^&gt;]*&gt;.*&#x27;, &#x27;&#x27;, text, flags=re.I | re.DOTALL)
+		return text
+
+	def _parse_self_closing(self, text):
+		# Find all self-closing tags: &lt;TagName/&gt;
+		results = []
+		self_closing_pattern = r&#x27;&lt;(\w+)\s*/&gt;&#x27;
+		for match in re.finditer(self_closing_pattern, text):
+			toolName = match.group(1)
+			results.append({
+				&#x27;name&#x27;: toolName,
+				&#x27;parameters&#x27;: {}
+			})
+		return results
+
+	def _parse_inner_params(self, inner_content):
+		params = {}
+		for pm in re.finditer(r&#x27;&lt;(\w+)&gt;(.*?)&lt;/\1&gt;&#x27;, inner_content, re.DOTALL | re.IGNORECASE):
+			raw = pm.group(2)
+			if pm.group(1) in (&#x27;replacement&#x27;, &#x27;contentOfFile&#x27;):
+				params[pm.group(1)] = raw
+			else:
+				params[pm.group(1)] = raw.strip(&#x27;\n&#x27;).rstrip(&#x27;\r&#x27;)
+		return params
+	
+	#
+	def CheckJobDone(self, text):
+		# Check if response contains &lt;job_done/&gt; or &lt;job_done&gt;&lt;/job_done&gt;
+		pattern1 = r&#x27;&lt;job_done\s*/?&gt;&#x27;
+		pattern2 = r&#x27;&lt;job_done&gt;.*?&lt;/job_done&gt;&#x27;
+		#
+		if re.search(pattern1, text, re.IGNORECASE) or re.search(pattern2, text, re.IGNORECASE):
+			return True
+		return False
+	
+	#
+	def ExtractToolResult(self, text):
+		# Remove all tool invocations from text, return clean text
+		# Used to get the actual response without XML tool calls
+		#import re
+		#
+		# Remove self-closing tags
+		text = re.sub(r&#x27;&lt;\w+\s*/&gt;&#x27;, &#x27;&#x27;, text)
+		#
+		# Remove opening and closing tags with content (greedy match to handle nested same-name tags)
+		text = re.sub(r&#x27;&lt;(\w+)&gt;.*?&lt;/\1&gt;&#x27;, &#x27;&#x27;, text, flags=re.DOTALL | re.IGNORECASE)
+		# Remove any remaining orphaned closing tags
+		text = re.sub(r&#x27;&lt;/\w+&gt;&#x27;, &#x27;&#x27;, text)
+		#
+		return text.strip()
+	
+	#
+	def _format_action(self, toolName, params):
+		&quot;&quot;&quot;Return a human-readable action description for a tool invocation.&quot;&quot;&quot;
+		formatter = _ACTION_FORMATTERS.get(toolName)
+		if formatter:
+			return formatter(params)
+		if toolName in _PLAN_TOOLS:
+			title = params.get(&#x27;title&#x27;, params.get(&#x27;instruction&#x27;, &#x27;&#x27;))
+			if title:
+				return &quot;{}: {}&quot;.format(toolName, title[:60])
+			return &quot;{}&quot;.format(toolName)
+		params_str = &#x27;, &#x27;.join([&#x27;{}={}&#x27;.format(k, v) for k, v in params.items()])
+		return &quot;{} {}&quot;.format(toolName, params_str if params_str else &#x27;&#x27;)
+
+#</pre></details></div></section><section><div class="section-label">Functions (30)</div><div class="api-entry" id="func-ParseTextToolInvocation"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON ParseTextToolInvocation</h3><p class="doc">Return a human-readable action description for a tool invocation.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def ParseTextToolInvocation(self, text):
+		# Parse XML-style tool invocations like: &lt;ReadFile&gt;&lt;fileName&gt;test.txt&lt;/fileName&gt;&lt;/ReadFile&gt;
+		# Also handles self-closing tags: &lt;listTools/&gt;
+		# Returns: [{&#x27;name&#x27;:&#x27;ReadFile&#x27;, &#x27;parameters&#x27;:{&#x27;fileName&#x27;:&#x27;test.txt&#x27;}}, ...]
+		#
+		# Strip comments/think blocks first — they are NOT new tool invocations
+		text = self._strip_ignored_xml(text)
+		#
+		results = self._parse_self_closing(text)
+		#
+		# Then, find all regular tags with content: &lt;TagName&gt;...&lt;/TagName&gt;
+		i = 0
+		text_lower = text.lower()
+		#
+		while i &lt; len(text):
+			# Find next opening tag (case-insensitive)
+			open_match = re.search(r&#x27;&lt;(\w+)&gt;&#x27;, text[i:])
+			if not open_match:
+				break
+			#
+			toolName = open_match.group(1)
+			inner_start = i + open_match.end()
+			#
+			# Find matching closing tag (case-insensitive)
+			close_tag = &#x27;&lt;/{}&gt;&#x27;.format(toolName)
+			close_tag_lower = &#x27;&lt;/{}&gt;&#x27;.format(toolName.lower())
+			#
+			pos = text_lower.find(close_tag_lower, inner_start)
+			if pos == -1:
+				pos = text.find(close_tag, inner_start)
+			#
+			if pos == -1:
+				i = inner_start
+				continue
+			#
+			# Extract inner content and parse parameters
+			inner_content = text[inner_start:pos]
+			params = self._parse_inner_params(inner_content)
+			#
+			results.append({
+				&#x27;name&#x27;: toolName,
+				&#x27;parameters&#x27;: params
+			})
+			#
+			i = pos + len(close_tag)
+		#
+		return results
+
+	def _strip_ignored_xml(self, text):
+		# Strip HTML comments first — the model may regurgitate HISTORY.md which
+		# contains old tool calls embedded in &lt;!-- ... --&gt; blocks. These are NOT
+		# new tool invocations and should not be detected.
+		text = re.sub(r&#x27;&lt;!--.*?--&gt;&#x27;, &#x27;&#x27;, text, flags=re.DOTALL)
+		#
+		# Strip &lt;think&gt;...&lt;/think&gt; tags — the model may include these in the
+		# content field (separate from the native thinking API).  They should
+		# NOT be treated as tool calls.  Once &lt;think&gt; opens, everything until
+		# &lt;/think&gt; is concatenated into the buffer (nested &lt;think&gt; is data);
+		# only the closing tag stops it.  Handles case variants, attributes,
+		# orphan closers, and unclosed blocks at the end.
+		text = re.sub(r&#x27;&lt;think\b[^&gt;]*&gt;.*?&lt;/think\s*&gt;&#x27;, &#x27;&#x27;, text, flags=re.I | re.DOTALL)
+		text = re.sub(r&#x27;&lt;/think\s*&gt;&#x27;, &#x27;&#x27;, text, flags=re.I)
+		text = re.sub(r&#x27;&lt;think\b[^&gt;]*&gt;.*&#x27;, &#x27;&#x27;, text, flags=re.I | re.DOTALL)
+		return text
+
+	def _parse_self_closing(self, text):
+		# Find all self-closing tags: &lt;TagName/&gt;
+		results = []
+		self_closing_pattern = r&#x27;&lt;(\w+)\s*/&gt;&#x27;
+		for match in re.finditer(self_closing_pattern, text):
+			toolName = match.group(1)
+			results.append({
+				&#x27;name&#x27;: toolName,
+				&#x27;parameters&#x27;: {}
+			})
+		return results
+
+	def _parse_inner_params(self, inner_content):
+		params = {}
+		for pm in re.finditer(r&#x27;&lt;(\w+)&gt;(.*?)&lt;/\1&gt;&#x27;, inner_content, re.DOTALL | re.IGNORECASE):
+			raw = pm.group(2)
+			if pm.group(1) in (&#x27;replacement&#x27;, &#x27;contentOfFile&#x27;):
+				params[pm.group(1)] = raw
+			else:
+				params[pm.group(1)] = raw.strip(&#x27;\n&#x27;).rstrip(&#x27;\r&#x27;)
+		return params
+	
+	#
+	def CheckJobDone(self, text):
+		# Check if response contains &lt;job_done/&gt; or &lt;job_done&gt;&lt;/job_done&gt;
+		pattern1 = r&#x27;&lt;job_done\s*/?&gt;&#x27;
+		pattern2 = r&#x27;&lt;job_done&gt;.*?&lt;/job_done&gt;&#x27;
+		#
+		if re.search(pattern1, text, re.IGNORECASE) or re.search(pattern2, text, re.IGNORECASE):
+			return True
+		return False
+	
+	#
+	def ExtractToolResult(self, text):
+		# Remove all tool invocations from text, return clean text
+		# Used to get the actual response without XML tool calls
+		#import re
+		#
+		# Remove self-closing tags
+		text = re.sub(r&#x27;&lt;\w+\s*/&gt;&#x27;, &#x27;&#x27;, text)
+		#
+		# Remove opening and closing tags with content (greedy match to handle nested same-name tags)
+		text = re.sub(r&#x27;&lt;(\w+)&gt;.*?&lt;/\1&gt;&#x27;, &#x27;&#x27;, text, flags=re.DOTALL | re.IGNORECASE)
+		# Remove any remaining orphaned closing tags
+		text = re.sub(r&#x27;&lt;/\w+&gt;&#x27;, &#x27;&#x27;, text)
+		#
+		return text.strip()
+	
+	#
+	def _format_action(self, toolName, params):
+		&quot;&quot;&quot;Return a human-readable action description for a tool invocation.&quot;&quot;&quot;
+		formatter = _ACTION_FORMATTERS.get(toolName)
+		if formatter:
+			return formatter(params)
+		if toolName in _PLAN_TOOLS:
+			title = params.get(&#x27;title&#x27;, params.get(&#x27;instruction&#x27;, &#x27;&#x27;))
+			if title:
+				return &quot;{}: {}&quot;.format(toolName, title[:60])
+			return &quot;{}&quot;.format(toolName)
+		params_str = &#x27;, &#x27;.join([&#x27;{}={}&#x27;.format(k, v) for k, v in params.items()])
+		return &quot;{} {}&quot;.format(toolName, params_str if params_str else &#x27;&#x27;)
+
+#</pre></details></div>
+<div class="api-entry" id="func-_strip_ignored_xml"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _strip_ignored_xml</h3><p class="doc">Return a human-readable action description for a tool invocation.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _strip_ignored_xml(self, text):
+		# Strip HTML comments first — the model may regurgitate HISTORY.md which
+		# contains old tool calls embedded in &lt;!-- ... --&gt; blocks. These are NOT
+		# new tool invocations and should not be detected.
+		text = re.sub(r&#x27;&lt;!--.*?--&gt;&#x27;, &#x27;&#x27;, text, flags=re.DOTALL)
+		#
+		# Strip &lt;think&gt;...&lt;/think&gt; tags — the model may include these in the
+		# content field (separate from the native thinking API).  They should
+		# NOT be treated as tool calls.  Once &lt;think&gt; opens, everything until
+		# &lt;/think&gt; is concatenated into the buffer (nested &lt;think&gt; is data);
+		# only the closing tag stops it.  Handles case variants, attributes,
+		# orphan closers, and unclosed blocks at the end.
+		text = re.sub(r&#x27;&lt;think\b[^&gt;]*&gt;.*?&lt;/think\s*&gt;&#x27;, &#x27;&#x27;, text, flags=re.I | re.DOTALL)
+		text = re.sub(r&#x27;&lt;/think\s*&gt;&#x27;, &#x27;&#x27;, text, flags=re.I)
+		text = re.sub(r&#x27;&lt;think\b[^&gt;]*&gt;.*&#x27;, &#x27;&#x27;, text, flags=re.I | re.DOTALL)
+		return text
+
+	def _parse_self_closing(self, text):
+		# Find all self-closing tags: &lt;TagName/&gt;
+		results = []
+		self_closing_pattern = r&#x27;&lt;(\w+)\s*/&gt;&#x27;
+		for match in re.finditer(self_closing_pattern, text):
+			toolName = match.group(1)
+			results.append({
+				&#x27;name&#x27;: toolName,
+				&#x27;parameters&#x27;: {}
+			})
+		return results
+
+	def _parse_inner_params(self, inner_content):
+		params = {}
+		for pm in re.finditer(r&#x27;&lt;(\w+)&gt;(.*?)&lt;/\1&gt;&#x27;, inner_content, re.DOTALL | re.IGNORECASE):
+			raw = pm.group(2)
+			if pm.group(1) in (&#x27;replacement&#x27;, &#x27;contentOfFile&#x27;):
+				params[pm.group(1)] = raw
+			else:
+				params[pm.group(1)] = raw.strip(&#x27;\n&#x27;).rstrip(&#x27;\r&#x27;)
+		return params
+	
+	#
+	def CheckJobDone(self, text):
+		# Check if response contains &lt;job_done/&gt; or &lt;job_done&gt;&lt;/job_done&gt;
+		pattern1 = r&#x27;&lt;job_done\s*/?&gt;&#x27;
+		pattern2 = r&#x27;&lt;job_done&gt;.*?&lt;/job_done&gt;&#x27;
+		#
+		if re.search(pattern1, text, re.IGNORECASE) or re.search(pattern2, text, re.IGNORECASE):
+			return True
+		return False
+	
+	#
+	def ExtractToolResult(self, text):
+		# Remove all tool invocations from text, return clean text
+		# Used to get the actual response without XML tool calls
+		#import re
+		#
+		# Remove self-closing tags
+		text = re.sub(r&#x27;&lt;\w+\s*/&gt;&#x27;, &#x27;&#x27;, text)
+		#
+		# Remove opening and closing tags with content (greedy match to handle nested same-name tags)
+		text = re.sub(r&#x27;&lt;(\w+)&gt;.*?&lt;/\1&gt;&#x27;, &#x27;&#x27;, text, flags=re.DOTALL | re.IGNORECASE)
+		# Remove any remaining orphaned closing tags
+		text = re.sub(r&#x27;&lt;/\w+&gt;&#x27;, &#x27;&#x27;, text)
+		#
+		return text.strip()
+	
+	#
+	def _format_action(self, toolName, params):
+		&quot;&quot;&quot;Return a human-readable action description for a tool invocation.&quot;&quot;&quot;
+		formatter = _ACTION_FORMATTERS.get(toolName)
+		if formatter:
+			return formatter(params)
+		if toolName in _PLAN_TOOLS:
+			title = params.get(&#x27;title&#x27;, params.get(&#x27;instruction&#x27;, &#x27;&#x27;))
+			if title:
+				return &quot;{}: {}&quot;.format(toolName, title[:60])
+			return &quot;{}&quot;.format(toolName)
+		params_str = &#x27;, &#x27;.join([&#x27;{}={}&#x27;.format(k, v) for k, v in params.items()])
+		return &quot;{} {}&quot;.format(toolName, params_str if params_str else &#x27;&#x27;)
+
+#</pre></details></div>
+<div class="api-entry" id="func-_parse_self_closing"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _parse_self_closing</h3><p class="doc">Return a human-readable action description for a tool invocation.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _parse_self_closing(self, text):
+		# Find all self-closing tags: &lt;TagName/&gt;
+		results = []
+		self_closing_pattern = r&#x27;&lt;(\w+)\s*/&gt;&#x27;
+		for match in re.finditer(self_closing_pattern, text):
+			toolName = match.group(1)
+			results.append({
+				&#x27;name&#x27;: toolName,
+				&#x27;parameters&#x27;: {}
+			})
+		return results
+
+	def _parse_inner_params(self, inner_content):
+		params = {}
+		for pm in re.finditer(r&#x27;&lt;(\w+)&gt;(.*?)&lt;/\1&gt;&#x27;, inner_content, re.DOTALL | re.IGNORECASE):
+			raw = pm.group(2)
+			if pm.group(1) in (&#x27;replacement&#x27;, &#x27;contentOfFile&#x27;):
+				params[pm.group(1)] = raw
+			else:
+				params[pm.group(1)] = raw.strip(&#x27;\n&#x27;).rstrip(&#x27;\r&#x27;)
+		return params
+	
+	#
+	def CheckJobDone(self, text):
+		# Check if response contains &lt;job_done/&gt; or &lt;job_done&gt;&lt;/job_done&gt;
+		pattern1 = r&#x27;&lt;job_done\s*/?&gt;&#x27;
+		pattern2 = r&#x27;&lt;job_done&gt;.*?&lt;/job_done&gt;&#x27;
+		#
+		if re.search(pattern1, text, re.IGNORECASE) or re.search(pattern2, text, re.IGNORECASE):
+			return True
+		return False
+	
+	#
+	def ExtractToolResult(self, text):
+		# Remove all tool invocations from text, return clean text
+		# Used to get the actual response without XML tool calls
+		#import re
+		#
+		# Remove self-closing tags
+		text = re.sub(r&#x27;&lt;\w+\s*/&gt;&#x27;, &#x27;&#x27;, text)
+		#
+		# Remove opening and closing tags with content (greedy match to handle nested same-name tags)
+		text = re.sub(r&#x27;&lt;(\w+)&gt;.*?&lt;/\1&gt;&#x27;, &#x27;&#x27;, text, flags=re.DOTALL | re.IGNORECASE)
+		# Remove any remaining orphaned closing tags
+		text = re.sub(r&#x27;&lt;/\w+&gt;&#x27;, &#x27;&#x27;, text)
+		#
+		return text.strip()
+	
+	#
+	def _format_action(self, toolName, params):
+		&quot;&quot;&quot;Return a human-readable action description for a tool invocation.&quot;&quot;&quot;
+		formatter = _ACTION_FORMATTERS.get(toolName)
+		if formatter:
+			return formatter(params)
+		if toolName in _PLAN_TOOLS:
+			title = params.get(&#x27;title&#x27;, params.get(&#x27;instruction&#x27;, &#x27;&#x27;))
+			if title:
+				return &quot;{}: {}&quot;.format(toolName, title[:60])
+			return &quot;{}&quot;.format(toolName)
+		params_str = &#x27;, &#x27;.join([&#x27;{}={}&#x27;.format(k, v) for k, v in params.items()])
+		return &quot;{} {}&quot;.format(toolName, params_str if params_str else &#x27;&#x27;)
+
+#</pre></details></div>
+<div class="api-entry" id="func-_parse_inner_params"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _parse_inner_params</h3><p class="doc">Return a human-readable action description for a tool invocation.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _parse_inner_params(self, inner_content):
+		params = {}
+		for pm in re.finditer(r&#x27;&lt;(\w+)&gt;(.*?)&lt;/\1&gt;&#x27;, inner_content, re.DOTALL | re.IGNORECASE):
+			raw = pm.group(2)
+			if pm.group(1) in (&#x27;replacement&#x27;, &#x27;contentOfFile&#x27;):
+				params[pm.group(1)] = raw
+			else:
+				params[pm.group(1)] = raw.strip(&#x27;\n&#x27;).rstrip(&#x27;\r&#x27;)
+		return params
+	
+	#
+	def CheckJobDone(self, text):
+		# Check if response contains &lt;job_done/&gt; or &lt;job_done&gt;&lt;/job_done&gt;
+		pattern1 = r&#x27;&lt;job_done\s*/?&gt;&#x27;
+		pattern2 = r&#x27;&lt;job_done&gt;.*?&lt;/job_done&gt;&#x27;
+		#
+		if re.search(pattern1, text, re.IGNORECASE) or re.search(pattern2, text, re.IGNORECASE):
+			return True
+		return False
+	
+	#
+	def ExtractToolResult(self, text):
+		# Remove all tool invocations from text, return clean text
+		# Used to get the actual response without XML tool calls
+		#import re
+		#
+		# Remove self-closing tags
+		text = re.sub(r&#x27;&lt;\w+\s*/&gt;&#x27;, &#x27;&#x27;, text)
+		#
+		# Remove opening and closing tags with content (greedy match to handle nested same-name tags)
+		text = re.sub(r&#x27;&lt;(\w+)&gt;.*?&lt;/\1&gt;&#x27;, &#x27;&#x27;, text, flags=re.DOTALL | re.IGNORECASE)
+		# Remove any remaining orphaned closing tags
+		text = re.sub(r&#x27;&lt;/\w+&gt;&#x27;, &#x27;&#x27;, text)
+		#
+		return text.strip()
+	
+	#
+	def _format_action(self, toolName, params):
+		&quot;&quot;&quot;Return a human-readable action description for a tool invocation.&quot;&quot;&quot;
+		formatter = _ACTION_FORMATTERS.get(toolName)
+		if formatter:
+			return formatter(params)
+		if toolName in _PLAN_TOOLS:
+			title = params.get(&#x27;title&#x27;, params.get(&#x27;instruction&#x27;, &#x27;&#x27;))
+			if title:
+				return &quot;{}: {}&quot;.format(toolName, title[:60])
+			return &quot;{}&quot;.format(toolName)
+		params_str = &#x27;, &#x27;.join([&#x27;{}={}&#x27;.format(k, v) for k, v in params.items()])
+		return &quot;{} {}&quot;.format(toolName, params_str if params_str else &#x27;&#x27;)
+
+#</pre></details></div>
+<div class="api-entry" id="func-CheckJobDone"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON CheckJobDone</h3><p class="doc">Return a human-readable action description for a tool invocation.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def CheckJobDone(self, text):
+		# Check if response contains &lt;job_done/&gt; or &lt;job_done&gt;&lt;/job_done&gt;
+		pattern1 = r&#x27;&lt;job_done\s*/?&gt;&#x27;
+		pattern2 = r&#x27;&lt;job_done&gt;.*?&lt;/job_done&gt;&#x27;
+		#
+		if re.search(pattern1, text, re.IGNORECASE) or re.search(pattern2, text, re.IGNORECASE):
+			return True
+		return False
+	
+	#
+	def ExtractToolResult(self, text):
+		# Remove all tool invocations from text, return clean text
+		# Used to get the actual response without XML tool calls
+		#import re
+		#
+		# Remove self-closing tags
+		text = re.sub(r&#x27;&lt;\w+\s*/&gt;&#x27;, &#x27;&#x27;, text)
+		#
+		# Remove opening and closing tags with content (greedy match to handle nested same-name tags)
+		text = re.sub(r&#x27;&lt;(\w+)&gt;.*?&lt;/\1&gt;&#x27;, &#x27;&#x27;, text, flags=re.DOTALL | re.IGNORECASE)
+		# Remove any remaining orphaned closing tags
+		text = re.sub(r&#x27;&lt;/\w+&gt;&#x27;, &#x27;&#x27;, text)
+		#
+		return text.strip()
+	
+	#
+	def _format_action(self, toolName, params):
+		&quot;&quot;&quot;Return a human-readable action description for a tool invocation.&quot;&quot;&quot;
+		formatter = _ACTION_FORMATTERS.get(toolName)
+		if formatter:
+			return formatter(params)
+		if toolName in _PLAN_TOOLS:
+			title = params.get(&#x27;title&#x27;, params.get(&#x27;instruction&#x27;, &#x27;&#x27;))
+			if title:
+				return &quot;{}: {}&quot;.format(toolName, title[:60])
+			return &quot;{}&quot;.format(toolName)
+		params_str = &#x27;, &#x27;.join([&#x27;{}={}&#x27;.format(k, v) for k, v in params.items()])
+		return &quot;{} {}&quot;.format(toolName, params_str if params_str else &#x27;&#x27;)
+
+#</pre></details></div>
+<div class="api-entry" id="func-ExtractToolResult"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON ExtractToolResult</h3><p class="doc">Return a human-readable action description for a tool invocation.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def ExtractToolResult(self, text):
+		# Remove all tool invocations from text, return clean text
+		# Used to get the actual response without XML tool calls
+		#import re
+		#
+		# Remove self-closing tags
+		text = re.sub(r&#x27;&lt;\w+\s*/&gt;&#x27;, &#x27;&#x27;, text)
+		#
+		# Remove opening and closing tags with content (greedy match to handle nested same-name tags)
+		text = re.sub(r&#x27;&lt;(\w+)&gt;.*?&lt;/\1&gt;&#x27;, &#x27;&#x27;, text, flags=re.DOTALL | re.IGNORECASE)
+		# Remove any remaining orphaned closing tags
+		text = re.sub(r&#x27;&lt;/\w+&gt;&#x27;, &#x27;&#x27;, text)
+		#
+		return text.strip()
+	
+	#
+	def _format_action(self, toolName, params):
+		&quot;&quot;&quot;Return a human-readable action description for a tool invocation.&quot;&quot;&quot;
+		formatter = _ACTION_FORMATTERS.get(toolName)
+		if formatter:
+			return formatter(params)
+		if toolName in _PLAN_TOOLS:
+			title = params.get(&#x27;title&#x27;, params.get(&#x27;instruction&#x27;, &#x27;&#x27;))
+			if title:
+				return &quot;{}: {}&quot;.format(toolName, title[:60])
+			return &quot;{}&quot;.format(toolName)
+		params_str = &#x27;, &#x27;.join([&#x27;{}={}&#x27;.format(k, v) for k, v in params.items()])
+		return &quot;{} {}&quot;.format(toolName, params_str if params_str else &#x27;&#x27;)
+
+#</pre></details></div>
+<div class="api-entry" id="func-_format_action"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _format_action</h3><p class="doc">Return a human-readable action description for a tool invocation.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _format_action(self, toolName, params):
+		&quot;&quot;&quot;Return a human-readable action description for a tool invocation.&quot;&quot;&quot;
+		formatter = _ACTION_FORMATTERS.get(toolName)
+		if formatter:
+			return formatter(params)
+		if toolName in _PLAN_TOOLS:
+			title = params.get(&#x27;title&#x27;, params.get(&#x27;instruction&#x27;, &#x27;&#x27;))
+			if title:
+				return &quot;{}: {}&quot;.format(toolName, title[:60])
+			return &quot;{}&quot;.format(toolName)
+		params_str = &#x27;, &#x27;.join([&#x27;{}={}&#x27;.format(k, v) for k, v in params.items()])
+		return &quot;{} {}&quot;.format(toolName, params_str if params_str else &#x27;&#x27;)
+
+#</pre></details></div>
+<div class="api-entry" id="func-_format_ReplaceLine"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _format_ReplaceLine</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _format_ReplaceLine(params):
+	fileName = params.get(&#x27;fileName&#x27;, &#x27;?&#x27;)
+	fl = params.get(&#x27;fromLine&#x27;, &#x27;?&#x27;)
+	tl = params.get(&#x27;toLine&#x27;, fl)
+	return &quot;Editing &#x27;{}&#x27; lines {}-{}&quot;.format(fileName, fl, tl)</pre></details></div>
+<div class="api-entry" id="func-_format_WriteFile"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _format_WriteFile</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _format_WriteFile(params):
+	fileName = params.get(&#x27;fileName&#x27;, &#x27;?&#x27;)
+	content = params.get(&#x27;contentOfFile&#x27;, &#x27;&#x27;)
+	return &quot;Writing {} bytes to &#x27;{}&#x27;&quot;.format(len(content), fileName)</pre></details></div>
+<div class="api-entry" id="func-_format_AppendFile"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _format_AppendFile</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _format_AppendFile(params):
+	fileName = params.get(&#x27;fileName&#x27;, &#x27;?&#x27;)
+	fl = params.get(&#x27;fromLineNumber&#x27;, &#x27;-1&#x27;)
+	if fl is None or fl == -1 or str(fl) == &#x27;-1&#x27;:
+		fl = &#x27;end&#x27;
+	elif str(fl) == &#x27;0&#x27;:
+		fl = &#x27;start&#x27;
+	else:
+		fl = &#x27;line {}&#x27;.format(fl)
+	content = params.get(&#x27;contentOfFile&#x27;, &#x27;&#x27;)
+	return &quot;Appending {} bytes to &#x27;{}&#x27; at {}&quot;.format(len(content), fileName, fl)</pre></details></div>
+<div class="api-entry" id="func-_format_CreateFile"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _format_CreateFile</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _format_CreateFile(params):
+	fileName = params.get(&#x27;fileName&#x27;, &#x27;?&#x27;)
+	return &quot;Creating new file &#x27;{}&#x27;&quot;.format(fileName)</pre></details></div>
+<div class="api-entry" id="func-_format_ReadFile"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _format_ReadFile</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _format_ReadFile(params):
+	fileName = params.get(&#x27;fileName&#x27;, &#x27;?&#x27;)
+	return &quot;Reading &#x27;{}&#x27;&quot;.format(fileName)</pre></details></div>
+<div class="api-entry" id="func-_format_Terminal"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _format_Terminal</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _format_Terminal(params):
+	args = [params.get(&#x27;arg{}&#x27;.format(i), &#x27;&#x27;) for i in range(1, 6)]
+	args = [a for a in args if a]
+	return &quot;$ {}&quot;.format(&#x27; &#x27;.join(args)) if args else &quot;Running terminal command&quot;</pre></details></div>
+<div class="api-entry" id="func-_format_WWW"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _format_WWW</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _format_WWW(params):
+	url = params.get(&#x27;url&#x27;, &#x27;?&#x27;)
+	return &quot;Fetching: {}&quot;.format(url)</pre></details></div>
+<div class="api-entry" id="func-_format_Grep"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _format_Grep</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _format_Grep(params):
+	pat = params.get(&#x27;pattern&#x27;, &#x27;?&#x27;)
+	fn = params.get(&#x27;fileName&#x27;, &#x27;&#x27;)
+	return &quot;Searching &#x27;{}&#x27; in {}&quot;.format(pat, fn if fn else &#x27;all files&#x27;)</pre></details></div>
+<div class="api-entry" id="func-_format_listTools"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _format_listTools</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _format_listTools(params):
+	return &quot;Listing available tools&quot;</pre></details></div>
+<div class="api-entry" id="func-_format_TreeView"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _format_TreeView</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _format_TreeView(params):
+	path = params.get(&#x27;path&#x27;, &#x27;.&#x27;)
+	depth = params.get(&#x27;depth&#x27;, &#x27;3&#x27;)
+	return &quot;Tree view of &#x27;{}&#x27; (depth={})&quot;.format(path, depth)</pre></details></div>
+<div class="api-entry" id="func-_format_List"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _format_List</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _format_List(params):
+	path = params.get(&#x27;path&#x27;, &#x27;.&#x27;)
+	return &quot;Listing &#x27;{}&#x27;&quot;.format(path)</pre></details></div>
+<div class="api-entry" id="func-_format_Find"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _format_Find</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _format_Find(params):
+	pat = params.get(&#x27;pattern&#x27;, &#x27;*&#x27;)
+	path = params.get(&#x27;path&#x27;, &#x27;.&#x27;)
+	return &quot;Finding &#x27;{}&#x27; in &#x27;{}&#x27;&quot;.format(pat, path)</pre></details></div>
+<div class="api-entry" id="func-_format_ExecuteScript"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _format_ExecuteScript</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _format_ExecuteScript(params):
+	fn = params.get(&#x27;fileName&#x27;, &#x27;?&#x27;)
+	args = params.get(&#x27;args&#x27;, &#x27;&#x27;)
+	return &quot;Running script &#x27;{}&#x27; {}&quot;.format(fn, args)</pre></details></div>
+<div class="api-entry" id="func-_format_Head"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _format_Head</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _format_Head(params):
+	fn = params.get(&#x27;fileName&#x27;, &#x27;?&#x27;)
+	n = params.get(&#x27;lines&#x27;, &#x27;10&#x27;)
+	return &quot;First {} lines of &#x27;{}&#x27;&quot;.format(n, fn)</pre></details></div>
+<div class="api-entry" id="func-_format_Tail"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _format_Tail</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _format_Tail(params):
+	fn = params.get(&#x27;fileName&#x27;, &#x27;?&#x27;)
+	n = params.get(&#x27;lines&#x27;, &#x27;10&#x27;)
+	return &quot;Last {} lines of &#x27;{}&#x27;&quot;.format(n, fn)</pre></details></div>
+<div class="api-entry" id="func-_format_Sed"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _format_Sed</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _format_Sed(params):
+	pat = params.get(&#x27;pattern&#x27;, &#x27;?&#x27;)
+	fn = params.get(&#x27;fileName&#x27;, &#x27;?&#x27;)
+	return &quot;Replacing &#x27;{}&#x27; in &#x27;{}&#x27;&quot;.format(pat, fn)</pre></details></div>
+<div class="api-entry" id="func-_format_Diff"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _format_Diff</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _format_Diff(params):
+	f1 = params.get(&#x27;file1&#x27;, &#x27;?&#x27;)
+	f2 = params.get(&#x27;file2&#x27;, &#x27;?&#x27;)
+	return &quot;Comparing &#x27;{}&#x27; vs &#x27;{}&#x27;&quot;.format(f1, f2)</pre></details></div>
+<div class="api-entry" id="func-_format_Sort"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _format_Sort</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _format_Sort(params):
+	fn = params.get(&#x27;fileName&#x27;, &#x27;?&#x27;)
+	return &quot;Sorting &#x27;{}&#x27;&quot;.format(fn)</pre></details></div>
+<div class="api-entry" id="func-_format_SaveTip"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _format_SaveTip</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _format_SaveTip(params):
+	title = params.get(&#x27;title&#x27;, &#x27;?&#x27;)
+	return &quot;Saving tip &#x27;{}&#x27;&quot;.format(title)</pre></details></div>
+<div class="api-entry" id="func-_format_GetTip"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _format_GetTip</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _format_GetTip(params):
+	title = params.get(&#x27;title&#x27;, &#x27;?&#x27;)
+	return &quot;Loading tip &#x27;{}&#x27;&quot;.format(title)</pre></details></div>
+<div class="api-entry" id="func-_format_ListTips"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _format_ListTips</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _format_ListTips(params):
+	return &quot;Listing saved tips&quot;</pre></details></div>
+<div class="api-entry" id="func-_format_DeleteTip"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _format_DeleteTip</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _format_DeleteTip(params):
+	title = params.get(&#x27;title&#x27;, &#x27;?&#x27;)
+	return &quot;Deleting tip &#x27;{}&#x27;&quot;.format(title)</pre></details></div>
+<div class="api-entry" id="func-_format_ReinsertTip"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _format_ReinsertTip</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _format_ReinsertTip(params):
+	title = params.get(&#x27;title&#x27;, &#x27;?&#x27;)
+	return &quot;Reinserting tip &#x27;{}&#x27; into context&quot;.format(title)
+
+_ACTION_FORMATTERS = {
+	&#x27;ReplaceLine&#x27;    : _format_ReplaceLine,
+	&#x27;WriteFile&#x27;      : _format_WriteFile,
+	&#x27;AppendFile&#x27;     : _format_AppendFile,
+	&#x27;CreateFile&#x27;     : _format_CreateFile,
+	&#x27;ReadFile&#x27;       : _format_ReadFile,
+	&#x27;Terminal&#x27;       : _format_Terminal,
+	&#x27;WWW&#x27;            : _format_WWW,
+	&#x27;Grep&#x27;           : _format_Grep,
+	&#x27;listTools&#x27;      : _format_listTools,
+	&#x27;TreeView&#x27;       : _format_TreeView,
+	&#x27;List&#x27;           : _format_List,
+	&#x27;Find&#x27;           : _format_Find,
+	&#x27;ExecuteScript&#x27;  : _format_ExecuteScript,
+	&#x27;Head&#x27;           : _format_Head,
+	&#x27;Tail&#x27;           : _format_Tail,
+	&#x27;Sed&#x27;            : _format_Sed,
+	&#x27;Diff&#x27;           : _format_Diff,
+	&#x27;Sort&#x27;           : _format_Sort,
+	&#x27;SaveTip&#x27;        : _format_SaveTip,
+	&#x27;GetTip&#x27;         : _format_GetTip,
+	&#x27;ListTips&#x27;       : _format_ListTips,
+	&#x27;DeleteTip&#x27;      : _format_DeleteTip,
+	&#x27;ReinsertTip&#x27;    : _format_ReinsertTip,
+}
+
+_PLAN_TOOLS = (&#x27;createTask&#x27;, &#x27;createPlan&#x27;, &#x27;deleteTask&#x27;, &#x27;deletePlan&#x27;, &#x27;deleteDraft&#x27;,
+	&#x27;deleteAllPlans&#x27;, &#x27;updateTask&#x27;, &#x27;viewTask&#x27;, &#x27;listTasks&#x27;, &#x27;nextTask&#x27;,
+	&#x27;jobDone&#x27;, &#x27;planDone&#x27;, &#x27;startBuild&#x27;, &#x27;LogProgress&#x27;, &#x27;CreatePlan&#x27;, &#x27;CreateTask&#x27;, &#x27;AppendTask&#x27;)
+	#</pre></details></div></section></div><footer>Generated by <b>kosgendoc v1.0.0</b> on 2026-12-12 02:04:16</footer><button id="back-to-top" title="Back to top">&#8657;</button><script>
+(function(){
+  var KEY='kosgendoc-theme';
+  var THEMES=['dark','light','contrast'];
+  function curTheme(){return document.documentElement.getAttribute('data-theme');}
+  function apply(t){
+    t=THEMES.indexOf(t)>-1?t:null;
+    if(t){document.documentElement.setAttribute('data-theme',t);
+      try{localStorage.setItem(KEY,t);}catch(e){}}
+    else{document.documentElement.removeAttribute('data-theme');
+      try{localStorage.removeItem(KEY);}catch(e){}}
+  }
+  var saved=null;
+  try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved){
+    var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+    saved=dark?'dark':'light';
+  }
+  apply(saved);
+  var sel=document.querySelector('#theme-select');
+  if(sel){
+    sel.value=THEMES.indexOf(curTheme())>-1?curTheme():'light';
+    sel.addEventListener('change',function(){apply(sel.value);});
+  }
+})();
+
+(function(){
+  function openFullscreen(pre){
+    if(!pre)return;
+    var code=pre.innerHTML;
+    var overlay=document.createElement('div');
+    overlay.className='src-fs-overlay';
+    overlay.innerHTML=
+      '<div class="src-fs-inner">'
+      +'<div class="src-fs-bar"><span>Source</span>'
+      +'<button type="button" class="src-fs-close" title="Close">&#x2715;</button>'
+      +'</div>'
+      +'<pre class="src-fs">'+code+'</pre>'
+      +'</div>';
+    document.body.appendChild(overlay);
+    overlay.querySelector('.src-fs-close').addEventListener('click',function(){overlay.remove();});
+    overlay.addEventListener('click',function(e){if(e.target===overlay){overlay.remove();}});
+    document.addEventListener('keydown',function(k){if(k.key==='Escape'){overlay.remove();}}, {once:true});
+  }
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('.src-fs-btn');
+    if(btn){
+      e.preventDefault();
+      e.stopPropagation();
+      var dl=btn.closest('details');
+      var pre=dl?dl.querySelector('pre.src'):null;
+      openFullscreen(pre);
+    }
+  });
+})();
+(function(){var b=document.getElementById("back-to-top");if(!b){return;}var vis=false;function up(){var s=window.scrollY||document.documentElement.scrollTop;var v=s>1000;if(v!==vis){vis=v;b.classList.toggle("visible",v);}}window.addEventListener("scroll",up,{passive:true});up();b.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});})();</script></body></html>

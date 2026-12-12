@@ -1,0 +1,804 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Module: ptext</title><style>
+:root{--bg:#111827;--card:#1f2937;--bar:#374151;--tx:#e5e7eb;--mut:#9ca3af;
+--hl:#f59e0b;--code:#0d1117;--search:#1e293b;--add:#86efac;--rem:#fca5a5;--upd:#facc15;
+--src-tx:#d1d5db;--diff-before-bg:#3b1f1f;--diff-before-tx:#fca5a5;--diff-after-bg:#123b26;--diff-after-tx:#86efac}
+[data-theme="light"]{--bg:#f9fafb;--card:#ffffff;--bar:#e5e7eb;--tx:#111827;
+--mut:#6b7280;--hl:#b45309;--code:#f3f4f6;--search:#f3f4f6;--add:#15803d;--rem:#b91c1c;--upd:#92400e;
+--src-tx:#374151;--diff-before-bg:#fee2e2;--diff-before-tx:#b91c1c;--diff-after-bg:#dcfce7;--diff-after-tx:#15803d}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{font:16px/1.6 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx)}
+.wrap{max-width:960px;margin:0 auto;padding:0 1.5rem 4rem}
+nav{position:sticky;top:0;background:var(--card);padding:.6rem 1.5rem;
+display:flex;gap:1.2rem;z-index:10;border-bottom:1px solid var(--bar)}
+nav a{color:var(--mut);text-decoration:none;font-weight:600}
+nav a:hover{color:var(--hl)}
+nav a.nav-home{color:var(--hl);font-weight:700}
+header{text-align:center;padding:2rem 0 1.5rem}
+header h1{font-size:2.4rem;color:var(--hl)}
+header p{color:var(--mut);margin-top:.4rem}
+.badge{display:inline-block;padding:.2rem .7rem;border-radius:999px;
+font-size:.78rem;margin:.2rem .15rem 0;font-weight:600;color:#111}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem 1.4rem;
+ margin:.9rem 0 0}
+.stat{text-align:center}
+.stat b{display:block;font-size:1.5rem;color:var(--hl);font-weight:700}
+.stat span{font-size:.7rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}.stat a{display:block;font-size:1.5rem;color:var(--hl);font-weight:700;text-decoration:none}.stat a:hover{color:#fbbf24}
+.section-label{font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.4rem}.link-grid{display:flex;flex-wrap:wrap;gap:.4rem}.link-badge{display:inline-block;padding:.2rem .6rem;border:1px solid var(--bar);border-radius:6px;background:var(--card);color:var(--tx);text-decoration:none;font-size:.85em}.link-badge:hover{border-color:var(--hl);color:var(--hl)}
+section{margin:2.2rem 0}
+h2{font-size:1.35rem;margin-bottom:.9rem}
+h3{font-size:1.1rem;margin:.8rem 0 .3rem}
+pre,code{background:var(--code);padding:.35rem .55rem;border-radius:6px;
+font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+code{color:var(--hl)}
+table{width:100%;border-collapse:collapse;margin:.6rem 0}
+th,td{padding:.55rem .8rem;text-align:left;border-bottom:1px solid var(--bar)}
+th{background:var(--bar)}
+.tree{background:var(--code);padding:1rem;border-radius:6px;
+font:.88em ui-monospace,monospace;white-space:pre;max-height:30vh;overflow:auto}
+.api-entry{border:1px solid var(--bar);border-radius:8px;
+padding:1rem 1.2rem;margin:1rem 0;background:var(--card)}
+.search-box{max-width:640px;margin:1.5rem auto}
+.search-input{position:relative}
+.search-input input{width:100%;display:block;padding:.7rem 1rem .7rem 3.3rem;
+background:var(--search);border:1px solid var(--bar);border-radius:8px;
+color:var(--tx);font-size:1rem;outline:none}
+.search-input input:focus{border-color:var(--hl)}
+.search-input .search-ico{position:absolute;left:.7rem;top:50%;
+transform:translateY(-50%);color:var(--mut);font-size:.85em;
+pointer-events:none;white-space:nowrap}
+.search-results{color:var(--mut);font-size:.85rem;margin-top:.4rem}
+/* icon & results handled above */
+.hidden{display:none}
+.lang-dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;
+margin-right:.4rem;vertical-align:middle}
+.change-banner{background:var(--card);border:1px solid var(--bar);
+border-radius:8px;padding:1rem 1.2rem;margin:1.2rem auto;max-width:760px}
+.change-list{list-style:none;padding:0}
+.change{display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;background:var(--card);
+border:1px solid var(--bar);border-radius:8px;margin:.4rem 0;font-size:.95em;flex-wrap:wrap}
+.change-icon{min-width:1ch}
+.change-kind{font-weight:700;min-width:11ch}
+.change-path{color:var(--mut);font:.8em ui-monospace,monospace}
+.change-symbol{color:var(--tx);font-weight:600}
+.change-detail{color:var(--mut);font-size:.9em}
+.change-group{font-weight:700;margin:.4rem 0}
+.change-group b{color:var(--hl)}.vrow{border:1px solid var(--bar);border-radius:8px;background:var(--card);padding:.6rem .8rem;margin:.4rem 0}.vrow-top{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.vrow-delta{color:var(--mut);font-size:.85em;margin-top:.2rem}.v-badge{display:inline-block;padding:.1rem .5rem;border-radius:999px;font-size:.75em;font-weight:700}.v-link{color:var(--hl);font-size:.85em;text-decoration:none}.v-link:hover{color:#fbbf24}
+.diff{margin-top:.35rem}
+.diff-row{font:.85em ui-monospace,monospace;padding:.2rem .5rem;border-radius:6px;
+overflow-x:auto;max-width:100%}
+.diff-row.before{background:var(--diff-before-bg);color:var(--diff-before-tx)}
+.diff-row.after{background:var(--diff-after-bg);color:var(--diff-after-tx)}
+/* Source blocks */
+.src-details{border:1px solid var(--bar);border-radius:8px;background:var(--card)}
+.src-details summary{padding:.4rem .8rem;font-size:.95em}
+.src{margin:0;max-height:40vh;overflow:auto;background:var(--code);color:var(--src-tx)}
+.src-index{border:1px solid var(--bar);border-radius:8px;background:var(--card);
+ margin:.4rem 0;max-width:100%}
+.src-index summary{padding:.4rem .8rem;font-size:.95em;cursor:pointer;
+ font-weight:600;color:var(--hl);user-select:none}
+.src-fs-btn{background:var(--bar);color:var(--hl);border:1px solid var(--bar);border-radius:6px;padding:0 .4rem;font-size:.8em;cursor:pointer;margin-left:.5rem}
+.src-fs-btn:hover{background:var(--hl);color:#111}
+.src-fs-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:flex;padding:1rem}
+.src-fs-inner{position:relative;width:100%;height:100%;background:var(--card);border:1px solid var(--bar);border-radius:8px;display:flex;flex-direction:column;overflow:hidden}
+.src-fs-bar{display:flex;justify-content:space-between;align-items:center;padding:.4rem .8rem;border-bottom:1px solid var(--bar)}
+.src-fs-close{cursor:pointer;background:var(--bar);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.2rem .7rem;font-size:.9em}
+.src-fs-close:hover{background:var(--hl);color:#111}
+ .src-fs{flex:1;overflow:auto;background:var(--code);color:var(--src-tx);margin:0;padding:.6rem;font:.9em ui-monospace,Menlo,monospace}
+ footer{text-align:center;color:var(--mut);font-size:.72rem;padding:1.4rem 0 1.6rem;letter-spacing:.04em}
+ footer b{color:var(--hl);font-weight:700}
+#back-to-top{position:fixed;right:1.2rem;bottom:1.2rem;z-index:1000;width:42px;height:42px;border-radius:50%;border:1px solid var(--bar);background:var(--card);color:var(--tx);font-size:1.1em;line-height:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,.25);opacity:0;transform:translateY(20px);transition:opacity .25s,transform .25s;pointer-events:none}#back-to-top.visible{opacity:1;transform:translateY(0);pointer-events:auto}#back-to-top:hover{color:var(--hl);border-color:var(--hl)}</style></head><body><nav><a href="/" class="nav-home">Home</a><a href="../index.html">← Index</a><a href="../api.html">API</a><a href="../readme.html">README</a><a href="../changes.html">Changes</a><a href="../versions.html">Versions</a><select id="theme-select" title="Theme" style="background:var(--card);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.25rem .4rem;font-size:.85em;margin-left:.4rem;"><option value="dark">Dark</option><option value="light">Light</option><option value="contrast">Contrast</option></select></nav><div class="wrap"><header><h1><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON ptext</h1><p>examples/old/ptext.py</p></header><section><div class="section-label">Types (0)</div></section><section><div class="section-label">Functions (17)</div><div class="api-entry" id="func-HELP"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON HELP</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def HELP():
+	global Options
+	print(&quot;HELP....\n&quot;)
+	for k in Options:
+		o=Options[k]
+		print(&quot;{} =&gt; {}&quot;.format( o[&#x27;short&#x27;], o[&#x27;name&#x27;] ))
+#</pre></details></div>
+<div class="api-entry" id="func-VERSION"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON VERSION</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def VERSION():
+	global Version
+	print(&quot;v{}&quot;.format(Version))
+#
+Options = {
+	crc32b(&#x27;-h&#x27;):{
+		&#x27;name&#x27;:&#x27;help&#x27;,
+		&#x27;short&#x27;:&#x27;-h&#x27;,
+		&#x27;long&#x27;:&#x27;--help&#x27;,
+		&#x27;accept&#x27;:False, # accept value
+		&#x27;value&#x27;:False,
+		&#x27;exec&#x27;:HELP,
+	},
+	crc32b(&#x27;-v&#x27;):{
+		&#x27;name&#x27;:&#x27;version&#x27;,
+		&#x27;short&#x27;:&#x27;-v&#x27;,
+		&#x27;long&#x27;:&#x27;--version&#x27;,
+		&#x27;accept&#x27;:False, # accept value
+		&#x27;value&#x27;:False,
+		&#x27;exec&#x27;:VERSION,
+	},
+	crc32b(&#x27;-f&#x27;):{
+		&#x27;name&#x27;:&#x27;file&#x27;,
+		&#x27;short&#x27;:&#x27;-f&#x27;,
+		&#x27;long&#x27;:&#x27;--file&#x27;,
+		&#x27;accept&#x27;:True, # accept value
+		&#x27;value&#x27;:None,
+	},
+	crc32b(&#x27;-F&#x27;):{
+		&#x27;name&#x27;:&#x27;filePath&#x27;,
+		&#x27;short&#x27;:&#x27;-F&#x27;,
+		&#x27;long&#x27;:&#x27;--file_path&#x27;,
+		&#x27;accept&#x27;:True, # accept value
+		&#x27;value&#x27;:None,
+	},
+	crc32b(&#x27;-m&#x27;):{
+		&#x27;name&#x27;:&#x27;maxLine&#x27;,
+		&#x27;short&#x27;:&#x27;-m&#x27;,
+		&#x27;long&#x27;:&#x27;--max_line&#x27;,
+		&#x27;accept&#x27;:True, # accept value
+		&#x27;value&#x27;:512,
+	},
+	crc32b(&#x27;-W&#x27;):{
+		&#x27;name&#x27;:&#x27;maxWord&#x27;,
+		&#x27;short&#x27;:&#x27;-W&#x27;,
+		&#x27;long&#x27;:&#x27;--max_word&#x27;,
+		&#x27;accept&#x27;:True, # accept value
+		&#x27;value&#x27;:2,
+	},
+	crc32b(&#x27;-g&#x27;):{
+		&#x27;name&#x27;:&#x27;generate&#x27;,
+		&#x27;short&#x27;:&#x27;-g&#x27;,
+		&#x27;long&#x27;:&#x27;--generate&#x27;,
+		&#x27;accept&#x27;:True, # accept value
+		&#x27;value&#x27;:-1, # -1 = Nothing, 
+					#  0 = vocab.txt line ex.: word
+					#                          anotherword...
+					#  1 = vocab.txt line ex.: word 0
+					#                          anotherword 1...
+					#  2 = vocab.txt organized by which words goes together and template style like option 0
+					#  3 = vocab.txt organized by which words goes together and template style like option 1
+	},
+	crc32b(&#x27;-M&#x27;):{ # match_file accept regex
+		&#x27;name&#x27;:&#x27;fileMatch&#x27;,
+		&#x27;short&#x27;:&#x27;-M&#x27;,
+		&#x27;long&#x27;:&#x27;--match_file&#x27;,
+		&#x27;accept&#x27;:True, # accept value
+		&#x27;value&#x27;:None, # regex
+	},
+	crc32b(&#x27;-E&#x27;):{ # match file to exclude it
+		&#x27;name&#x27;:&#x27;fileMatchExclude&#x27;,
+		&#x27;short&#x27;:&#x27;-E&#x27;,
+		&#x27;long&#x27;:&#x27;--exclude_match_file&#x27;,
+		&#x27;accept&#x27;:True, # accept value
+		&#x27;value&#x27;:None, # regex
+	},
+	crc32b(&#x27;-w&#x27;):{ # filename to write to
+		&#x27;name&#x27;:&#x27;writeToFile&#x27;,
+		&#x27;short&#x27;:&#x27;-w&#x27;,
+		&#x27;long&#x27;:&#x27;--write_to_file&#x27;,
+		&#x27;accept&#x27;:True, # accept value
+		&#x27;value&#x27;:&quot;&quot;, # regex
+	},
+	crc32b(&#x27;-d&#x27;):{ # set num stats to display
+		&#x27;name&#x27;:&#x27;displayNumStats&#x27;,
+		&#x27;short&#x27;:&#x27;-d&#x27;,
+		&#x27;long&#x27;:&#x27;--display_num_stats&#x27;,
+		&#x27;accept&#x27;:True, # accept value
+		&#x27;value&#x27;:20, # regex
+	},
+	crc32b(&#x27;-R&#x27;):{ # set num stats to display
+		&#x27;name&#x27;:&#x27;removeAccents&#x27;,
+		&#x27;short&#x27;:&#x27;-R&#x27;,
+		&#x27;long&#x27;:&#x27;--remove_accents&#x27;,
+		&#x27;accept&#x27;:False, # accept value
+		&#x27;value&#x27;:False, # True | False
+	}
+}
+#
+Stats = {
+	&#x27;num_files&#x27;:0, # num of files that was parsed
+	&#x27;num_lines_before&#x27;:0,
+	&#x27;num_lines_after&#x27;:0,
+	&#x27;num_uniq_lines&#x27;:0,
+	&#x27;num_split&#x27;:0,
+	&#x27;num_words&#x27;:0,
+	&#x27;num_uniq_words&#x27;:0,
+	&#x27;largest_line&#x27;:-1,
+	&#x27;shortest_line&#x27;:-1,
+	#&#x27;skipped_by_W&#x27;:0,
+	#&#x27;skipped_perc&#x27;:0,
+	&#x27;parsed_perc&#x27;:0,
+	&#x27;same_word_count&#x27;:0,
+	&#x27;questions&#x27;:[],    # ?
+	&#x27;questions_uniq_check&#x27;:[],    # ?
+	&#x27;exclamations&#x27;:[], # !
+	&#x27;exclamations_uniq_check&#x27;:[], # !
+	&#x27;sentences&#x27;:[],    # .
+	&#x27;sentences_uniq_check&#x27;:[],    # .
+}
+
+#</pre></details></div>
+<div class="api-entry" id="func-sortDict"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON sortDict</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def sortDict(a,k):
+	n=len(a)
+	while True:
+		nxt = None
+		tmp = None
+		b   = iter(a)
+		i   = next(b,None)
+		for j in range(n):
+			nxt = next(b,None)
+			if nxt==None:
+				continue
+			if a[i][k]&gt;a[nxt][k]:
+				tmp = a[i]
+				a[i] = a[nxt]
+				a[nxt] = tmp
+			i=nxt
+		if tmp==None:
+			break
+
+#</pre></details></div>
+<div class="api-entry" id="func-prepareWords"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON prepareWords</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def prepareWords():
+	global WordsUniqIndex,WordsUniq,tmpWordsUniq
+	for k in tmpWordsUniq:
+		o=tmpWordsUniq[k]
+		if o[&#x27;count&#x27;] not in WordsUniq:
+			WordsUniq[ o[&#x27;count&#x27;] ] = []
+			WordsUniqIndex.append(o[&#x27;count&#x27;])
+		WordsUniq[ o[&#x27;count&#x27;] ].append(o[&#x27;name&#x27;])
+#</pre></details></div>
+<div class="api-entry" id="func-showWords"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON showWords</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def showWords():
+	global Options
+	#
+	#print(&quot;Stats: &quot;)
+	#print(Stats)
+	#
+	prepareWords()
+	WordsUniqIndex.sort(reverse=True)
+	#
+	print(&quot;By uniq/count len: {}&quot;.format(len(WordsUniqIndex)))
+	fn=&quot;&quot;
+	if format(Options[crc32b(&#x27;-w&#x27;)][&#x27;value&#x27;])!=&quot;&quot;:
+		fn = &quot;{}_rand.txk&quot;.format(Options[crc32b(&#x27;-w&#x27;)][&#x27;value&#x27;])
+		if fexists(fn):
+			os.remove(fn)
+	cnt=0
+	for c in WordsUniqIndex:
+		if Options[crc32b(&#x27;-w&#x27;)][&#x27;value&#x27;]!=&quot;&quot;:
+			for n in WordsUniq[c]:
+				fwrite(fn,&quot;{}\n&quot;.format(n),False)
+		else:
+			print(&quot;{}.) {}x =&gt; {}&quot;.format(cnt,c,WordsUniq[c]))
+		if cnt&gt;Options[crc32b(&#x27;-d&#x27;)][&#x27;value&#x27;] and Options[crc32b(&#x27;-w&#x27;)][&#x27;value&#x27;]==&quot;&quot;:
+			break
+		cnt+=1
+#</pre></details></div>
+<div class="api-entry" id="func-fixWord"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON fixWord</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def fixWord( word ):
+	a=[]
+	word = word.replace(&#x27;\xa0&#x27;,&#x27;...&#x27;)
+	if rmatch(word,&quot;.*\.\.\..*&quot;):
+		tmp = word.split(&quot;...&quot;)
+		word = tmp[0]
+		if len(tmp)&gt;1:
+			a.append(tmp[1])
+	if rmatch(word,&quot;.*\.\.*&quot;):
+		tmp = word.split(&quot;..&quot;)
+		word = tmp[0]
+		if len(tmp)&gt;1:
+			a.append(tmp[1])
+	if rmatch(word,&quot;.*,.*&quot;):
+		tmp = word.split(&quot;,&quot;)
+		word = tmp[0]
+		if len(tmp)&gt;1:
+			a.append(tmp[1])
+	if rmatch(word,&quot;.*\?.*&quot;):
+		tmp = word.split(&quot;?&quot;)
+		word = tmp[0]
+		if len(tmp)&gt;1:
+			a.append(tmp[1])
+	if rmatch(word,&quot;.*\!.*&quot;):
+		tmp = word.split(&quot;!&quot;)
+		word = tmp[0]
+		if len(tmp)&gt;1:
+			a.append(tmp[1])
+	nxt=None
+	#
+	word = word.strip(&quot;,.«»?!\r\n ()\&quot;&#x27;:[]*-_;…&quot;).lower()
+	word = remove_emoji(word)
+	return [word,a]
+
+#</pre></details></div>
+<div class="api-entry" id="func-fillPerc"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON fillPerc</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def fillPerc( word ):
+	tmpw = word[0:3]
+	if crc32b(tmpw) not in tmpTablePerc:
+		tmpTablePerc[crc32b(tmpw)] = []
+	tmpTablePerc[crc32b(tmpw)].append(word)
+#</pre></details></div>
+<div class="api-entry" id="func-preparePerc"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON preparePerc</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def preparePerc():
+	global tmpWordsPerc, tmpWordsUniq,Stats,tmpTablePerc
+	for k1 in tmpWordsUniq:
+		w1     = tmpWordsUniq[k1][&#x27;name&#x27;].replace(&quot;-&quot;,&quot;\-&quot;).replace(&quot;(&quot;,&quot;&quot;).replace(&quot;)&quot;,&quot;&quot;).replace(&quot;?&quot;,&quot;&quot;).replace(&quot;+&quot;,&quot;&quot;).replace(&quot;*&quot;,&quot;&quot;)
+		if rmatch(w1,&quot;.*([\=|\[|\]|\:]+).*&quot;):
+			continue
+		w1crc3 = crc32b(w1[0:3])
+		if w1crc3 not in tmpTablePerc:
+			continue
+		a = tmpTablePerc[w1crc3]
+		for w in a:
+			w2 = w
+			b = []
+			#
+			if len(w1)&gt;5 and len(w2)&gt;=len(w1):
+				try:
+					#b = pmatch(w2,&quot;(^{}+|^{}+|^{}+)&quot;.format(w1,w1[0:len(w1)-1],w1[0:len(w1)-2]))
+					b = pmatch(w2,&quot;(^{}+)&quot;.format(w1))
+				except Exception as E:
+					print(&quot;d1/{}: {}:{}/{}&quot;.format(len(w1),w1,w2,len(w2)))
+					continue
+			else:
+				continue
+			#
+			if len(b)&lt;=0:
+				continue
+			#
+			if len(b[0]) &lt; Options[crc32b(&#x27;-W&#x27;)][&#x27;value&#x27;]:
+			#if len(b[0]) &lt;= 6:
+				Stats[&#x27;skipped_perc&#x27;]+=1
+				continue
+			#
+			perc = round((len(b[0])*100)/len(w2),0)
+			# if smaller word in tmpWordsPerc
+			if perc not in tmpWordsPerc:
+				tmpWordsPerc[perc] = {}
+			bcrc = crc32b(b[0])
+			if bcrc not in tmpWordsPerc[perc]:
+				tmpWordsPerc[perc][bcrc] = {&#x27;name&#x27;:b[0],&#x27;names&#x27;:[]}
+			tmpWordsPerc[perc][bcrc][&#x27;names&#x27;].append( w2 )
+			Stats[&#x27;parsed_perc&#x27;]+=1
+#</pre></details></div>
+<div class="api-entry" id="func-showPerc"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON showPerc</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def showPerc():
+	global Options
+	#
+	preparePerc()
+	#
+	print(&quot;By percentage len {}, table: {}&quot;.format(len(tmpWordsPerc), len(tmpTablePerc)))
+	cnt=0
+	tmpa=[]
+	fn=&quot;&quot;
+	if format(Options[crc32b(&#x27;-w&#x27;)][&#x27;value&#x27;])!=&quot;&quot;:
+		fn = &quot;{}_perc.txk&quot;.format(Options[crc32b(&#x27;-w&#x27;)][&#x27;value&#x27;])
+		if fexists(fn):
+			os.remove(fn)
+	for c in tmpWordsPerc:
+		#print(&quot;{}.) {} =&gt; {}&quot;.format(cnt,c,tmpWordsPerc[c]))
+		#print(&quot;{} / {}) {} =&gt; &quot;.format(cnt,len(tmpWordsPerc[c]),c))
+		cnt1=0
+		for data in tmpWordsPerc[c]:
+			name = tmpWordsPerc[c][data][&#x27;name&#x27;]
+			crcn = crc32b(name)
+			if crcn in tmpa:
+				continue
+			#print(&quot;{} - {}&quot;.format(data,tmpWordsPerc[c][data]))
+			for c1 in tmpWordsPerc:
+				if crcn not in tmpWordsPerc[c1]:
+					continue
+				if Options[crc32b(&#x27;-w&#x27;)][&#x27;value&#x27;]!=&quot;&quot;:
+					for n in tmpWordsPerc[c1][crcn][&#x27;names&#x27;]:
+						fwrite(fn,&quot;{}\n&quot;.format(n),False)
+				else:
+					print(&quot;and on {}% {}&quot;.format(c1,tmpWordsPerc[c1][crcn][&#x27;names&#x27;]))
+			tmpa.append(crcn)
+			if cnt1&gt;10 and Options[crc32b(&#x27;-w&#x27;)][&#x27;value&#x27;]==&quot;&quot;:
+				break
+			cnt1+=1
+		if cnt&gt;5 and Options[crc32b(&#x27;-w&#x27;)][&#x27;value&#x27;]==&quot;&quot;:
+			break
+		cnt+=1
+
+#</pre></details></div>
+<div class="api-entry" id="func-splitWords"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON splitWords</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def splitWords( line ):
+	global Stats, WordsUniq, WordsUniqIndex, tmpWordsUniq, Options, tmpWordsPerc, tmpTablePerc, WordsUrls
+	#
+	n=0
+	a = line.split(&quot; &quot;)
+	while len(a):
+		word = a.pop()
+		b = fixWord( word )
+		word = b[0]
+		if len(b[1]):
+			a+=b[1]
+		if len(word)&lt;Options[crc32b(&#x27;-W&#x27;)][&#x27;value&#x27;]:
+			n+=1
+			continue
+		# skip urls and save them separately
+		if rmatch(word,&quot;^http.*&quot;):
+			WordsUrls.append(word)
+			n+=1
+			continue
+		crcb = crc32b(word)
+		# prepare/sort uniq and count
+		if crcb not in tmpWordsUniq:
+			tmpWordsUniq[crcb] = {&#x27;count&#x27;:1,&#x27;name&#x27;:word}
+			Stats[&#x27;num_uniq_words&#x27;]+=1
+			fillPerc( word )
+		else:
+			tmpWordsUniq[crcb][&#x27;count&#x27;]+=1
+			Stats[&#x27;same_word_count&#x27;]+=1
+		n+=1
+	Stats[&#x27;num_words&#x27;]+=n
+	return n
+
+#</pre></details></div>
+<div class="api-entry" id="func-splitBy"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON splitBy</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def splitBy( s ):
+	global Stats
+	#
+	def check( line, linei, word, wordi ):
+		for j in range(0,len(word)):
+			if (j+linei)&gt;len(line)-1:
+				return False
+			p1 = j+linei
+			p2 = j+wordi
+			if line[p1]!=word[p2]:
+				return False
+		return True
+	#
+	tmps=&quot;&quot;
+	cfor=0 # Skip and continue for
+	sfor=0
+	for i in range(0,len(s)):
+		#
+		if (i+2)&gt;=len(s) or (i+1)&gt;=len(s):
+			continue
+		#
+		c    = s[i]
+		#-- Skip: [1] or [2] or [somenumber]
+		if (c==&#x27;[&#x27; and s[i+1].isdigit() and s[i+2]==&#x27;]&#x27;) or (c.isdigit() and s[i+1]==&#x27;]&#x27; and s[i-1]==&#x27;[&#x27;) or c==&#x27;]&#x27; and s[i-1].isdigit() and s[i-2]==&#x27;[&#x27;:
+			continue
+		#
+		#elif (c==&#x27;[&#x27; and s[i+1]==&#x27;o&#x27; and s[i+2]==&#x27;d&#x27;):
+		elif (c==&#x27;[&#x27; and check(s,i,&quot;[odgovori]&quot;,0)):
+			cfor=len(&#x27;[odgovori]&#x27;)
+		elif (c==&#x27;—&#x27; and check(s,i,&quot;— Yerpo Ha?&quot;,0)):
+			sfor=len(&#x27;— Yerpo Ha?&#x27;)
+		elif sfor&gt;0:
+			sfor-=1
+			continue
+		elif cfor&gt;0:
+			cfor-=1
+			if cfor==0:
+				tmps=&quot;&quot;
+			continue
+		#-- Append line - sentence
+		elif (c==&quot;.&quot; and s[i-1]!=&#x27;i&#x27; and s[i-2]!=&#x27; &#x27; and s[i-3]!=&#x27;.&#x27; and s[i-4]!=&#x27;t&#x27;) and (s[i+1]!=&#x27;)&#x27;) and (s[i+1]!=&#x27;.&#x27; and s[i+2]!=&#x27;.&#x27; and s[i-1].isdigit()==False):
+			line = &quot;{}.&quot;.format( tmps.strip() )
+			lcrc = crc32b( line )
+			if lcrc not in Stats[&#x27;sentences_uniq_check&#x27;]:
+				Stats[&#x27;sentences&#x27;].append( line )
+				Stats[&#x27;sentences_uniq_check&#x27;].append( lcrc )
+			tmps=&quot;&quot;
+		#-- Append line - questions
+		elif (c==&quot;?&quot; and s[i-1]!=&#x27;i&#x27; and s[i-2]!=&#x27; &#x27; and s[i-3]!=&#x27;.&#x27; and s[i-4]!=&#x27;t&#x27;) and (s[i+1]!=&#x27;)&#x27;) and (s[i+1]!=&#x27;.&#x27; and s[i+2]!=&#x27;.&#x27; and s[i-1].isdigit()==False):
+			line = &quot;{}?&quot;.format( tmps.strip() )
+			lcrc = crc32b( line )
+			if lcrc not in Stats[&#x27;questions_uniq_check&#x27;]:
+				Stats[&#x27;questions&#x27;].append( line )
+				Stats[&#x27;questions_uniq_check&#x27;].append( lcrc )
+			tmps=&quot;&quot;
+		#-- Append line - exclamations
+		elif (c==&quot;!&quot; and s[i-1]!=&#x27;i&#x27; and s[i-2]!=&#x27; &#x27; and s[i-3]!=&#x27;.&#x27; and s[i-4]!=&#x27;t&#x27;) and (s[i+1]!=&#x27;)&#x27;) and (s[i+1]!=&#x27;.&#x27; and s[i+2]!=&#x27;.&#x27; and s[i-1].isdigit()==False):
+			line = &quot;{}!&quot;.format( tmps.strip() )
+			lcrc = crc32b( line )
+			if lcrc not in Stats[&#x27;exclamations_uniq_check&#x27;]:
+				Stats[&#x27;exclamations&#x27;].append( line )
+				Stats[&#x27;exclamations_uniq_check&#x27;].append( lcrc )
+			tmps=&quot;&quot;
+		#-- Collect
+		else:
+			tmps += c
+#</pre></details></div>
+<div class="api-entry" id="func-check"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON check</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def check( line, linei, word, wordi ):
+		for j in range(0,len(word)):
+			if (j+linei)&gt;len(line)-1:
+				return False
+			p1 = j+linei
+			p2 = j+wordi
+			if line[p1]!=word[p2]:
+				return False
+		return True
+	#
+	tmps=&quot;&quot;
+	cfor=0 # Skip and continue for
+	sfor=0
+	for i in range(0,len(s)):
+		#
+		if (i+2)&gt;=len(s) or (i+1)&gt;=len(s):
+			continue
+		#
+		c    = s[i]
+		#-- Skip: [1] or [2] or [somenumber]
+		if (c==&#x27;[&#x27; and s[i+1].isdigit() and s[i+2]==&#x27;]&#x27;) or (c.isdigit() and s[i+1]==&#x27;]&#x27; and s[i-1]==&#x27;[&#x27;) or c==&#x27;]&#x27; and s[i-1].isdigit() and s[i-2]==&#x27;[&#x27;:
+			continue
+		#
+		#elif (c==&#x27;[&#x27; and s[i+1]==&#x27;o&#x27; and s[i+2]==&#x27;d&#x27;):
+		elif (c==&#x27;[&#x27; and check(s,i,&quot;[odgovori]&quot;,0)):
+			cfor=len(&#x27;[odgovori]&#x27;)
+		elif (c==&#x27;—&#x27; and check(s,i,&quot;— Yerpo Ha?&quot;,0)):
+			sfor=len(&#x27;— Yerpo Ha?&#x27;)
+		elif sfor&gt;0:
+			sfor-=1
+			continue
+		elif cfor&gt;0:
+			cfor-=1
+			if cfor==0:
+				tmps=&quot;&quot;
+			continue
+		#-- Append line - sentence
+		elif (c==&quot;.&quot; and s[i-1]!=&#x27;i&#x27; and s[i-2]!=&#x27; &#x27; and s[i-3]!=&#x27;.&#x27; and s[i-4]!=&#x27;t&#x27;) and (s[i+1]!=&#x27;)&#x27;) and (s[i+1]!=&#x27;.&#x27; and s[i+2]!=&#x27;.&#x27; and s[i-1].isdigit()==False):
+			line = &quot;{}.&quot;.format( tmps.strip() )
+			lcrc = crc32b( line )
+			if lcrc not in Stats[&#x27;sentences_uniq_check&#x27;]:
+				Stats[&#x27;sentences&#x27;].append( line )
+				Stats[&#x27;sentences_uniq_check&#x27;].append( lcrc )
+			tmps=&quot;&quot;
+		#-- Append line - questions
+		elif (c==&quot;?&quot; and s[i-1]!=&#x27;i&#x27; and s[i-2]!=&#x27; &#x27; and s[i-3]!=&#x27;.&#x27; and s[i-4]!=&#x27;t&#x27;) and (s[i+1]!=&#x27;)&#x27;) and (s[i+1]!=&#x27;.&#x27; and s[i+2]!=&#x27;.&#x27; and s[i-1].isdigit()==False):
+			line = &quot;{}?&quot;.format( tmps.strip() )
+			lcrc = crc32b( line )
+			if lcrc not in Stats[&#x27;questions_uniq_check&#x27;]:
+				Stats[&#x27;questions&#x27;].append( line )
+				Stats[&#x27;questions_uniq_check&#x27;].append( lcrc )
+			tmps=&quot;&quot;
+		#-- Append line - exclamations
+		elif (c==&quot;!&quot; and s[i-1]!=&#x27;i&#x27; and s[i-2]!=&#x27; &#x27; and s[i-3]!=&#x27;.&#x27; and s[i-4]!=&#x27;t&#x27;) and (s[i+1]!=&#x27;)&#x27;) and (s[i+1]!=&#x27;.&#x27; and s[i+2]!=&#x27;.&#x27; and s[i-1].isdigit()==False):
+			line = &quot;{}!&quot;.format( tmps.strip() )
+			lcrc = crc32b( line )
+			if lcrc not in Stats[&#x27;exclamations_uniq_check&#x27;]:
+				Stats[&#x27;exclamations&#x27;].append( line )
+				Stats[&#x27;exclamations_uniq_check&#x27;].append( lcrc )
+			tmps=&quot;&quot;
+		#-- Collect
+		else:
+			tmps += c
+#</pre></details></div>
+<div class="api-entry" id="func-splitLine"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON splitLine</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def splitLine( line ):
+	a=[]
+	for i in range(0,len(line),Options[crc32b(&#x27;-m&#x27;)][&#x27;value&#x27;]):
+		a.append(line[i:i+Options[crc32b(&#x27;-m&#x27;)][&#x27;value&#x27;]])
+	#
+	return a
+
+#</pre></details></div>
+<div class="api-entry" id="func-removeAccents"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON removeAccents</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def removeAccents(l):
+	#
+	#with open( Options[crc32b(&#x27;-f&#x27;)][&#x27;value&#x27;] ) as tf:
+	#	for l in tf:
+	#		print(unidecode( l ))
+	return unidecode( l )
+#</pre></details></div>
+<div class="api-entry" id="func-Run"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON Run</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def Run(fn=None):
+	global Options, Stats, Lines, tmpLines, WordsUrls
+	#
+	ret = [] # generated lines in one
+	#
+	if fn==None:
+		fn = Options[crc32b(&#x27;-f&#x27;)][&#x27;value&#x27;]
+	#print(&quot;Run() START on fn: {}&quot;.format(fn))
+	#
+	Stats[&#x27;num_files&#x27;]+=1
+	#
+	with open(fn, &#x27;r&#x27;, encoding=&#x27;UTF-8&#x27;) as file:
+		while line := file.readline():
+			#
+			line = line.strip(&quot; &quot;)
+			# replace accents for normal letters
+			if Options[crc32b(&#x27;-R&#x27;)][&#x27;value&#x27;]:
+				#
+				line = unidecode( line )
+			#
+			#if line==&quot;\n&quot; or len(line)&lt;10 or rmatch(line,&quot;.*\.\.\.+$&quot;):
+			if line==&quot;\n&quot; or len(line)&lt;10:
+				continue
+			# Set some stats: largest_line, shortest_line, 
+			if len(line)&gt;Stats[&#x27;largest_line&#x27;]:
+				Stats[&#x27;largest_line&#x27;] = len(line)
+			elif Stats[&#x27;shortest_line&#x27;]==-1 or Stats[&#x27;shortest_line&#x27;]&gt;len(line):
+				Stats[&#x27;shortest_line&#x27;] = len(line)
+			#
+			#splitBy( line )
+			# Split too large line into lines
+			if len(line) &gt; Options[crc32b(&#x27;-m&#x27;)][&#x27;value&#x27;]:
+				tmpret = splitLine( line ) # array of lines divided by maxLine len
+				ret += tmpret
+				Stats[&#x27;num_split&#x27;]+=1
+			else:
+				ret.append( line )
+			#
+			Stats[&#x27;num_lines_before&#x27;]+=1
+	#print(&quot;Result: &quot;)
+	for line in ret:
+		crcl = crc32b( line.lower() )
+		if crcl not in tmpLines:
+			tmpLines.append(crcl)
+			# skip urls and save them separately
+			if rmatch(line,&quot;^http.*&quot;):
+				WordsUrls.append(line)
+				continue
+			Lines.append(line)
+			splitWords( line )
+			splitBy(line)
+			Stats[&#x27;num_uniq_lines&#x27;]+=1
+		Stats[&#x27;num_lines_after&#x27;]+=1
+	#
+	#arrangeWords()
+
+#</pre></details></div>
+<div class="api-entry" id="func-List"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON List</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def List():
+	global Options
+	#print(&quot;List() START&quot;)
+	pfn = Options[crc32b(&#x27;-F&#x27;)][&#x27;value&#x27;]
+	for fn in os.listdir(pfn):
+		if Options[crc32b(&#x27;-M&#x27;)][&#x27;value&#x27;]!=None and rmatch(fn,Options[crc32b(&#x27;-M&#x27;)][&#x27;value&#x27;]):
+			tmpfn = &quot;{}{}&quot;.format(Options[crc32b(&#x27;-F&#x27;)][&#x27;value&#x27;],fn)
+			Run(tmpfn)
+		elif Options[crc32b(&#x27;-E&#x27;)][&#x27;value&#x27;]!=None and rmatch(fn,Options[crc32b(&#x27;-E&#x27;)][&#x27;value&#x27;])==False:
+			tmpfn = &quot;{}{}&quot;.format(Options[crc32b(&#x27;-F&#x27;)][&#x27;value&#x27;],fn)
+			Run(tmpfn)
+		elif Options[crc32b(&#x27;-E&#x27;)][&#x27;value&#x27;]==None and Options[crc32b(&#x27;-M&#x27;)][&#x27;value&#x27;]==None:
+			tmpfn = &quot;{}{}&quot;.format(Options[crc32b(&#x27;-F&#x27;)][&#x27;value&#x27;],fn)
+			Run(tmpfn)
+
+#</pre></details></div>
+<div class="api-entry" id="func-main"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON main</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def main(argv):
+	global Options, Stats, WordsUniq, WordsUniqIndex, Lines, tmpLines, tmpWordsPerc, tmpWordsUniq, tmpTablePerc, WordsUrls
+	opt_help=False
+	#
+	try:
+		opts, args = getopt.getopt(argv,genShortArgs(Options),genLongArgs(Options))
+		#
+		for opt, arg in opts:
+			if crc32b(opt) in Options:
+				o = Options[crc32b(opt)]
+				if &#x27;accept&#x27; in o and o[&#x27;accept&#x27;]:
+					if type(Options[crc32b(opt)][&#x27;value&#x27;]).__name__ == &quot;int&quot;:
+						Options[crc32b(opt)][&#x27;value&#x27;] = int(arg)
+					else:
+						Options[crc32b(opt)][&#x27;value&#x27;] = arg
+				elif &quot;exec&quot; in o:
+					o[&#x27;exec&#x27;]()
+					sys.exit(1)
+				else:
+					Options[crc32b(opt)][&#x27;value&#x27;] = True
+	except getopt.GetoptError:
+		opt_help = True
+	if opt_help:
+		print(&quot;HELp!&quot;)
+		sys.exit(1)
+	#
+	if Options[crc32b(&#x27;-f&#x27;)][&#x27;value&#x27;]==None and Options[crc32b(&#x27;-F&#x27;)][&#x27;value&#x27;]==None:
+		print(&quot;You should choose file to work on. Options: -f or -F&quot;)
+		sys.exit(1)
+	#
+	if Options[crc32b(&#x27;-F&#x27;)][&#x27;value&#x27;]!=None:
+		List()
+	else:
+		Run(Options[crc32b(&#x27;-f&#x27;)][&#x27;value&#x27;])
+	#
+	#print(&quot;WordsUrls( {} ): {}&quot;.format(len(WordsUrls),WordsUrls))
+	print(&quot;WordsUrls( {} )&quot;.format(len(WordsUrls)))
+	showWords()
+	#showPerc()
+	#
+	justLen=[&#x27;sentences&#x27;,&#x27;exclamations&#x27;,&#x27;questions&#x27;,&#x27;questions_uniq_check&#x27;,&#x27;exclamations_uniq_check&#x27;,&#x27;sentences_uniq_check&#x27;]
+	print(&quot;Stats: &quot;)
+	for k in Stats:
+		c=0
+		if k in justLen:
+			print(&quot;{} =&gt; justLen: {}&quot;.format(k,len(Stats[k])))
+			#for k1 in Stats[k]:
+			#	print(&quot;k1: {}&quot;.format(k1))
+			#	if c&gt;10:
+			#		break
+			#	c+=1
+		else:
+			print(&quot;{} =&gt; {}&quot;.format(k,Stats[k]))
+	#print(Stats[&#x27;sentences&#x27;])
+	#--
+	#
+	if Options[crc32b(&#x27;-w&#x27;)][&#x27;value&#x27;]!=&quot;&quot;:
+		print(&quot;\n\nStarting write to files...\nTip: excat -V {}\n\nTo generate unique vocab from *_perc.txk and *_rand.txk\n\n&quot;.format( Options[crc32b(&#x27;-w&#x27;)][&#x27;value&#x27;] ))
+		
+		# write questions, exclamations, sentences
+		fn1 = &quot;{}_sentences.txk&quot;.format(Options[crc32b(&#x27;-w&#x27;)][&#x27;value&#x27;])
+		if fexists(fn1):
+			os.remove(fn1)
+		fn2 = &quot;{}_questions.txk&quot;.format(Options[crc32b(&#x27;-w&#x27;)][&#x27;value&#x27;])
+		if fexists(fn2):
+			os.remove(fn2)
+		fn3 = &quot;{}_exclamations.txk&quot;.format(Options[crc32b(&#x27;-w&#x27;)][&#x27;value&#x27;])
+		if fexists(fn3):
+			os.remove(fn3)
+		#
+		for line in Stats[&#x27;sentences&#x27;]:
+			fwrite(fn1,&quot;{}\n&quot;.format(line),False)
+		for line in Stats[&#x27;questions&#x27;]:
+			fwrite(fn2,&quot;{}\n&quot;.format(line),False)
+		for line in Stats[&#x27;exclamations&#x27;]:
+			fwrite(fn3,&quot;{}\n&quot;.format(line),False)
+		
+		# write lines to file
+		print(&quot;writing lines to file/{}: {}&quot;.format( len(Lines), Options[crc32b(&#x27;-w&#x27;)][&#x27;value&#x27;] ))
+		fn4 = &quot;{}_lines.txk&quot;.format(Options[crc32b(&#x27;-w&#x27;)][&#x27;value&#x27;])
+		if fexists(fn4):
+			os.remove(fn4)
+		for line in Lines:
+			fwrite(fn4,&quot;{}&quot;.format(line),False)
+	
+		# write vocabs
+		showPerc()
+		showWords()
+	
+	#
+	del(WordsUrls)
+	del(WordsUniq)
+	del(WordsUniqIndex)
+	del(tmpWordsUniq)
+	del(tmpWordsPerc)
+	del(tmpLines)
+	del(Lines)
+	del(Stats)
+
+#--
+if __name__ == &quot;__main__&quot;:
+	main(sys.argv[1:])</pre></details></div></section></div><footer>Generated by <b>kosgendoc v1.0.0</b> on 2026-12-12 02:04:17</footer><button id="back-to-top" title="Back to top">&#8657;</button><script>
+(function(){
+  var KEY='kosgendoc-theme';
+  var THEMES=['dark','light','contrast'];
+  function curTheme(){return document.documentElement.getAttribute('data-theme');}
+  function apply(t){
+    t=THEMES.indexOf(t)>-1?t:null;
+    if(t){document.documentElement.setAttribute('data-theme',t);
+      try{localStorage.setItem(KEY,t);}catch(e){}}
+    else{document.documentElement.removeAttribute('data-theme');
+      try{localStorage.removeItem(KEY);}catch(e){}}
+  }
+  var saved=null;
+  try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved){
+    var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+    saved=dark?'dark':'light';
+  }
+  apply(saved);
+  var sel=document.querySelector('#theme-select');
+  if(sel){
+    sel.value=THEMES.indexOf(curTheme())>-1?curTheme():'light';
+    sel.addEventListener('change',function(){apply(sel.value);});
+  }
+})();
+
+(function(){
+  function openFullscreen(pre){
+    if(!pre)return;
+    var code=pre.innerHTML;
+    var overlay=document.createElement('div');
+    overlay.className='src-fs-overlay';
+    overlay.innerHTML=
+      '<div class="src-fs-inner">'
+      +'<div class="src-fs-bar"><span>Source</span>'
+      +'<button type="button" class="src-fs-close" title="Close">&#x2715;</button>'
+      +'</div>'
+      +'<pre class="src-fs">'+code+'</pre>'
+      +'</div>';
+    document.body.appendChild(overlay);
+    overlay.querySelector('.src-fs-close').addEventListener('click',function(){overlay.remove();});
+    overlay.addEventListener('click',function(e){if(e.target===overlay){overlay.remove();}});
+    document.addEventListener('keydown',function(k){if(k.key==='Escape'){overlay.remove();}}, {once:true});
+  }
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('.src-fs-btn');
+    if(btn){
+      e.preventDefault();
+      e.stopPropagation();
+      var dl=btn.closest('details');
+      var pre=dl?dl.querySelector('pre.src'):null;
+      openFullscreen(pre);
+    }
+  });
+})();
+(function(){var b=document.getElementById("back-to-top");if(!b){return;}var vis=false;function up(){var s=window.scrollY||document.documentElement.scrollTop;var v=s>1000;if(v!==vis){vis=v;b.classList.toggle("visible",v);}}window.addEventListener("scroll",up,{passive:true});up();b.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});})();</script></body></html>

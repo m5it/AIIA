@@ -1,0 +1,1020 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Module: test_core_modules</title><style>
+:root{--bg:#111827;--card:#1f2937;--bar:#374151;--tx:#e5e7eb;--mut:#9ca3af;
+--hl:#f59e0b;--code:#0d1117;--search:#1e293b;--add:#86efac;--rem:#fca5a5;--upd:#facc15;
+--src-tx:#d1d5db;--diff-before-bg:#3b1f1f;--diff-before-tx:#fca5a5;--diff-after-bg:#123b26;--diff-after-tx:#86efac}
+[data-theme="light"]{--bg:#f9fafb;--card:#ffffff;--bar:#e5e7eb;--tx:#111827;
+--mut:#6b7280;--hl:#b45309;--code:#f3f4f6;--search:#f3f4f6;--add:#15803d;--rem:#b91c1c;--upd:#92400e;
+--src-tx:#374151;--diff-before-bg:#fee2e2;--diff-before-tx:#b91c1c;--diff-after-bg:#dcfce7;--diff-after-tx:#15803d}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{font:16px/1.6 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx)}
+.wrap{max-width:960px;margin:0 auto;padding:0 1.5rem 4rem}
+nav{position:sticky;top:0;background:var(--card);padding:.6rem 1.5rem;
+display:flex;gap:1.2rem;z-index:10;border-bottom:1px solid var(--bar)}
+nav a{color:var(--mut);text-decoration:none;font-weight:600}
+nav a:hover{color:var(--hl)}
+nav a.nav-home{color:var(--hl);font-weight:700}
+header{text-align:center;padding:2rem 0 1.5rem}
+header h1{font-size:2.4rem;color:var(--hl)}
+header p{color:var(--mut);margin-top:.4rem}
+.badge{display:inline-block;padding:.2rem .7rem;border-radius:999px;
+font-size:.78rem;margin:.2rem .15rem 0;font-weight:600;color:#111}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem 1.4rem;
+ margin:.9rem 0 0}
+.stat{text-align:center}
+.stat b{display:block;font-size:1.5rem;color:var(--hl);font-weight:700}
+.stat span{font-size:.7rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}.stat a{display:block;font-size:1.5rem;color:var(--hl);font-weight:700;text-decoration:none}.stat a:hover{color:#fbbf24}
+.section-label{font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.4rem}.link-grid{display:flex;flex-wrap:wrap;gap:.4rem}.link-badge{display:inline-block;padding:.2rem .6rem;border:1px solid var(--bar);border-radius:6px;background:var(--card);color:var(--tx);text-decoration:none;font-size:.85em}.link-badge:hover{border-color:var(--hl);color:var(--hl)}
+section{margin:2.2rem 0}
+h2{font-size:1.35rem;margin-bottom:.9rem}
+h3{font-size:1.1rem;margin:.8rem 0 .3rem}
+pre,code{background:var(--code);padding:.35rem .55rem;border-radius:6px;
+font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+code{color:var(--hl)}
+table{width:100%;border-collapse:collapse;margin:.6rem 0}
+th,td{padding:.55rem .8rem;text-align:left;border-bottom:1px solid var(--bar)}
+th{background:var(--bar)}
+.tree{background:var(--code);padding:1rem;border-radius:6px;
+font:.88em ui-monospace,monospace;white-space:pre;max-height:30vh;overflow:auto}
+.api-entry{border:1px solid var(--bar);border-radius:8px;
+padding:1rem 1.2rem;margin:1rem 0;background:var(--card)}
+.search-box{max-width:640px;margin:1.5rem auto}
+.search-input{position:relative}
+.search-input input{width:100%;display:block;padding:.7rem 1rem .7rem 3.3rem;
+background:var(--search);border:1px solid var(--bar);border-radius:8px;
+color:var(--tx);font-size:1rem;outline:none}
+.search-input input:focus{border-color:var(--hl)}
+.search-input .search-ico{position:absolute;left:.7rem;top:50%;
+transform:translateY(-50%);color:var(--mut);font-size:.85em;
+pointer-events:none;white-space:nowrap}
+.search-results{color:var(--mut);font-size:.85rem;margin-top:.4rem}
+/* icon & results handled above */
+.hidden{display:none}
+.lang-dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;
+margin-right:.4rem;vertical-align:middle}
+.change-banner{background:var(--card);border:1px solid var(--bar);
+border-radius:8px;padding:1rem 1.2rem;margin:1.2rem auto;max-width:760px}
+.change-list{list-style:none;padding:0}
+.change{display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;background:var(--card);
+border:1px solid var(--bar);border-radius:8px;margin:.4rem 0;font-size:.95em;flex-wrap:wrap}
+.change-icon{min-width:1ch}
+.change-kind{font-weight:700;min-width:11ch}
+.change-path{color:var(--mut);font:.8em ui-monospace,monospace}
+.change-symbol{color:var(--tx);font-weight:600}
+.change-detail{color:var(--mut);font-size:.9em}
+.change-group{font-weight:700;margin:.4rem 0}
+.change-group b{color:var(--hl)}.vrow{border:1px solid var(--bar);border-radius:8px;background:var(--card);padding:.6rem .8rem;margin:.4rem 0}.vrow-top{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.vrow-delta{color:var(--mut);font-size:.85em;margin-top:.2rem}.v-badge{display:inline-block;padding:.1rem .5rem;border-radius:999px;font-size:.75em;font-weight:700}.v-link{color:var(--hl);font-size:.85em;text-decoration:none}.v-link:hover{color:#fbbf24}
+.diff{margin-top:.35rem}
+.diff-row{font:.85em ui-monospace,monospace;padding:.2rem .5rem;border-radius:6px;
+overflow-x:auto;max-width:100%}
+.diff-row.before{background:var(--diff-before-bg);color:var(--diff-before-tx)}
+.diff-row.after{background:var(--diff-after-bg);color:var(--diff-after-tx)}
+/* Source blocks */
+.src-details{border:1px solid var(--bar);border-radius:8px;background:var(--card)}
+.src-details summary{padding:.4rem .8rem;font-size:.95em}
+.src{margin:0;max-height:40vh;overflow:auto;background:var(--code);color:var(--src-tx)}
+.src-index{border:1px solid var(--bar);border-radius:8px;background:var(--card);
+ margin:.4rem 0;max-width:100%}
+.src-index summary{padding:.4rem .8rem;font-size:.95em;cursor:pointer;
+ font-weight:600;color:var(--hl);user-select:none}
+.src-fs-btn{background:var(--bar);color:var(--hl);border:1px solid var(--bar);border-radius:6px;padding:0 .4rem;font-size:.8em;cursor:pointer;margin-left:.5rem}
+.src-fs-btn:hover{background:var(--hl);color:#111}
+.src-fs-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:flex;padding:1rem}
+.src-fs-inner{position:relative;width:100%;height:100%;background:var(--card);border:1px solid var(--bar);border-radius:8px;display:flex;flex-direction:column;overflow:hidden}
+.src-fs-bar{display:flex;justify-content:space-between;align-items:center;padding:.4rem .8rem;border-bottom:1px solid var(--bar)}
+.src-fs-close{cursor:pointer;background:var(--bar);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.2rem .7rem;font-size:.9em}
+.src-fs-close:hover{background:var(--hl);color:#111}
+ .src-fs{flex:1;overflow:auto;background:var(--code);color:var(--src-tx);margin:0;padding:.6rem;font:.9em ui-monospace,Menlo,monospace}
+ footer{text-align:center;color:var(--mut);font-size:.72rem;padding:1.4rem 0 1.6rem;letter-spacing:.04em}
+ footer b{color:var(--hl);font-weight:700}
+#back-to-top{position:fixed;right:1.2rem;bottom:1.2rem;z-index:1000;width:42px;height:42px;border-radius:50%;border:1px solid var(--bar);background:var(--card);color:var(--tx);font-size:1.1em;line-height:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,.25);opacity:0;transform:translateY(20px);transition:opacity .25s,transform .25s;pointer-events:none}#back-to-top.visible{opacity:1;transform:translateY(0);pointer-events:auto}#back-to-top:hover{color:var(--hl);border-color:var(--hl)}</style></head><body><nav><a href="/" class="nav-home">Home</a><a href="../index.html">← Index</a><a href="../api.html">API</a><a href="../readme.html">README</a><a href="../changes.html">Changes</a><a href="../versions.html">Versions</a><select id="theme-select" title="Theme" style="background:var(--card);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.25rem .4rem;font-size:.85em;margin-left:.4rem;"><option value="dark">Dark</option><option value="light">Light</option><option value="contrast">Contrast</option></select></nav><div class="wrap"><header><h1><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON test_core_modules</h1><p>tests/test_core_modules.py</p><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with &#x27;bool&#x27; object has no
+	attribute &#x27;run&#x27;. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p></header><section><div class="section-label">Types (48)</div><div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr><tr><td><code>test_stream_periodic_interrupt_fires(())</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleStream):
+		def __init__(self):
+			self.Options = {}
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+			self._check_ai_interrupt = lambda: False
+	state = {&#x27;response&#x27;: &#x27;x&#x27;, &#x27;thinking&#x27;: &#x27;&#x27;, &#x27;native_tool_calls&#x27;: []}
+	assert Stub()._check_periodic_interrupt(3, state, None) is _STREAM_CONTINUE</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr><tr><td><code>test_stream_process_chunk_thinking(())</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleStream):
+		def __init__(self):
+			self.Options = {}
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+			self._check_ai_interrupt = lambda: True
+	state = {&#x27;response&#x27;: &#x27;abc&#x27;, &#x27;thinking&#x27;: &#x27;th&#x27;, &#x27;native_tool_calls&#x27;: [&#x27;t&#x27;]}
+	r = Stub()._check_periodic_interrupt(5, state, None)
+	assert r[&#x27;ctrl_d_interrupt&#x27;] is True and r[&#x27;content&#x27;] == &#x27;abc&#x27; and r[&#x27;native_tool_calls&#x27;] == [&#x27;t&#x27;]</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleStream):
+		def __init__(self):
+			self.Options = {&#x27;BUILD_THINKING_DISABLED&#x27;: True}
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+			self._check_stream_abort = lambda s: None
+	class Msg:
+		def __init__(self):
+			self.thinking = &#x27;part1&#x27;
+			self.content = &#x27;&#x27;
+			self.tool_calls = []
+	stub = Stub()
+	state = {&#x27;response&#x27;: &#x27;&#x27;, &#x27;thinking&#x27;: &#x27;&#x27;, &#x27;native_tool_calls&#x27;: [], &#x27;if_thinking&#x27;: False, &#x27;if_speaking&#x27;: False}
+	assert stub._process_stream_chunk(type(&#x27;C&#x27;, (), {&#x27;message&#x27;: Msg()})(), state, True, None) is None
+	assert state[&#x27;thinking&#x27;] == &#x27;part1&#x27; and state[&#x27;if_thinking&#x27;] is True</pre></details></div>
+<div class="api-entry" id="class-Msg"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Msg</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr><tr><td><code>test_stream_process_chunk_speaking_and_abort(())</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Msg:
+		def __init__(self):
+			self.thinking = &#x27;part1&#x27;
+			self.content = &#x27;&#x27;
+			self.tool_calls = []
+	stub = Stub()
+	state = {&#x27;response&#x27;: &#x27;&#x27;, &#x27;thinking&#x27;: &#x27;&#x27;, &#x27;native_tool_calls&#x27;: [], &#x27;if_thinking&#x27;: False, &#x27;if_speaking&#x27;: False}
+	assert stub._process_stream_chunk(type(&#x27;C&#x27;, (), {&#x27;message&#x27;: Msg()})(), state, True, None) is None
+	assert state[&#x27;thinking&#x27;] == &#x27;part1&#x27; and state[&#x27;if_thinking&#x27;] is True</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleStream):
+		def __init__(self):
+			self.Options = {&#x27;BUILD_THINKING_DISABLED&#x27;: True}
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+			self._check_stream_abort = lambda s: &#x27;blocked&#x27; if &#x27;WriteFile&#x27; in s else None
+	class Msg:
+		def __init__(self, content):
+			self.thinking = &#x27;&#x27;
+			self.content = content
+			self.tool_calls = []
+	stub = Stub()
+	state = {&#x27;response&#x27;: &#x27;&#x27;, &#x27;thinking&#x27;: &#x27;&#x27;, &#x27;native_tool_calls&#x27;: [], &#x27;if_thinking&#x27;: False, &#x27;if_speaking&#x27;: False}
+	assert stub._process_stream_chunk(type(&#x27;C&#x27;, (), {&#x27;message&#x27;: Msg(&#x27;hi&#x27;)})(), state, True, None) is None
+	assert state[&#x27;response&#x27;] == &#x27;hi&#x27;
+	assert stub._process_stream_chunk(type(&#x27;C&#x27;, (), {&#x27;message&#x27;: Msg(&#x27;&lt;WriteFile&gt;&#x27;)})(), state, True, None) == &#x27;blocked&#x27;</pre></details></div>
+<div class="api-entry" id="class-Msg"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Msg</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self, content))</code></td><td>—</td></tr><tr><td><code>test_parse_stream_error_too_large(())</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Msg:
+		def __init__(self, content):
+			self.thinking = &#x27;&#x27;
+			self.content = content
+			self.tool_calls = []
+	stub = Stub()
+	state = {&#x27;response&#x27;: &#x27;&#x27;, &#x27;thinking&#x27;: &#x27;&#x27;, &#x27;native_tool_calls&#x27;: [], &#x27;if_thinking&#x27;: False, &#x27;if_speaking&#x27;: False}
+	assert stub._process_stream_chunk(type(&#x27;C&#x27;, (), {&#x27;message&#x27;: Msg(&#x27;hi&#x27;)})(), state, True, None) is None
+	assert state[&#x27;response&#x27;] == &#x27;hi&#x27;
+	assert stub._process_stream_chunk(type(&#x27;C&#x27;, (), {&#x27;message&#x27;: Msg(&#x27;&lt;WriteFile&gt;&#x27;)})(), state, True, None) == &#x27;blocked&#x27;</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr><tr><td><code>test_detect_tool_invocations_merges_native_and_xml(())</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleParse):
+		def __init__(self):
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+	r = Stub()._parse_stream_error(&#x27;request body too large (413)&#x27;, {&#x27;content&#x27;: &#x27;x&#x27;}, True)
+	assert r[&#x27;stream_too_large&#x27;] is True and r[&#x27;invocations&#x27;] == []
+	assert Stub()._parse_stream_error(&#x27;some error&#x27;, {&#x27;content&#x27;: &#x27;x&#x27;}, False) is _PARSE_CONTINUE
+	assert Stub()._parse_stream_error(None, {&#x27;content&#x27;: &#x27;x&#x27;}, False) is _PARSE_CONTINUE</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr><tr><td><code>_convert_native_tool_calls((self, native_tool_calls))</code></td><td>—</td></tr><tr><td><code>test_detect_tool_invocations_dedupes_native_over_xml(())</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleParse):
+		def __init__(self):
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+			self.hTP = __import__(&#x27;src.ToolParser&#x27;, fromlist=[&#x27;ToolParser&#x27;]).ToolParser()
+		def _convert_native_tool_calls(self, native_tool_calls):
+			return [{&#x27;name&#x27;: c[&#x27;function&#x27;][&#x27;name&#x27;], &#x27;parameters&#x27;: c[&#x27;function&#x27;][&#x27;arguments&#x27;]} for c in native_tool_calls]
+	stub = Stub()
+	response = {
+		&#x27;content&#x27;: &quot;&lt;createPlan&gt;&lt;title&gt;Hello&lt;/title&gt;&lt;description&gt;hi&lt;/description&gt;&lt;/createPlan&gt;\n&quot;
+		           &quot;&lt;createTask&gt;&lt;id&gt;1&lt;/id&gt;&lt;title&gt;Write hello.py&lt;/title&gt;&lt;/createTask&gt;\n&quot;
+		           &quot;&lt;planDone&gt;&lt;/planDone&gt;&quot;,
+		&#x27;native_tool_calls&#x27;: [{&#x27;function&#x27;: {&#x27;name&#x27;: &#x27;WriteFile&#x27;,
+		                                    &#x27;arguments&#x27;: {&#x27;fileName&#x27;: &#x27;hello.py&#x27;, &#x27;contentOfFile&#x27;: &#x27;print(1)&#x27;}}}],
+	}
+	inv = stub._detect_tool_invocations(response)
+	names = [i[&#x27;name&#x27;] for i in inv]
+	assert names == [&#x27;WriteFile&#x27;, &#x27;createPlan&#x27;, &#x27;createTask&#x27;, &#x27;planDone&#x27;]</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr><tr><td><code>_convert_native_tool_calls((self, native_tool_calls))</code></td><td>—</td></tr><tr><td><code>test_fire_plan_tools_run_before_blocked_write((tmp_path))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleParse):
+		def __init__(self):
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+			self.hTP = __import__(&#x27;src.ToolParser&#x27;, fromlist=[&#x27;ToolParser&#x27;]).ToolParser()
+		def _convert_native_tool_calls(self, native_tool_calls):
+			return [{&#x27;name&#x27;: c[&#x27;function&#x27;][&#x27;name&#x27;], &#x27;parameters&#x27;: c[&#x27;function&#x27;][&#x27;arguments&#x27;]} for c in native_tool_calls]
+	stub = Stub()
+	response = {
+		&#x27;content&#x27;: &quot;&lt;WriteFile&gt;&lt;fileName&gt;dup.py&lt;/fileName&gt;&lt;contentOfFile&gt;xml&lt;/contentOfFile&gt;&lt;/WriteFile&gt;&quot;,
+		&#x27;native_tool_calls&#x27;: [{&#x27;function&#x27;: {&#x27;name&#x27;: &#x27;WriteFile&#x27;,
+		                                    &#x27;arguments&#x27;: {&#x27;fileName&#x27;: &#x27;dup.py&#x27;, &#x27;contentOfFile&#x27;: &#x27;native&#x27;}}}],
+	}
+	inv = stub._detect_tool_invocations(response)
+	assert len(inv) == 1
+	assert inv[0][&#x27;parameters&#x27;][&#x27;contentOfFile&#x27;] == &#x27;native&#x27;</pre></details></div>
+<div class="api-entry" id="class-LG"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: LG</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>echo((self, *a, **k))</code></td><td>—</td></tr><tr><td><code>test_parse_ctrl_d_saves_partial(())</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class LG:
+		def echo(self, *a, **k): pass
+	handle = type(&#x27;H&#x27;, (), {})()
+	handle.Options = {
+		&#x27;plans_path&#x27;: str(tmp_path / &#x27;plans&#x27;),
+		&#x27;working_dir&#x27;: str(tmp_path),
+		&#x27;MODE&#x27;: &#x27;plan&#x27;,
+		&#x27;TOOL_ALLOWED&#x27;: [],
+		&#x27;TOOL_BLOCKED&#x27;: [],
+		&#x27;TOOL_SHOW_LOAD&#x27;: False,
+		&#x27;TOOL_CODE_VALIDATE&#x27;: True,
+		&#x27;NUM_PREDICT&#x27;: None,
+		&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;: 0,
+		&#x27;AI_TOOL_PREVIEW&#x27;: 0,
+		&#x27;TOOL_RESULT_AS_SYSTEM&#x27;: False,
+		&#x27;TOOL_RESULT_AS_USER&#x27;: False,
+	}
+	handle.hLG = LG()
+	handle.Response = lambda role, content: None
+	handle.tool_iteration = 0
+	handle.tool_errors = 0
+	handle._last_failed_tool = None
+	handle._last_failed_tool_count = 0
+	handle._plan_blocked_tool = None
+	PlanBase.draft = None
+	tp = ToolParser({&#x27;handle&#x27;: handle, &#x27;logger&#x27;: None})
+	invocations = [
+		{&#x27;name&#x27;: &#x27;WriteFile&#x27;, &#x27;parameters&#x27;: {&#x27;fileName&#x27;: &#x27;hello.py&#x27;, &#x27;contentOfFile&#x27;: &#x27;print(1)&#x27;}},
+		{&#x27;name&#x27;: &#x27;createPlan&#x27;, &#x27;parameters&#x27;: {&#x27;title&#x27;: &#x27;Hello&#x27;, &#x27;instructions&#x27;: &#x27;Create hello world script&#x27;}},
+		{&#x27;name&#x27;: &#x27;createTask&#x27;, &#x27;parameters&#x27;: {&#x27;title&#x27;: &#x27;Write hello.py&#x27;, &#x27;instruction&#x27;: &#x27;Create the script&#x27;}},
+		{&#x27;name&#x27;: &#x27;planDone&#x27;, &#x27;parameters&#x27;: {}},
+	]
+	tp.FireToolInvocation(invocations)
+	assert handle._plan_blocked_tool == &#x27;WriteFile&#x27;
+	assert PlanBase.draft is not None
+	assert len(PlanBase.draft.tasks) == 1
+	assert any(t.status == &quot;in_progress&quot; for t in PlanBase.draft.tasks.values())
+	PlanBase.draft = None</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr><tr><td><code>test_parse_repeated_return_object(())</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleParse):
+		def __init__(self):
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+			self.responses = []
+			self.Response = lambda role, content: self.responses.append((role, content))
+	stub = Stub()
+	r = stub._parse_ctrl_d({&#x27;content&#x27;: &#x27;part&#x27;, &#x27;thinking&#x27;: &#x27;th&#x27;}, False, True, True, None)
+	assert r[&#x27;ctrl_d_interrupt&#x27;] is True
+	assert stub.responses[0][0] == &#x27;assistant&#x27; and stub.responses[0][1][&#x27;content&#x27;] == &#x27;part&#x27;</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>test_parse_early_abort_fires_complete_invocations(())</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleParse):
+		pass
+	r = Stub()._parse_repeated({&#x27;content&#x27;: &#x27;again&#x27;}, True, None)
+	assert r[&#x27;invocations&#x27;] == [] and r[&#x27;response&#x27;] == &#x27;again&#x27;</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr><tr><td><code>_detect_tool_invocations((self, response))</code></td><td>—</td></tr><tr><td><code>_parse_assistant_history((self, response, tool_invocations, opt_skip_history, color))</code></td><td>—</td></tr><tr><td><code>_fire_tool_invocations((self, tool_invocations, response, opt_stream_cb, stream_error))</code></td><td>—</td></tr><tr><td><code>test_parse_early_abort_no_invocations_keeps_old_path(())</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleParse):
+		def __init__(self):
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+			self.Options = {&#x27;MODE&#x27;: &#x27;plan&#x27;}
+			self.responses = []
+			self.Response = lambda role, content: self.responses.append((role, content))
+			self.fired = None
+			self.history_called = False
+			self.inv = [{&#x27;name&#x27;: &#x27;GetTip&#x27;, &#x27;parameters&#x27;: {&#x27;title&#x27;: &#x27;instruct_developer&#x27;}}]
+		def _detect_tool_invocations(self, response):
+			return self.inv
+		def _parse_assistant_history(self, response, tool_invocations, opt_skip_history, color):
+			self.history_called = True
+			self.Response(&#x27;assistant&#x27;, {&#x27;content&#x27;: response[&#x27;content&#x27;]})
+		def _fire_tool_invocations(self, tool_invocations, response, opt_stream_cb, stream_error):
+			self.fired = tool_invocations
+			return {&#x27;invocations&#x27;: tool_invocations, &#x27;response&#x27;: response[&#x27;content&#x27;],
+					&#x27;job_done&#x27;: False, &#x27;stream_error&#x27;: stream_error}
+	stub = Stub()
+	response = {
+		&#x27;content&#x27;: &quot;&lt;GetTip&gt;&lt;title&gt;instruct_developer&lt;/title&gt;&lt;/GetTip&gt;\n&lt;WriteFile&gt;&quot;,
+		&#x27;thinking&#x27;: &#x27;th&#x27;,
+	}
+	r = stub._parse_early_abort(response, False, True, True, None,
+		&quot;&#x27;WriteFile&#x27; cannot be used in PLAN mode&quot;)
+	assert stub.history_called is True
+	assert stub.fired is not None and stub.fired[0][&#x27;name&#x27;] == &#x27;GetTip&#x27;
+	assert r[&#x27;plan_blocked&#x27;] == &#x27;WriteFile&#x27;
+	assert r[&#x27;invocations&#x27;][0][&#x27;name&#x27;] == &#x27;GetTip&#x27;</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr><tr><td><code>_detect_tool_invocations((self, response))</code></td><td>—</td></tr><tr><td><code>test_context_collect_drop_indices(())</code></td><td>—</td></tr><tr><td><code>test_context_collect_drop_indices_malformed(())</code></td><td>—</td></tr><tr><td><code>test_context_insert_summary(())</code></td><td>—</td></tr><tr><td><code>test_context_request_summary_truncates(())</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleParse):
+		def __init__(self):
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+			self.Options = {&#x27;MODE&#x27;: &#x27;plan&#x27;}
+			self.responses = []
+			self.Response = lambda role, content: self.responses.append((role, content))
+			self.fired = None
+		def _detect_tool_invocations(self, response):
+			return []
+	stub = Stub()
+	response = {&#x27;content&#x27;: &#x27;plain text &lt;WriteFile&#x27;, &#x27;thinking&#x27;: &#x27;th&#x27;}
+	r = stub._parse_early_abort(response, False, True, True, None,
+		&quot;&#x27;WriteFile&#x27; cannot be used in PLAN mode&quot;)
+	assert stub.fired is None
+	assert stub.responses[0][0] == &#x27;assistant&#x27;
+	assert r[&#x27;invocations&#x27;] == []
+	assert r[&#x27;plan_blocked&#x27;] == &#x27;WriteFile&#x27;</pre></details></div>
+<div class="api-entry" id="class-Backend"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Backend</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>chat((self, **kw))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Backend:
+		def chat(self, **kw):
+			class R: message = type(&#x27;M&#x27;, (), {&#x27;content&#x27;: &#x27;A&#x27; * 4000})()
+			return R()
+	class Stub(HandleContext):
+		def __init__(self):
+			self.Options = {&#x27;AI_MODEL&#x27;: &#x27;m&#x27;}
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+			self._get_backend = lambda: Backend()
+	summary = Stub()._request_summary(&#x27;p&#x27;)
+	assert len(summary) == 3001 and summary.endswith(&#x27;…&#x27;)</pre></details></div>
+<div class="api-entry" id="class-R"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: R</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class R: message = type(&#x27;M&#x27;, (), {&#x27;content&#x27;: &#x27;A&#x27; * 4000})()
+			return R()
+	class Stub(HandleContext):
+		def __init__(self):
+			self.Options = {&#x27;AI_MODEL&#x27;: &#x27;m&#x27;}
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+			self._get_backend = lambda: Backend()
+	summary = Stub()._request_summary(&#x27;p&#x27;)
+	assert len(summary) == 3001 and summary.endswith(&#x27;…&#x27;)</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr><tr><td><code>test_handle_build_response_obj(())</code></td><td>—</td></tr><tr><td><code>test_handle_embed_token_counts(())</code></td><td>—</td></tr><tr><td><code>test_tool_executor_fire_sort_key(())</code></td><td>—</td></tr><tr><td><code>test_tool_executor_guard_file_size(())</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleContext):
+		def __init__(self):
+			self.Options = {&#x27;AI_MODEL&#x27;: &#x27;m&#x27;}
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+			self._get_backend = lambda: Backend()
+	summary = Stub()._request_summary(&#x27;p&#x27;)
+	assert len(summary) == 3001 and summary.endswith(&#x27;…&#x27;)</pre></details></div>
+<div class="api-entry" id="class-Handle"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Handle</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr><tr><td><code>_echo_capture_tool_executor((preview_value, options=None))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Handle:
+		def __init__(self):
+			self.Options = {&#x27;AI_MAX_FILE_SIZE&#x27;: 100}
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+			self.responses = []
+			self.Response = lambda role, content: self.responses.append((role, content))
+	obj = ToolExecutor.__new__(ToolExecutor)
+	obj.handle = Handle()
+	err = obj._guard_file_size(&#x27;WriteFile&#x27;, {&#x27;fileName&#x27;: &#x27;x&#x27;, &#x27;contentOfFile&#x27;: &#x27;z&#x27; * 200})
+	assert err is not None and &#x27;AI_MAX_FILE_SIZE&#x27; in err
+	assert obj._guard_file_size(&#x27;ReadFile&#x27;, {}) is None</pre></details></div>
+<div class="api-entry" id="class-LG"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: LG</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>echo((self, text, echo_opts=None))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class LG:
+		def echo(self, text, echo_opts=None):
+			captured[&#x27;text&#x27;] = text
+			captured[&#x27;opts&#x27;] = echo_opts or {}
+
+	class Handle:
+		def __init__(self):
+			self.Options = opts
+			self.hLG = LG()
+
+	obj = ToolExecutor.__new__(ToolExecutor)
+	obj.handle = Handle()
+	return obj, captured</pre></details></div>
+<div class="api-entry" id="class-Handle"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Handle</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr><tr><td><code>test_tool_preview_on_shows_success_to_user(())</code></td><td>—</td></tr><tr><td><code>test_tool_preview_off_hides_success_from_user(())</code></td><td>—</td></tr><tr><td><code>test_tool_preview_error_always_shown(())</code></td><td>—</td></tr><tr><td><code>test_tool_preview_keeps_truncation(())</code></td><td>—</td></tr><tr><td><code>test_history_manager_choose_search((monkeypatch))</code></td><td>—</td></tr><tr><td><code>test_history_manager_choose_search_no_match((monkeypatch))</code></td><td>—</td></tr><tr><td><code>test_model_registry_known_model(())</code></td><td>—</td></tr><tr><td><code>test_model_registry_qwen25_coder_known(())</code></td><td>—</td></tr><tr><td><code>test_model_registry_unknown_model_resets_stale_flags(())</code></td><td>—</td></tr><tr><td><code>test_model_registry_unknown_model_conservative_context(())</code></td><td>—</td></tr><tr><td><code>test_model_registry_unknown_cloud_model_no_context_change(())</code></td><td>—</td></tr><tr><td><code>test_chat_params_think_disabled_in_build_mode(())</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Handle:
+		def __init__(self):
+			self.Options = opts
+			self.hLG = LG()
+
+	obj = ToolExecutor.__new__(ToolExecutor)
+	obj.handle = Handle()
+	return obj, captured</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr><tr><td><code>test_chat_params_think_kept_when_build_thinking_enabled(())</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleChat):
+		def __init__(self):
+			self.Options = {
+				&#x27;AI_OPTIONS&#x27;: {},
+				&#x27;AI_MODEL&#x27;: &#x27;m&#x27;,
+				&#x27;AI_THINK&#x27;: True,
+				&#x27;BUILD_THINKING_DISABLED&#x27;: True,
+				&#x27;MODE&#x27;: &#x27;build&#x27;,
+			}
+	r = Stub()._build_chat_params([{&#x27;role&#x27;: &#x27;user&#x27;, &#x27;content&#x27;: &#x27;hi&#x27;}])
+	assert &#x27;think&#x27; not in r</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr><tr><td><code>test_chat_params_think_kept_in_plan_mode_even_when_disabled(())</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleChat):
+		def __init__(self):
+			self.Options = {
+				&#x27;AI_OPTIONS&#x27;: {},
+				&#x27;AI_MODEL&#x27;: &#x27;m&#x27;,
+				&#x27;AI_THINK&#x27;: True,
+				&#x27;BUILD_THINKING_DISABLED&#x27;: False,
+				&#x27;MODE&#x27;: &#x27;build&#x27;,
+			}
+	r = Stub()._build_chat_params([{&#x27;role&#x27;: &#x27;user&#x27;, &#x27;content&#x27;: &#x27;hi&#x27;}])
+	assert r[&#x27;think&#x27;] is True</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr><tr><td><code>test_ph_crc32_same_content_same_hash(())</code></td><td>—</td></tr><tr><td><code>test_ph_crc32_matches_zlib(())</code></td><td>—</td></tr><tr><td><code>test_write_state_deep_merges_config((tmp_path))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleChat):
+		def __init__(self):
+			self.Options = {
+				&#x27;AI_OPTIONS&#x27;: {},
+				&#x27;AI_MODEL&#x27;: &#x27;m&#x27;,
+				&#x27;AI_THINK&#x27;: True,
+				&#x27;BUILD_THINKING_DISABLED&#x27;: True,
+				&#x27;MODE&#x27;: &#x27;plan&#x27;,
+			}
+	r = Stub()._build_chat_params([{&#x27;role&#x27;: &#x27;user&#x27;, &#x27;content&#x27;: &#x27;hi&#x27;}])
+	assert r[&#x27;think&#x27;] is True</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr><tr><td><code>test_restore_config_overrides((tmp_path))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleState):
+		def __init__(self):
+			self.Options = {&#x27;AI_FILE_STATE&#x27;: str(tmp_path / &#x27;state.aiia&#x27;)}
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+	stub = Stub()
+	stub._write_state({&#x27;config&#x27;: {&#x27;AI_INSTRUCT_OPTION&#x27;: 2}})
+	stub._write_state({&#x27;config&#x27;: {&#x27;NUM_PREDICT&#x27;: 8192}})
+	stub._write_state({&#x27;mode&#x27;: &#x27;build&#x27;})
+	import json, os
+	state = json.loads(open(str(tmp_path / &#x27;state.aiia&#x27;)).read())
+	assert state[&#x27;config&#x27;] == {&#x27;AI_INSTRUCT_OPTION&#x27;: 2, &#x27;NUM_PREDICT&#x27;: 8192}
+	assert state[&#x27;mode&#x27;] == &#x27;build&#x27;</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr><tr><td><code>test_ai_interrupt_menu_choice2_marks_user_stop((monkeypatch))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleState):
+		def __init__(self):
+			self.Options = {&#x27;AI_FILE_STATE&#x27;: str(tmp_path / &#x27;state.aiia&#x27;), &#x27;AI_OPTIONS&#x27;: {&#x27;num_ctx&#x27;: 4096}}
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+	stub = Stub()
+	stub._write_state({&#x27;config&#x27;: {&#x27;AI_INSTRUCT_OPTION&#x27;: 2, &#x27;AI_OPTIONS&#x27;: {&#x27;temperature&#x27;: 0.8}}})
+	stub._restore_config_overrides(stub._read_state())
+	assert stub.Options[&#x27;AI_INSTRUCT_OPTION&#x27;] == 2
+	assert stub.Options[&#x27;AI_OPTIONS&#x27;] == {&#x27;num_ctx&#x27;: 4096, &#x27;temperature&#x27;: 0.8}</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr><tr><td><code>test_ai_interrupt_menu_choice3_does_not_mark_user_stop((monkeypatch))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleChat):
+		def __init__(self):
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+	stub = Stub()
+	monkeypatch.setattr(&#x27;src.HandleChat.user_input&#x27;, lambda *a, **k: &#x27;2&#x27;)
+	assert stub._show_ai_interrupt_menu() == 2
+	assert stub._ai_stopped_by_user is True</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr><tr><td><code>test_split_content_think_basic(())</code></td><td>—</td></tr><tr><td><code>test_split_content_think_nested_open_is_data(())</code></td><td>—</td></tr><tr><td><code>test_split_content_think_across_chunks(())</code></td><td>—</td></tr><tr><td><code>test_split_content_think_orphan_close_dropped(())</code></td><td>—</td></tr><tr><td><code>test_split_content_think_unclosed_flushed_at_end(())</code></td><td>—</td></tr><tr><td><code>test_stream_process_chunk_content_think_split(())</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleChat):
+		def __init__(self):
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+	stub = Stub()
+	monkeypatch.setattr(&#x27;src.HandleChat.user_input&#x27;, lambda *a, **k: &#x27;3&#x27;)
+	assert stub._show_ai_interrupt_menu() == 3
+	assert not hasattr(stub, &#x27;_ai_stopped_by_user&#x27;)
+
+# --- think-block streaming &amp; stripping (buffer-until-close rule) ---</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleStream):
+		def __init__(self):
+			self.Options = {&#x27;BUILD_THINKING_DISABLED&#x27;: True}
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+			self._check_stream_abort = lambda s: None
+	class Msg:
+		def __init__(self, content):
+			self.thinking = &#x27;&#x27;
+			self.content = content
+			self.tool_calls = []
+	stub = Stub()
+	state = {&#x27;response&#x27;: &#x27;&#x27;, &#x27;thinking&#x27;: &#x27;&#x27;, &#x27;native_tool_calls&#x27;: [], &#x27;if_thinking&#x27;: False, &#x27;if_speaking&#x27;: False}
+	assert stub._process_stream_chunk(type(&#x27;C&#x27;, (), {&#x27;message&#x27;: Msg(&#x27;think: &lt;think&gt;secret&lt;/think&gt; answer&#x27;)})(), state, True, None) is None
+	assert state[&#x27;response&#x27;] == &#x27;think:  answer&#x27;
+	assert state[&#x27;thinking&#x27;] == &#x27;secret&#x27;</pre></details></div>
+<div class="api-entry" id="class-Msg"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Msg</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self, content))</code></td><td>—</td></tr><tr><td><code>test_strip_think_tags_robust(())</code></td><td>—</td></tr><tr><td><code>test_parse_ignores_think_blocks(())</code></td><td>—</td></tr><tr><td><code>test_log_gray_color_emits_ansi(())</code></td><td>—</td></tr><tr><td><code>test_readfile_line_numbers_default_on(())</code></td><td>—</td></tr><tr><td><code>test_readfile_line_numbers_explicit_false(())</code></td><td>—</td></tr><tr><td><code>test_readfile_line_numbers_with_lines(())</code></td><td>—</td></tr><tr><td><code>test_readfile_line_numbers_with_offset(())</code></td><td>—</td></tr><tr><td><code>test_stream_think_limit_native(())</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Msg:
+		def __init__(self, content):
+			self.thinking = &#x27;&#x27;
+			self.content = content
+			self.tool_calls = []
+	stub = Stub()
+	state = {&#x27;response&#x27;: &#x27;&#x27;, &#x27;thinking&#x27;: &#x27;&#x27;, &#x27;native_tool_calls&#x27;: [], &#x27;if_thinking&#x27;: False, &#x27;if_speaking&#x27;: False}
+	assert stub._process_stream_chunk(type(&#x27;C&#x27;, (), {&#x27;message&#x27;: Msg(&#x27;think: &lt;think&gt;secret&lt;/think&gt; answer&#x27;)})(), state, True, None) is None
+	assert state[&#x27;response&#x27;] == &#x27;think:  answer&#x27;
+	assert state[&#x27;thinking&#x27;] == &#x27;secret&#x27;</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleStream):
+		def __init__(self):
+			self.Options = {&#x27;AI_THINK_LIMIT&#x27;: 10, &#x27;BUILD_THINKING_DISABLED&#x27;: True}
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+	class Msg:
+		def __init__(self, thinking):
+			self.thinking = thinking
+			self.content = &#x27;&#x27;
+			self.tool_calls = []
+	stub = Stub()
+	state = {&#x27;response&#x27;: &#x27;&#x27;, &#x27;thinking&#x27;: &#x27;&#x27;, &#x27;native_tool_calls&#x27;: [], &#x27;if_thinking&#x27;: False, &#x27;if_speaking&#x27;: False}
+	assert stub._process_stream_chunk(type(&#x27;C&#x27;, (), {&#x27;message&#x27;: Msg(&#x27;1234567890&#x27;)})(), state, True, None) is None
+	assert state[&#x27;thinking&#x27;] == &#x27;1234567890&#x27;
+	assert stub._process_stream_chunk(type(&#x27;C&#x27;, (), {&#x27;message&#x27;: Msg(&#x27;x&#x27;)})(), state, True, None) == &#x27;think_limit&#x27;</pre></details></div>
+<div class="api-entry" id="class-Msg"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Msg</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self, thinking))</code></td><td>—</td></tr><tr><td><code>test_stream_think_limit_content_tag(())</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Msg:
+		def __init__(self, thinking):
+			self.thinking = thinking
+			self.content = &#x27;&#x27;
+			self.tool_calls = []
+	stub = Stub()
+	state = {&#x27;response&#x27;: &#x27;&#x27;, &#x27;thinking&#x27;: &#x27;&#x27;, &#x27;native_tool_calls&#x27;: [], &#x27;if_thinking&#x27;: False, &#x27;if_speaking&#x27;: False}
+	assert stub._process_stream_chunk(type(&#x27;C&#x27;, (), {&#x27;message&#x27;: Msg(&#x27;1234567890&#x27;)})(), state, True, None) is None
+	assert state[&#x27;thinking&#x27;] == &#x27;1234567890&#x27;
+	assert stub._process_stream_chunk(type(&#x27;C&#x27;, (), {&#x27;message&#x27;: Msg(&#x27;x&#x27;)})(), state, True, None) == &#x27;think_limit&#x27;</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleStream):
+		def __init__(self):
+			self.Options = {&#x27;AI_THINK_LIMIT&#x27;: 8, &#x27;BUILD_THINKING_DISABLED&#x27;: True}
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+			self._check_stream_abort = lambda s: None
+	class Msg:
+		def __init__(self, content):
+			self.thinking = &#x27;&#x27;
+			self.content = content
+			self.tool_calls = []
+	stub = Stub()
+	state = {&#x27;response&#x27;: &#x27;&#x27;, &#x27;thinking&#x27;: &#x27;&#x27;, &#x27;native_tool_calls&#x27;: [], &#x27;if_thinking&#x27;: False, &#x27;if_speaking&#x27;: False}
+	# First chunk opens an unclosed &lt;think&gt; block — thinking is buffered, not counted yet
+	assert stub._process_stream_chunk(type(&#x27;C&#x27;, (), {&#x27;message&#x27;: Msg(&#x27;&lt;think&gt;hello&#x27;)})(), state, True, None) is None
+	assert state[&#x27;thinking&#x27;] == &#x27;&#x27;
+	# Second chunk closes the block; total thinking &quot;hello world&quot; (11 chars) exceeds limit 8
+	assert stub._process_stream_chunk(type(&#x27;C&#x27;, (), {&#x27;message&#x27;: Msg(&#x27; world&lt;/think&gt;&#x27;)})(), state, True, None) == &#x27;think_limit&#x27;
+	assert state[&#x27;thinking&#x27;] == &#x27;hello world&#x27;</pre></details></div>
+<div class="api-entry" id="class-Msg"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Msg</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self, content))</code></td><td>—</td></tr><tr><td><code>test_stream_content_limit(())</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Msg:
+		def __init__(self, content):
+			self.thinking = &#x27;&#x27;
+			self.content = content
+			self.tool_calls = []
+	stub = Stub()
+	state = {&#x27;response&#x27;: &#x27;&#x27;, &#x27;thinking&#x27;: &#x27;&#x27;, &#x27;native_tool_calls&#x27;: [], &#x27;if_thinking&#x27;: False, &#x27;if_speaking&#x27;: False}
+	# First chunk opens an unclosed &lt;think&gt; block — thinking is buffered, not counted yet
+	assert stub._process_stream_chunk(type(&#x27;C&#x27;, (), {&#x27;message&#x27;: Msg(&#x27;&lt;think&gt;hello&#x27;)})(), state, True, None) is None
+	assert state[&#x27;thinking&#x27;] == &#x27;&#x27;
+	# Second chunk closes the block; total thinking &quot;hello world&quot; (11 chars) exceeds limit 8
+	assert stub._process_stream_chunk(type(&#x27;C&#x27;, (), {&#x27;message&#x27;: Msg(&#x27; world&lt;/think&gt;&#x27;)})(), state, True, None) == &#x27;think_limit&#x27;
+	assert state[&#x27;thinking&#x27;] == &#x27;hello world&#x27;</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleStream):
+		def __init__(self):
+			self.Options = {&#x27;AI_MAX_CONTENT_LEN&#x27;: 10, &#x27;BUILD_THINKING_DISABLED&#x27;: True}
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+			self._check_stream_abort = lambda s: None
+	class Msg:
+		def __init__(self, content):
+			self.thinking = &#x27;&#x27;
+			self.content = content
+			self.tool_calls = []
+	stub = Stub()
+	state = {&#x27;response&#x27;: &#x27;&#x27;, &#x27;thinking&#x27;: &#x27;&#x27;, &#x27;native_tool_calls&#x27;: [], &#x27;if_thinking&#x27;: False, &#x27;if_speaking&#x27;: False}
+	assert stub._process_stream_chunk(type(&#x27;C&#x27;, (), {&#x27;message&#x27;: Msg(&#x27;1234567890&#x27;)})(), state, True, None) is None
+	assert state[&#x27;response&#x27;] == &#x27;1234567890&#x27;
+	assert stub._process_stream_chunk(type(&#x27;C&#x27;, (), {&#x27;message&#x27;: Msg(&#x27;x&#x27;)})(), state, True, None) == &#x27;content_limit&#x27;</pre></details></div>
+<div class="api-entry" id="class-Msg"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Msg</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self, content))</code></td><td>—</td></tr><tr><td><code>test_parse_limit_abort_think(())</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Msg:
+		def __init__(self, content):
+			self.thinking = &#x27;&#x27;
+			self.content = content
+			self.tool_calls = []
+	stub = Stub()
+	state = {&#x27;response&#x27;: &#x27;&#x27;, &#x27;thinking&#x27;: &#x27;&#x27;, &#x27;native_tool_calls&#x27;: [], &#x27;if_thinking&#x27;: False, &#x27;if_speaking&#x27;: False}
+	assert stub._process_stream_chunk(type(&#x27;C&#x27;, (), {&#x27;message&#x27;: Msg(&#x27;1234567890&#x27;)})(), state, True, None) is None
+	assert state[&#x27;response&#x27;] == &#x27;1234567890&#x27;
+	assert stub._process_stream_chunk(type(&#x27;C&#x27;, (), {&#x27;message&#x27;: Msg(&#x27;x&#x27;)})(), state, True, None) == &#x27;content_limit&#x27;</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr><tr><td><code>Response((self, role, content))</code></td><td>—</td></tr><tr><td><code>test_parse_limit_abort_content(())</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleParse):
+		def __init__(self):
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+			self.Options = {&#x27;AI_THINK_LIMIT&#x27;: 10}
+			self.responses = []
+		def Response(self, role, content):
+			self.responses.append((role, content))
+	stub = Stub()
+	r = stub._parse_limit_abort({&#x27;content&#x27;: &#x27;ans&#x27;, &#x27;thinking&#x27;: &#x27;th&#x27;}, False, True, True, None, &#x27;think_limit&#x27;)
+	assert r[&#x27;think_limit&#x27;] is True
+	assert r[&#x27;invocations&#x27;] == []
+	assert stub.responses[0][0] == &#x27;assistant&#x27;
+	assert stub.responses[1][0] == &#x27;user&#x27;
+	assert &#x27;AI_THINK_LIMIT&#x27; in stub.responses[1][1][&#x27;content&#x27;]</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr><tr><td><code>Response((self, role, content))</code></td><td>—</td></tr><tr><td><code>test_parse_fire_plan_done_system_message((tmp_path))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleParse):
+		def __init__(self):
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+			self.Options = {&#x27;AI_MAX_CONTENT_LEN&#x27;: 20}
+			self.responses = []
+		def Response(self, role, content):
+			self.responses.append((role, content))
+	stub = Stub()
+	r = stub._parse_limit_abort({&#x27;content&#x27;: &#x27;ans&#x27;, &#x27;thinking&#x27;: &#x27;&#x27;}, False, True, True, None, &#x27;content_limit&#x27;)
+	assert r[&#x27;content_limit&#x27;] is True
+	assert r[&#x27;invocations&#x27;] == []
+	assert stub.responses[0][0] == &#x27;assistant&#x27;
+	assert stub.responses[1][0] == &#x27;user&#x27;
+	assert &#x27;AI_MAX_CONTENT_LEN&#x27; in stub.responses[1][1][&#x27;content&#x27;]</pre></details></div>
+<div class="api-entry" id="class-MockTP"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: MockTP</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>FireToolInvocation((self, invocations))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class MockTP:
+		def FireToolInvocation(self, invocations):
+			return &quot;PLAN_DONE|Task 1/1|Build the game&quot;
+	class Stub(HandleParse):
+		def __init__(self):
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+			self.Options = {&#x27;MODE&#x27;: &#x27;plan&#x27;, &#x27;plans_path&#x27;: str(tmp_path / &#x27;plans&#x27;)}
+			self.responses = []
+			self.Response = lambda role, content: self.responses.append((role, content))
+			self.hTP = MockTP()
+			self._write_current_task = lambda: None
+	PlanBase.draft = Plan(&#x27;test&#x27;)
+	PlanBase.draft.createTask(&#x27;Build the game&#x27;, &#x27;Build game&#x27;)
+	stub = Stub()
+	r = stub._fire_tool_invocations([{&#x27;name&#x27;: &#x27;planDone&#x27;, &#x27;parameters&#x27;: {}}], {&#x27;content&#x27;: &#x27;ok&#x27;}, None, None)
+	assert r[&#x27;plan_done&#x27;] is True
+	assert stub.responses[-1][0] == &#x27;system&#x27;
+	assert &#x27;Plan is ready&#x27; in stub.responses[-1][1][&#x27;content&#x27;]
+	PlanBase.draft = None</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr><tr><td><code>test_plan_planDone_refused_when_build_started((tmp_path))</code></td><td>—</td></tr><tr><td><code>test_parse_fire_plan_done_refused_when_build_started((tmp_path))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleParse):
+		def __init__(self):
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+			self.Options = {&#x27;MODE&#x27;: &#x27;plan&#x27;, &#x27;plans_path&#x27;: str(tmp_path / &#x27;plans&#x27;)}
+			self.responses = []
+			self.Response = lambda role, content: self.responses.append((role, content))
+			self.hTP = MockTP()
+			self._write_current_task = lambda: None
+	PlanBase.draft = Plan(&#x27;test&#x27;)
+	PlanBase.draft.createTask(&#x27;Build the game&#x27;, &#x27;Build game&#x27;)
+	stub = Stub()
+	r = stub._fire_tool_invocations([{&#x27;name&#x27;: &#x27;planDone&#x27;, &#x27;parameters&#x27;: {}}], {&#x27;content&#x27;: &#x27;ok&#x27;}, None, None)
+	assert r[&#x27;plan_done&#x27;] is True
+	assert stub.responses[-1][0] == &#x27;system&#x27;
+	assert &#x27;Plan is ready&#x27; in stub.responses[-1][1][&#x27;content&#x27;]
+	PlanBase.draft = None</pre></details></div>
+<div class="api-entry" id="class-MockTP"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: MockTP</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>FireToolInvocation((self, invocations))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class MockTP:
+		def FireToolInvocation(self, invocations):
+			return &quot;Build already started — use &lt;nextTask&gt;completed&lt;/nextTask&gt; to advance...&quot;
+	class Stub(HandleParse):
+		def __init__(self):
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+			self.Options = {&#x27;MODE&#x27;: &#x27;build&#x27;, &#x27;plans_path&#x27;: str(tmp_path / &#x27;plans&#x27;)}
+			self.responses = []
+			self.Response = lambda role, content: self.responses.append((role, content))
+			self.hTP = MockTP()
+			self._write_current_task = lambda: None
+	PlanBase.draft = Plan(&#x27;test&#x27;)
+	PlanBase.draft.createTask(&#x27;Build the game&#x27;, &#x27;Build game&#x27;)
+	PlanBase.draft.tasks[list(PlanBase.draft.tasks.keys())[0]].status = &#x27;in_progress&#x27;
+	stub = Stub()
+	r = stub._fire_tool_invocations([{&#x27;name&#x27;: &#x27;planDone&#x27;, &#x27;parameters&#x27;: {}}], {&#x27;content&#x27;: &#x27;ok&#x27;}, None, None)
+	assert r[&#x27;plan_done&#x27;] is False
+	assert not any(role == &#x27;system&#x27; and &#x27;Plan is ready&#x27; in content for role, content in stub.responses)
+	PlanBase.draft = None</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr><tr><td><code>test_parse_fire_start_build_system_message((tmp_path))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleParse):
+		def __init__(self):
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+			self.Options = {&#x27;MODE&#x27;: &#x27;build&#x27;, &#x27;plans_path&#x27;: str(tmp_path / &#x27;plans&#x27;)}
+			self.responses = []
+			self.Response = lambda role, content: self.responses.append((role, content))
+			self.hTP = MockTP()
+			self._write_current_task = lambda: None
+	PlanBase.draft = Plan(&#x27;test&#x27;)
+	PlanBase.draft.createTask(&#x27;Build the game&#x27;, &#x27;Build game&#x27;)
+	PlanBase.draft.tasks[list(PlanBase.draft.tasks.keys())[0]].status = &#x27;in_progress&#x27;
+	stub = Stub()
+	r = stub._fire_tool_invocations([{&#x27;name&#x27;: &#x27;planDone&#x27;, &#x27;parameters&#x27;: {}}], {&#x27;content&#x27;: &#x27;ok&#x27;}, None, None)
+	assert r[&#x27;plan_done&#x27;] is False
+	assert not any(role == &#x27;system&#x27; and &#x27;Plan is ready&#x27; in content for role, content in stub.responses)
+	PlanBase.draft = None</pre></details></div>
+<div class="api-entry" id="class-MockTP"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: MockTP</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>FireToolInvocation((self, invocations))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class MockTP:
+		def FireToolInvocation(self, invocations):
+			return &quot;START_BUILD|Task 1/1|Build the game&quot;
+	class Stub(HandleParse):
+		def __init__(self):
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+			self.Options = {&#x27;MODE&#x27;: &#x27;build&#x27;, &#x27;plans_path&#x27;: str(tmp_path / &#x27;plans&#x27;)}
+			self.responses = []
+			self.Response = lambda role, content: self.responses.append((role, content))
+			self.hTP = MockTP()
+			self._write_current_task = lambda: None
+	PlanBase.draft = Plan(&#x27;test&#x27;)
+	PlanBase.draft.createTask(&#x27;Build the game&#x27;, &#x27;Build game&#x27;)
+	stub = Stub()
+	r = stub._fire_tool_invocations([{&#x27;name&#x27;: &#x27;startBuild&#x27;, &#x27;parameters&#x27;: {}}], {&#x27;content&#x27;: &#x27;ok&#x27;}, None, None)
+	assert stub.responses[-1][0] == &#x27;system&#x27;
+	assert &#x27;Mode changed to BUILD&#x27; in stub.responses[-1][1][&#x27;content&#x27;]
+	PlanBase.draft = None</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr><tr><td><code>test_start_build_command_injects_system_message((tmp_path))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleParse):
+		def __init__(self):
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+			self.Options = {&#x27;MODE&#x27;: &#x27;build&#x27;, &#x27;plans_path&#x27;: str(tmp_path / &#x27;plans&#x27;)}
+			self.responses = []
+			self.Response = lambda role, content: self.responses.append((role, content))
+			self.hTP = MockTP()
+			self._write_current_task = lambda: None
+	PlanBase.draft = Plan(&#x27;test&#x27;)
+	PlanBase.draft.createTask(&#x27;Build the game&#x27;, &#x27;Build game&#x27;)
+	stub = Stub()
+	r = stub._fire_tool_invocations([{&#x27;name&#x27;: &#x27;startBuild&#x27;, &#x27;parameters&#x27;: {}}], {&#x27;content&#x27;: &#x27;ok&#x27;}, None, None)
+	assert stub.responses[-1][0] == &#x27;system&#x27;
+	assert &#x27;Mode changed to BUILD&#x27; in stub.responses[-1][1][&#x27;content&#x27;]
+	PlanBase.draft = None</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr><tr><td><code>_ensure_plan_loaded((self, plan_id=None))</code></td><td>—</td></tr><tr><td><code>_find_first_task((self))</code></td><td>—</td></tr><tr><td><code>test_start_build_command_no_tasks_system_message((tmp_path))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleChat):
+		def __init__(self):
+			self.Options = {&#x27;plans_path&#x27;: str(tmp_path / &#x27;plans&#x27;), &#x27;MODE&#x27;: &#x27;build&#x27;}
+			self.responses = []
+			self.Response = lambda role, content: self.responses.append((role, content))
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+			self._write_current_task = lambda: None
+		def _ensure_plan_loaded(self, plan_id=None):
+			return True
+		def _find_first_task(self):
+			if PlanBase.draft:
+				for t in PlanBase.draft.tasks.values():
+					return t
+			return None
+	PlanBase.draft = Plan(&#x27;test&#x27;)
+	PlanBase.draft.createTask(&#x27;Build the game&#x27;, &#x27;Build game&#x27;)
+	stub = Stub()
+	stub.StartBuild()
+	assert stub.responses[-1][0] == &#x27;system&#x27;
+	assert &#x27;Mode changed to BUILD&#x27; in stub.responses[-1][1][&#x27;content&#x27;]
+	PlanBase.draft = None</pre></details></div>
+<div class="api-entry" id="class-Stub"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: Stub</h3><p class="doc">Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</td></tr><tr><td><code>_ensure_plan_loaded((self, plan_id=None))</code></td><td>Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</td></tr><tr><td><code>_find_first_task((self))</code></td><td>Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</td></tr><tr><td><code>test_toolexecutor_lowercase_createfile_loads(())</code></td><td>Regression: initmodule() returns False when the first class name does not
+	exist. The old code only checked `if h is None`, so False was treated as a
+	valid handle and then `_execute_tool_call` failed with 'bool' object has no
+	attribute 'run'. The fix checks `if not h:` and falls back to the case-insensitive
+	class scan, which finds the real CreateFile tool.</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class Stub(HandleChat):
+		def __init__(self):
+			self.Options = {&#x27;plans_path&#x27;: str(tmp_path / &#x27;plans&#x27;), &#x27;MODE&#x27;: &#x27;build&#x27;}
+			self.responses = []
+			self.Response = lambda role, content: self.responses.append((role, content))
+			self.hLG = type(&#x27;LG&#x27;, (), {&#x27;echo&#x27;: lambda *a, **k: None})()
+			self._write_current_task = lambda: None
+		def _ensure_plan_loaded(self, plan_id=None):
+			return True
+		def _find_first_task(self):
+			return None
+	PlanBase.draft = Plan(&#x27;test&#x27;)
+	stub = Stub()
+	stub.StartBuild()
+	assert stub.responses[-1][0] == &#x27;system&#x27;
+	assert &#x27;All tasks in the plan are completed&#x27; in stub.responses[-1][1][&#x27;content&#x27;]
+	PlanBase.draft = None</pre></details></div>
+<div class="api-entry" id="class-FakeLG"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: FakeLG</h3><p class="doc">No docstring</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>echo((self, msg, opts=None))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class FakeLG:
+		def echo(self, msg, opts=None):
+			pass
+	class FakeTC:
+		def __init__(self):
+			self.handles = {}
+	class FakeHandle:
+		def __init__(self, tools_path):
+			self.Options = {&#x27;tools_path&#x27;: tools_path, &#x27;MODE&#x27;: &#x27;build&#x27;}
+			self.hTC = FakeTC()
+			self.hLG = FakeLG()
+	# Use the real tools/ directory but write output into a temp workout dir
+	real_tools = os.path.join(os.path.dirname(os.path.dirname(__file__)), &#x27;tools&#x27;)
+	with tempfile.TemporaryDirectory() as tmp:
+		if real_tools not in sys.path:
+			sys.path.insert(0, real_tools)
+		out_path = os.path.join(tmp, &#x27;out.txt&#x27;)
+		obj = ToolExecutor.__new__(ToolExecutor)
+		handle = FakeHandle(real_tools)
+		obj.handle = handle
+		res = obj.ExecuteTextTool(&#x27;createFile&#x27;, {&#x27;fileName&#x27;: out_path, &#x27;contentOfFile&#x27;: &#x27;hello&#x27;})
+		assert res.startswith(&#x27;File {} created successfully&#x27;.format(out_path))
+		assert open(out_path).read() == &#x27;hello&#x27;</pre></details></div>
+<div class="api-entry" id="class-FakeTC"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: FakeTC</h3><p class="doc">No docstring</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class FakeTC:
+		def __init__(self):
+			self.handles = {}
+	class FakeHandle:
+		def __init__(self, tools_path):
+			self.Options = {&#x27;tools_path&#x27;: tools_path, &#x27;MODE&#x27;: &#x27;build&#x27;}
+			self.hTC = FakeTC()
+			self.hLG = FakeLG()
+	# Use the real tools/ directory but write output into a temp workout dir
+	real_tools = os.path.join(os.path.dirname(os.path.dirname(__file__)), &#x27;tools&#x27;)
+	with tempfile.TemporaryDirectory() as tmp:
+		if real_tools not in sys.path:
+			sys.path.insert(0, real_tools)
+		out_path = os.path.join(tmp, &#x27;out.txt&#x27;)
+		obj = ToolExecutor.__new__(ToolExecutor)
+		handle = FakeHandle(real_tools)
+		obj.handle = handle
+		res = obj.ExecuteTextTool(&#x27;createFile&#x27;, {&#x27;fileName&#x27;: out_path, &#x27;contentOfFile&#x27;: &#x27;hello&#x27;})
+		assert res.startswith(&#x27;File {} created successfully&#x27;.format(out_path))
+		assert open(out_path).read() == &#x27;hello&#x27;</pre></details></div>
+<div class="api-entry" id="class-FakeHandle"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: FakeHandle</h3><p class="doc">No docstring</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self, tools_path))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class FakeHandle:
+		def __init__(self, tools_path):
+			self.Options = {&#x27;tools_path&#x27;: tools_path, &#x27;MODE&#x27;: &#x27;build&#x27;}
+			self.hTC = FakeTC()
+			self.hLG = FakeLG()
+	# Use the real tools/ directory but write output into a temp workout dir
+	real_tools = os.path.join(os.path.dirname(os.path.dirname(__file__)), &#x27;tools&#x27;)
+	with tempfile.TemporaryDirectory() as tmp:
+		if real_tools not in sys.path:
+			sys.path.insert(0, real_tools)
+		out_path = os.path.join(tmp, &#x27;out.txt&#x27;)
+		obj = ToolExecutor.__new__(ToolExecutor)
+		handle = FakeHandle(real_tools)
+		obj.handle = handle
+		res = obj.ExecuteTextTool(&#x27;createFile&#x27;, {&#x27;fileName&#x27;: out_path, &#x27;contentOfFile&#x27;: &#x27;hello&#x27;})
+		assert res.startswith(&#x27;File {} created successfully&#x27;.format(out_path))
+		assert open(out_path).read() == &#x27;hello&#x27;</pre></details></div></section><section><div class="section-label">Functions (1)</div><div class="api-entry" id="func-__init__"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON __init__</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def __init__(self, tools_path):
+			self.Options = {&#x27;tools_path&#x27;: tools_path, &#x27;MODE&#x27;: &#x27;build&#x27;}
+			self.hTC = FakeTC()
+			self.hLG = FakeLG()
+	# Use the real tools/ directory but write output into a temp workout dir
+	real_tools = os.path.join(os.path.dirname(os.path.dirname(__file__)), &#x27;tools&#x27;)
+	with tempfile.TemporaryDirectory() as tmp:
+		if real_tools not in sys.path:
+			sys.path.insert(0, real_tools)
+		out_path = os.path.join(tmp, &#x27;out.txt&#x27;)
+		obj = ToolExecutor.__new__(ToolExecutor)
+		handle = FakeHandle(real_tools)
+		obj.handle = handle
+		res = obj.ExecuteTextTool(&#x27;createFile&#x27;, {&#x27;fileName&#x27;: out_path, &#x27;contentOfFile&#x27;: &#x27;hello&#x27;})
+		assert res.startswith(&#x27;File {} created successfully&#x27;.format(out_path))
+		assert open(out_path).read() == &#x27;hello&#x27;</pre></details></div></section></div><footer>Generated by <b>kosgendoc v1.0.0</b> on 2026-12-12 02:04:16</footer><button id="back-to-top" title="Back to top">&#8657;</button><script>
+(function(){
+  var KEY='kosgendoc-theme';
+  var THEMES=['dark','light','contrast'];
+  function curTheme(){return document.documentElement.getAttribute('data-theme');}
+  function apply(t){
+    t=THEMES.indexOf(t)>-1?t:null;
+    if(t){document.documentElement.setAttribute('data-theme',t);
+      try{localStorage.setItem(KEY,t);}catch(e){}}
+    else{document.documentElement.removeAttribute('data-theme');
+      try{localStorage.removeItem(KEY);}catch(e){}}
+  }
+  var saved=null;
+  try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved){
+    var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+    saved=dark?'dark':'light';
+  }
+  apply(saved);
+  var sel=document.querySelector('#theme-select');
+  if(sel){
+    sel.value=THEMES.indexOf(curTheme())>-1?curTheme():'light';
+    sel.addEventListener('change',function(){apply(sel.value);});
+  }
+})();
+
+(function(){
+  function openFullscreen(pre){
+    if(!pre)return;
+    var code=pre.innerHTML;
+    var overlay=document.createElement('div');
+    overlay.className='src-fs-overlay';
+    overlay.innerHTML=
+      '<div class="src-fs-inner">'
+      +'<div class="src-fs-bar"><span>Source</span>'
+      +'<button type="button" class="src-fs-close" title="Close">&#x2715;</button>'
+      +'</div>'
+      +'<pre class="src-fs">'+code+'</pre>'
+      +'</div>';
+    document.body.appendChild(overlay);
+    overlay.querySelector('.src-fs-close').addEventListener('click',function(){overlay.remove();});
+    overlay.addEventListener('click',function(e){if(e.target===overlay){overlay.remove();}});
+    document.addEventListener('keydown',function(k){if(k.key==='Escape'){overlay.remove();}}, {once:true});
+  }
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('.src-fs-btn');
+    if(btn){
+      e.preventDefault();
+      e.stopPropagation();
+      var dl=btn.closest('details');
+      var pre=dl?dl.querySelector('pre.src'):null;
+      openFullscreen(pre);
+    }
+  });
+})();
+(function(){var b=document.getElementById("back-to-top");if(!b){return;}var vis=false;function up(){var s=window.scrollY||document.documentElement.scrollTop;var v=s>1000;if(v!==vis){vis=v;b.classList.toggle("visible",v);}}window.addEventListener("scroll",up,{passive:true});up();b.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});})();</script></body></html>

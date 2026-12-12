@@ -1,0 +1,532 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Module: tool_WWW</title><style>
+:root{--bg:#111827;--card:#1f2937;--bar:#374151;--tx:#e5e7eb;--mut:#9ca3af;
+--hl:#f59e0b;--code:#0d1117;--search:#1e293b;--add:#86efac;--rem:#fca5a5;--upd:#facc15;
+--src-tx:#d1d5db;--diff-before-bg:#3b1f1f;--diff-before-tx:#fca5a5;--diff-after-bg:#123b26;--diff-after-tx:#86efac}
+[data-theme="light"]{--bg:#f9fafb;--card:#ffffff;--bar:#e5e7eb;--tx:#111827;
+--mut:#6b7280;--hl:#b45309;--code:#f3f4f6;--search:#f3f4f6;--add:#15803d;--rem:#b91c1c;--upd:#92400e;
+--src-tx:#374151;--diff-before-bg:#fee2e2;--diff-before-tx:#b91c1c;--diff-after-bg:#dcfce7;--diff-after-tx:#15803d}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{font:16px/1.6 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx)}
+.wrap{max-width:960px;margin:0 auto;padding:0 1.5rem 4rem}
+nav{position:sticky;top:0;background:var(--card);padding:.6rem 1.5rem;
+display:flex;gap:1.2rem;z-index:10;border-bottom:1px solid var(--bar)}
+nav a{color:var(--mut);text-decoration:none;font-weight:600}
+nav a:hover{color:var(--hl)}
+nav a.nav-home{color:var(--hl);font-weight:700}
+header{text-align:center;padding:2rem 0 1.5rem}
+header h1{font-size:2.4rem;color:var(--hl)}
+header p{color:var(--mut);margin-top:.4rem}
+.badge{display:inline-block;padding:.2rem .7rem;border-radius:999px;
+font-size:.78rem;margin:.2rem .15rem 0;font-weight:600;color:#111}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem 1.4rem;
+ margin:.9rem 0 0}
+.stat{text-align:center}
+.stat b{display:block;font-size:1.5rem;color:var(--hl);font-weight:700}
+.stat span{font-size:.7rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}.stat a{display:block;font-size:1.5rem;color:var(--hl);font-weight:700;text-decoration:none}.stat a:hover{color:#fbbf24}
+.section-label{font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.4rem}.link-grid{display:flex;flex-wrap:wrap;gap:.4rem}.link-badge{display:inline-block;padding:.2rem .6rem;border:1px solid var(--bar);border-radius:6px;background:var(--card);color:var(--tx);text-decoration:none;font-size:.85em}.link-badge:hover{border-color:var(--hl);color:var(--hl)}
+section{margin:2.2rem 0}
+h2{font-size:1.35rem;margin-bottom:.9rem}
+h3{font-size:1.1rem;margin:.8rem 0 .3rem}
+pre,code{background:var(--code);padding:.35rem .55rem;border-radius:6px;
+font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+code{color:var(--hl)}
+table{width:100%;border-collapse:collapse;margin:.6rem 0}
+th,td{padding:.55rem .8rem;text-align:left;border-bottom:1px solid var(--bar)}
+th{background:var(--bar)}
+.tree{background:var(--code);padding:1rem;border-radius:6px;
+font:.88em ui-monospace,monospace;white-space:pre;max-height:30vh;overflow:auto}
+.api-entry{border:1px solid var(--bar);border-radius:8px;
+padding:1rem 1.2rem;margin:1rem 0;background:var(--card)}
+.search-box{max-width:640px;margin:1.5rem auto}
+.search-input{position:relative}
+.search-input input{width:100%;display:block;padding:.7rem 1rem .7rem 3.3rem;
+background:var(--search);border:1px solid var(--bar);border-radius:8px;
+color:var(--tx);font-size:1rem;outline:none}
+.search-input input:focus{border-color:var(--hl)}
+.search-input .search-ico{position:absolute;left:.7rem;top:50%;
+transform:translateY(-50%);color:var(--mut);font-size:.85em;
+pointer-events:none;white-space:nowrap}
+.search-results{color:var(--mut);font-size:.85rem;margin-top:.4rem}
+/* icon & results handled above */
+.hidden{display:none}
+.lang-dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;
+margin-right:.4rem;vertical-align:middle}
+.change-banner{background:var(--card);border:1px solid var(--bar);
+border-radius:8px;padding:1rem 1.2rem;margin:1.2rem auto;max-width:760px}
+.change-list{list-style:none;padding:0}
+.change{display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;background:var(--card);
+border:1px solid var(--bar);border-radius:8px;margin:.4rem 0;font-size:.95em;flex-wrap:wrap}
+.change-icon{min-width:1ch}
+.change-kind{font-weight:700;min-width:11ch}
+.change-path{color:var(--mut);font:.8em ui-monospace,monospace}
+.change-symbol{color:var(--tx);font-weight:600}
+.change-detail{color:var(--mut);font-size:.9em}
+.change-group{font-weight:700;margin:.4rem 0}
+.change-group b{color:var(--hl)}.vrow{border:1px solid var(--bar);border-radius:8px;background:var(--card);padding:.6rem .8rem;margin:.4rem 0}.vrow-top{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.vrow-delta{color:var(--mut);font-size:.85em;margin-top:.2rem}.v-badge{display:inline-block;padding:.1rem .5rem;border-radius:999px;font-size:.75em;font-weight:700}.v-link{color:var(--hl);font-size:.85em;text-decoration:none}.v-link:hover{color:#fbbf24}
+.diff{margin-top:.35rem}
+.diff-row{font:.85em ui-monospace,monospace;padding:.2rem .5rem;border-radius:6px;
+overflow-x:auto;max-width:100%}
+.diff-row.before{background:var(--diff-before-bg);color:var(--diff-before-tx)}
+.diff-row.after{background:var(--diff-after-bg);color:var(--diff-after-tx)}
+/* Source blocks */
+.src-details{border:1px solid var(--bar);border-radius:8px;background:var(--card)}
+.src-details summary{padding:.4rem .8rem;font-size:.95em}
+.src{margin:0;max-height:40vh;overflow:auto;background:var(--code);color:var(--src-tx)}
+.src-index{border:1px solid var(--bar);border-radius:8px;background:var(--card);
+ margin:.4rem 0;max-width:100%}
+.src-index summary{padding:.4rem .8rem;font-size:.95em;cursor:pointer;
+ font-weight:600;color:var(--hl);user-select:none}
+.src-fs-btn{background:var(--bar);color:var(--hl);border:1px solid var(--bar);border-radius:6px;padding:0 .4rem;font-size:.8em;cursor:pointer;margin-left:.5rem}
+.src-fs-btn:hover{background:var(--hl);color:#111}
+.src-fs-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:flex;padding:1rem}
+.src-fs-inner{position:relative;width:100%;height:100%;background:var(--card);border:1px solid var(--bar);border-radius:8px;display:flex;flex-direction:column;overflow:hidden}
+.src-fs-bar{display:flex;justify-content:space-between;align-items:center;padding:.4rem .8rem;border-bottom:1px solid var(--bar)}
+.src-fs-close{cursor:pointer;background:var(--bar);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.2rem .7rem;font-size:.9em}
+.src-fs-close:hover{background:var(--hl);color:#111}
+ .src-fs{flex:1;overflow:auto;background:var(--code);color:var(--src-tx);margin:0;padding:.6rem;font:.9em ui-monospace,Menlo,monospace}
+ footer{text-align:center;color:var(--mut);font-size:.72rem;padding:1.4rem 0 1.6rem;letter-spacing:.04em}
+ footer b{color:var(--hl);font-weight:700}
+#back-to-top{position:fixed;right:1.2rem;bottom:1.2rem;z-index:1000;width:42px;height:42px;border-radius:50%;border:1px solid var(--bar);background:var(--card);color:var(--tx);font-size:1.1em;line-height:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,.25);opacity:0;transform:translateY(20px);transition:opacity .25s,transform .25s;pointer-events:none}#back-to-top.visible{opacity:1;transform:translateY(0);pointer-events:auto}#back-to-top:hover{color:var(--hl);border-color:var(--hl)}</style></head><body><nav><a href="/" class="nav-home">Home</a><a href="../index.html">← Index</a><a href="../api.html">API</a><a href="../readme.html">README</a><a href="../changes.html">Changes</a><a href="../versions.html">Versions</a><select id="theme-select" title="Theme" style="background:var(--card);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.25rem .4rem;font-size:.85em;margin-left:.4rem;"><option value="dark">Dark</option><option value="light">Light</option><option value="contrast">Contrast</option></select></nav><div class="wrap"><header><h1><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON tool_WWW</h1><p>tools/tool_WWW.py</p><p class="doc">Resolve cache directory path.</p></header><section><div class="section-label">Types (2)</div><div class="api-entry" id="class-WWW"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: WWW</h3><p class="doc">Save HTML to cache and return summary with ParsePage instructions.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self))</code></td><td>Save HTML to cache and return summary with ParsePage instructions.</td></tr><tr><td><code>run((self, url, opts={}, js=None, browser=None, text=None, links=None,
+			source=None, screenshot=None, wait=None, selector=None, siteScript=None,
+			jsExecute=None, cacheSource=None))</code></td><td>Save HTML to cache and return summary with ParsePage instructions.</td></tr><tr><td><code>_cache_and_return((self, html, url, selector=None))</code></td><td>Save HTML to cache and return summary with ParsePage instructions.</td></tr><tr><td><code>_maybe_run_site_script((self, page_content, url, port, siteScript))</code></td><td>After page load, optionally execute a site script and append its output.</td></tr><tr><td><code>_run_js_execute((self, js_code, port, url))</code></td><td>Execute JS on the loaded page and return only the result.</td></tr><tr><td><code>_check_source_size((self, content, source_flag))</code></td><td>If source is large, save to workout/ and return warning instead.</td></tr><tr><td><code>_run_www_jar((self, url, text, links))</code></td><td>—</td></tr><tr><td><code>_run_wwwjs((self, cmd_dict))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class WWW():
+	def __init__(self):
+		self.info = {
+			&quot;name&quot;:&quot;WWW&quot;,
+			&quot;description&quot;:&quot;Fetch a web page. Uses a persistent JS-capable browser engine when available; falls back to a lightweight HTTP client for simple requests.&quot;,
+			&quot;parameters&quot;:{
+				&quot;returnType&quot;:&quot;string&quot;,
+				&quot;required&quot;:[&quot;url&quot;],
+				&quot;properties&quot;:{
+					&quot;url&quot;:{
+						&quot;type&quot;:&quot;string&quot;,
+						&quot;description&quot;:&quot;URL to fetch (e.g., https://www.google.com)&quot;
+					},
+					&quot;js&quot;:{
+						&quot;type&quot;:&quot;string&quot;,
+						&quot;description&quot;:&quot;Set to &#x27;true&#x27; to enable JavaScript rendering (default: false for speed, auto-enables when browser/screenshot needed)&quot;
+					},
+					&quot;browser&quot;:{
+						&quot;type&quot;:&quot;string&quot;,
+						&quot;description&quot;:&quot;Set to &#x27;true&#x27; to open a visible browser window for manual interaction (captcha solving)&quot;
+					},
+					&quot;text&quot;:{
+						&quot;type&quot;:&quot;string&quot;,
+						&quot;description&quot;:&quot;Set to &#x27;true&#x27; to strip HTML and return readable text&quot;
+					},
+					&quot;links&quot;:{
+						&quot;type&quot;:&quot;string&quot;,
+						&quot;description&quot;:&quot;Set to &#x27;true&#x27; to extract anchor links from the page&quot;
+					},
+					&quot;source&quot;:{
+						&quot;type&quot;:&quot;string&quot;,
+						&quot;description&quot;:&quot;Set to &#x27;true&#x27; to show raw HTML (bypasses captcha detection)&quot;
+					},
+					&quot;screenshot&quot;:{
+						&quot;type&quot;:&quot;string&quot;,
+						&quot;description&quot;:&quot;File path to save a PNG screenshot (e.g., /tmp/page.png)&quot;
+					},
+					&quot;wait&quot;:{
+						&quot;type&quot;:&quot;string&quot;,
+						&quot;description&quot;:&quot;Extra wait time in milliseconds for JS rendering (default: 3000)&quot;
+					},
+					&quot;selector&quot;:{
+						&quot;type&quot;:&quot;string&quot;,
+						&quot;description&quot;:&quot;CSS selector to wait for before extracting content&quot;
+					},
+					&quot;jsExecute&quot;:{
+						&quot;type&quot;:&quot;string&quot;,
+						&quot;description&quot;:&quot;JavaScript expression to execute on the loaded page. Returns ONLY the JS result, not the full HTML. Example: Array.from(document.querySelectorAll(&#x27;a&#x27;)).map(a=&gt;a.href). Useful for extracting specific data. Save successful scripts with &lt;UpdateSiteScript&gt; for reuse.&quot;
+					},
+					&quot;siteScript&quot;:{
+						&quot;type&quot;:&quot;string&quot;,
+						&quot;description&quot;:&quot;Set to &#x27;true&#x27; to auto-execute the site&#x27;s support_load.js script after page load, or specify a script name like &#x27;support_extract&#x27;. See also: &lt;SiteScript&gt; tool.&quot;
+					},
+					&quot;cacheSource&quot;:{
+						&quot;type&quot;:&quot;string&quot;,
+						&quot;description&quot;:&quot;Set to &#x27;true&#x27; to save the full HTML to disk (workout/www_cache/) with dedup. Returns file path + metadata. Use with &lt;ParsePage&gt; to analyze cached pages locally.&quot;
+					},
+				},
+			},
+		}
+
+	def run(self, url, opts={}, js=None, browser=None, text=None, links=None,
+			source=None, screenshot=None, wait=None, selector=None, siteScript=None,
+			jsExecute=None, cacheSource=None):
+		needs_js = (
+			browser and str(browser).lower() == &#x27;true&#x27;
+			or screenshot
+			or (js and str(js).lower() == &#x27;true&#x27;)
+			or jsExecute
+		)
+
+		want_cache = cacheSource and str(cacheSource).lower() == &#x27;true&#x27;
+		ttl_hours = Options.get(&#x27;WWW_CACHE_TTL_H&#x27;, 24)
+
+		# If cacheSource requested, check for existing cached version first
+		if want_cache:
+			cached = _find_cached(url, ttl_hours)
+			if cached:
+				_dbg(&quot;found cached version: {}&quot;.format(cached[&#x27;file&#x27;]))
+				meta = cached[&#x27;meta&#x27;]
+				abs_path = os.path.abspath(cached[&#x27;file&#x27;])
+				return (
+					&quot;Page already cached (use &lt;ParsePage&gt; to analyze it):\n&quot;
+					&quot;  Path: {}\n&quot;
+					&quot;  URL: {}\n&quot;
+					&quot;  Cached at: {}\n&quot;
+					&quot;  Size: {} chars ({} lines)\n&quot;
+					&quot;  Title: {}\n\n&quot;
+					&quot;Use &lt;ParsePage&gt; to extract data:\n&quot;
+					&quot;&lt;ParsePage&gt;&lt;fileName&gt;{}&lt;/fileName&gt;&lt;action&gt;meta&lt;/action&gt;&lt;/ParsePage&gt;\n&quot;
+					&quot;&lt;ParsePage&gt;&lt;fileName&gt;{}&lt;/fileName&gt;&lt;action&gt;scripts&lt;/action&gt;&lt;/ParsePage&gt;\n&quot;
+					&quot;&lt;ParsePage&gt;&lt;fileName&gt;{}&lt;/fileName&gt;&lt;action&gt;query&lt;/action&gt;&lt;selector&gt;CSS_SELECTOR&lt;/selector&gt;&lt;/ParsePage&gt;&quot;
+				).format(
+					abs_path,
+					meta.get(&#x27;url&#x27;, url),
+					meta.get(&#x27;cached_at&#x27;, &#x27;unknown&#x27;),
+					meta.get(&#x27;char_count&#x27;, 0),
+					meta.get(&#x27;line_count&#x27;, 0),
+					meta.get(&#x27;title&#x27;, &#x27;(no title)&#x27;),
+					os.path.basename(cached[&#x27;file&#x27;]),
+					os.path.basename(cached[&#x27;file&#x27;]),
+					os.path.basename(cached[&#x27;file&#x27;]),
+				)
+
+		# Auto-enable cookies for JS/browser requests
+		if needs_js and not Options.get(&quot;COOKIE_FILE&quot;):
+			default_cookie = os.path.expanduser(&quot;~/.config/aiia/cookies.json&quot;)
+			Options[&quot;COOKIE_FILE&quot;] = default_cookie
+			os.makedirs(os.path.dirname(default_cookie), exist_ok=True)
+
+		# Build command dict for server mode
+		cmd = {&#x27;url&#x27;: url}
+		if browser and str(browser).lower() == &#x27;true&#x27;:
+			cmd[&#x27;browser&#x27;] = True
+		if text and str(text).lower() == &#x27;true&#x27;:
+			cmd[&#x27;text&#x27;] = True
+		if links and str(links).lower() == &#x27;true&#x27;:
+			cmd[&#x27;links&#x27;] = True
+		if source and str(source).lower() == &#x27;true&#x27;:
+			cmd[&#x27;source&#x27;] = True
+		if screenshot:
+			cmd[&#x27;screenshot&#x27;] = screenshot
+		if wait:
+			cmd[&#x27;wait&#x27;] = int(wait)
+		if selector:
+			cmd[&#x27;selector&#x27;] = selector
+		cookie_path = Options.get(&quot;COOKIE_FILE&quot;)
+		if cookie_path:
+			if not os.path.isabs(cookie_path):
+				abs_cookie = os.path.join(os.path.dirname(os.path.abspath(__file__)), &quot;..&quot;, cookie_path)
+			else:
+				abs_cookie = cookie_path
+			cmd[&#x27;cookie_file&#x27;] = abs_cookie
+		# User-Agent
+		ua = Options.get(&quot;WWW_USER_AGENT&quot;)
+		if ua:
+			cmd[&#x27;user_agent&#x27;] = ua
+
+		# Try server if JS needed or if server already running
+		if needs_js:
+			port = ensure_server(browser=bool(cmd.get(&#x27;browser&#x27;)))
+			if port:
+				_dbg(&quot;using server path (port {})&quot;.format(port))
+				result = send(port, cmd)
+				if result is not None:
+					if jsExecute:
+						return self._run_js_execute(jsExecute, port, url)
+					if want_cache:
+						return self._cache_and_return(result, url, selector)
+					result = self._check_source_size(result, source)
+					return self._maybe_run_site_script(result, url, port, siteScript)
+				_dbg(&quot;server returned None, falling back to one-shot&quot;)
+			else:
+				_dbg(&quot;no server port, falling back to one-shot&quot;)
+			# Fall back to one-shot wwwjs
+			return self._run_wwwjs(cmd)
+		else:
+			_dbg(&quot;no JS needed, using simple path&quot;)
+
+		# Try server if already running (fast path even without JS)
+		port = ensure_server()
+		if port:
+			result = send(port, cmd)
+			if result is not None:
+				if jsExecute:
+					return self._run_js_execute(jsExecute, port, url)
+				if want_cache:
+					return self._cache_and_return(result, url, selector)
+				result = self._check_source_size(result, source)
+				return self._maybe_run_site_script(result, url, port, siteScript)
+
+		# Fall back to lightweight www.jar
+		result = self._run_www_jar(url, text, links)
+		if want_cache and result and not result.startswith(&quot;Error&quot;):
+			return self._cache_and_return(result, url, selector)
+		return result
+
+	def _cache_and_return(self, html, url, selector=None):
+		&quot;&quot;&quot;Save HTML to cache and return summary with ParsePage instructions.&quot;&quot;&quot;
+		try:
+			fp, meta = _save_to_cache(url, html, selector)
+			fname = os.path.basename(fp)
+			abs_path = os.path.abspath(fp)
+			return (
+				&quot;Page cached successfully:\n&quot;
+				&quot;  Path: {}\n&quot;
+				&quot;  URL: {}\n&quot;
+				&quot;  Size: {} chars ({} lines)\n&quot;
+				&quot;  Title: {}\n\n&quot;
+				&quot;Use &lt;ParsePage&gt; to analyze the cached page:\n&quot;
+				&quot;&lt;ParsePage&gt;&lt;fileName&gt;{}&lt;/fileName&gt;&lt;action&gt;meta&lt;/action&gt;&lt;/ParsePage&gt;\n&quot;
+				&quot;&lt;ParsePage&gt;&lt;fileName&gt;{}&lt;/fileName&gt;&lt;action&gt;scripts&lt;/action&gt;&lt;/ParsePage&gt;\n&quot;
+				&quot;&lt;ParsePage&gt;&lt;fileName&gt;{}&lt;/fileName&gt;&lt;action&gt;links&lt;/action&gt;&lt;/ParsePage&gt;\n&quot;
+				&quot;&lt;ParsePage&gt;&lt;fileName&gt;{}&lt;/fileName&gt;&lt;action&gt;text&lt;/action&gt;&lt;/ParsePage&gt;\n&quot;
+				&quot;&lt;ParsePage&gt;&lt;fileName&gt;{}&lt;/fileName&gt;&lt;action&gt;query&lt;/action&gt;&lt;selector&gt;CSS_SELECTOR&lt;/selector&gt;&lt;/ParsePage&gt;\n&quot;
+				&quot;&lt;ParsePage&gt;&lt;fileName&gt;{}&lt;/fileName&gt;&lt;action&gt;tree&lt;/action&gt;&lt;/ParsePage&gt;&quot;
+			).format(
+				abs_path,
+				meta.get(&#x27;url&#x27;, url),
+				meta.get(&#x27;char_count&#x27;, 0),
+				meta.get(&#x27;line_count&#x27;, 0),
+				meta.get(&#x27;title&#x27;, &#x27;(no title)&#x27;),
+				fname, fname, fname, fname, fname, fname,
+			)
+		except Exception as e:
+			_dbg(&quot;cache error: {}&quot;.format(e))
+			return html
+
+	def _maybe_run_site_script(self, page_content, url, port, siteScript):
+		&quot;&quot;&quot;After page load, optionally execute a site script and append its output.&quot;&quot;&quot;
+		if not siteScript:
+			return page_content
+		try:
+			from tools._site_script_resolver import resolve_load_script, resolve_script
+			from tools._koslenium_server import exec_script as es
+			script_name = str(siteScript).lower()
+			if script_name == &#x27;true&#x27;:
+				# Auto-resolve support_load.js
+				resolved = resolve_load_script(url, Options)
+			else:
+				resolved = resolve_script(url, script_name, Options)
+			if not resolved or not resolved.get(&#x27;content&#x27;):
+				_dbg(&quot;no site script found for {}&quot;.format(url))
+				return page_content
+			content = resolved[&#x27;content&#x27;]
+			full_script = &quot;var PARAMS = {};\n%s&quot; % content
+			result_data = es(port, full_script, wait=2000)
+			if result_data:
+				try:
+					parsed = json.loads(result_data)
+					formatted = json.dumps(parsed, indent=2, ensure_ascii=False)
+				except (json.JSONDecodeError, TypeError):
+					formatted = str(result_data)
+				return page_content + &quot;\n\n=== Site Script Output (%s) ===\n%s&quot; % (resolved.get(&#x27;script_name&#x27;, &#x27;unknown&#x27;), formatted)
+			return page_content
+		except Exception as e:
+			_dbg(&quot;site script error: {}&quot;.format(e))
+			return page_content
+
+	def _run_js_execute(self, js_code, port, url):
+		&quot;&quot;&quot;Execute JS on the loaded page and return only the result.&quot;&quot;&quot;
+		_dbg(&quot;executing jsExecute on {}&quot;.format(url))
+		result = exec_script(port, js_code, wait=2000)
+		if result is None:
+			return &quot;Error: JS execution failed or returned no result&quot;
+		# Try to pretty-print JSON
+		output = result
+		try:
+			parsed = json.loads(result)
+			output = json.dumps(parsed, indent=2, ensure_ascii=False)
+		except (json.JSONDecodeError, TypeError):
+			pass
+		domain = url.split(&#x27;/&#x27;)[2] if &#x27;//&#x27; in url else url
+		suggestion = (
+			&quot;\n\n=== jsExecute Result ===\n%s&quot;
+			&quot;\n\n=== Tip: Save this JS for reuse ===&quot;
+			&quot;\nTo save for future visits, use:&quot;
+			&quot;\n&lt;UpdateSiteScript&gt;&quot;
+			&quot;\n&lt;site&gt;%s&lt;/site&gt;&quot;
+			&quot;\n&lt;script&gt;my_script_name&lt;/script&gt;&quot;
+			&quot;\n&lt;content&gt;// ==SiteScript==&lt;/content&gt;&quot;
+			&quot;\n&lt;/UpdateSiteScript&gt;&quot;
+		) % (output, domain)
+		return suggestion
+
+	def _check_source_size(self, content, source_flag):
+		&quot;&quot;&quot;If source is large, save to workout/ and return warning instead.&quot;&quot;&quot;
+		if not source_flag or str(source_flag).lower() != &#x27;true&#x27;:
+			return content
+		max_size = Options.get(&#x27;WWW_SOURCE_MAX_SIZE&#x27;, 80000)
+		if not content or len(content) &lt;= max_size:
+			return content
+		# Source too large — save to disk
+		try:
+			workout = os.path.join(os.path.dirname(os.path.abspath(__file__)), &#x27;..&#x27;, &#x27;workout&#x27;)
+			os.makedirs(workout, exist_ok=True)
+			ts = time.strftime(&#x27;%Y%m%d_%H%M%S&#x27;)
+			file_name = &#x27;www_source_{}.html&#x27;.format(ts)
+			file_path = os.path.join(workout, file_name)
+			with open(file_path, &#x27;w&#x27;, encoding=&#x27;utf-8&#x27;) as f:
+				f.write(content)
+			line_count = content.count(&#x27;\n&#x27;) + 1
+			char_count = len(content)
+			approx_tokens = char_count // 4
+			context_pct = int((approx_tokens / Options.get(&#x27;AI_CONTEXT_LIMIT&#x27;, 262144)) * 100)
+			warning = (
+				&quot;Source too large: {:,} chars (~{:,} tokens, {}% of context).\n&quot;
+				&quot;Saved to: {} ({:,} lines)\n\n&quot;
+				&quot;Use &lt;ReadFile&gt; to read specific lines:\n&quot;
+				&quot;&lt;ReadFile&gt;&lt;fileName&gt;{}&lt;/fileName&gt;&lt;fromLine&gt;1&lt;/fromLine&gt;&lt;toLine&gt;100&lt;/toReadFile&gt;\n\n&quot;
+				&quot;Or use &lt;Grep&gt; to search within the file:\n&quot;
+				&quot;&lt;Grep&gt;&lt;pattern&gt;search term&lt;/pattern&gt;&lt;fileName&gt;{}&lt;/fileName&gt;&lt;/Grep&gt;&quot;
+			).format(char_count, approx_tokens, context_pct, file_name, line_count, file_name, file_name)
+			_dbg(&quot;source cached to {} ({:,} chars)&quot;.format(file_path, char_count))
+			return warning
+		except Exception as e:
+			_dbg(&quot;source cache error: {}&quot;.format(e))
+			return content
+
+	def _run_www_jar(self, url, text, links):
+		tool_dir = os.path.dirname(os.path.abspath(__file__))
+		jars = glob.glob(os.path.join(tool_dir, &quot;koslenium_driver&quot;, &quot;www&quot;, &quot;target&quot;, &quot;www-*.jar&quot;))
+		if not jars:
+			return &quot;Error: www jar not found&quot;
+		jar = jars[0]
+		cmd = [&quot;java&quot;, &quot;-jar&quot;, jar]
+		cookie_path = Options.get(&quot;COOKIE_FILE&quot;)
+		if cookie_path:
+			abs_path = os.path.join(tool_dir, &quot;..&quot;, cookie_path) if not os.path.isabs(cookie_path) else cookie_path
+			if os.path.exists(abs_path):
+				cmd.extend([&quot;--cookie-file&quot;, abs_path])
+		if links and str(links).lower() == &quot;true&quot;:
+			cmd.append(&quot;--links&quot;)
+		if text and str(text).lower() == &quot;true&quot;:
+			cmd.append(&quot;--text&quot;)
+		cmd.append(url)
+		try:
+			result = subprocess.run(cmd, capture_output=True, text=True, timeout=30, cwd=&quot;.&quot;)
+			output = &quot;&quot;
+			if result.stdout:
+				output += result.stdout
+			if result.stderr:
+				if output:
+					output += &quot;\n&quot;
+				output += &quot;STDERR:\n{}&quot;.format(result.stderr)
+			return output if output else &quot;(no output)&quot;
+		except subprocess.TimeoutExpired:
+			return &quot;Error: www timed out (30s limit)&quot;
+		except FileNotFoundError:
+			return &quot;Error: java not found in PATH&quot;
+		except Exception as E:
+			return &quot;Error: {}&quot;.format(E)
+
+	def _run_wwwjs(self, cmd_dict):
+		tool_dir = os.path.dirname(os.path.abspath(__file__))
+		run_script = os.path.join(tool_dir, &quot;koslenium_driver&quot;, &quot;run.sh&quot;)
+		if not os.path.exists(run_script):
+			return &quot;Error: koslenium_driver/run.sh not found&quot;
+
+		cli = [run_script]
+		cookie_path = Options.get(&quot;COOKIE_FILE&quot;)
+		if cookie_path:
+			abs_path = os.path.join(tool_dir, &quot;..&quot;, cookie_path) if not os.path.isabs(cookie_path) else cookie_path
+			cli.extend([&quot;--cookie-file&quot;, abs_path])
+
+		if cmd_dict.get(&#x27;browser&#x27;):
+			cli.append(&quot;--browser&quot;)
+		if cmd_dict.get(&#x27;text&#x27;):
+			cli.append(&quot;--text&quot;)
+		if cmd_dict.get(&#x27;links&#x27;):
+			cli.append(&quot;--links&quot;)
+		if cmd_dict.get(&#x27;source&#x27;):
+			cli.append(&quot;--source&quot;)
+		if cmd_dict.get(&#x27;screenshot&#x27;):
+			cli.extend([&quot;--screenshot&quot;, cmd_dict[&#x27;screenshot&#x27;]])
+		if cmd_dict.get(&#x27;wait&#x27;):
+			cli.extend([&quot;--wait&quot;, str(cmd_dict[&#x27;wait&#x27;])])
+		if cmd_dict.get(&#x27;selector&#x27;):
+			cli.extend([&quot;--selector&quot;, cmd_dict[&#x27;selector&#x27;]])
+		ua = Options.get(&quot;WWW_USER_AGENT&quot;)
+		if ua:
+			cli.extend([&quot;--ua&quot;, ua])
+		cli.append(cmd_dict[&#x27;url&#x27;])
+
+		# Ensure display for headless JavaFX
+		proc_env = os.environ.copy()
+		from tools._koslenium_server import _ensure_display
+		disp = _ensure_display()
+		if disp:
+			proc_env[&#x27;DISPLAY&#x27;] = disp
+
+		try:
+			result = subprocess.run(cli, capture_output=True, text=True, timeout=300, cwd=&quot;.&quot;, env=proc_env)
+			output = &quot;&quot;
+			if result.stdout:
+				output += result.stdout
+			if result.stderr:
+				if output:
+					output += &quot;\n&quot;
+				output += &quot;STDERR:\n{}&quot;.format(result.stderr)
+			return output if output else &quot;(no output)&quot;
+		except subprocess.TimeoutExpired:
+			return &quot;Error: wwwjs timed out (300s limit)&quot;
+		except Exception as E:
+			return &quot;Error: {}&quot;.format(E)</pre></details></div>
+<div class="api-entry" id="class-www"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: www</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class www(WWW):
+	pass</pre></details></div></section><section><div class="section-label">Functions (0)</div></section></div><footer>Generated by <b>kosgendoc v1.0.0</b> on 2026-12-12 02:04:17</footer><button id="back-to-top" title="Back to top">&#8657;</button><script>
+(function(){
+  var KEY='kosgendoc-theme';
+  var THEMES=['dark','light','contrast'];
+  function curTheme(){return document.documentElement.getAttribute('data-theme');}
+  function apply(t){
+    t=THEMES.indexOf(t)>-1?t:null;
+    if(t){document.documentElement.setAttribute('data-theme',t);
+      try{localStorage.setItem(KEY,t);}catch(e){}}
+    else{document.documentElement.removeAttribute('data-theme');
+      try{localStorage.removeItem(KEY);}catch(e){}}
+  }
+  var saved=null;
+  try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved){
+    var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+    saved=dark?'dark':'light';
+  }
+  apply(saved);
+  var sel=document.querySelector('#theme-select');
+  if(sel){
+    sel.value=THEMES.indexOf(curTheme())>-1?curTheme():'light';
+    sel.addEventListener('change',function(){apply(sel.value);});
+  }
+})();
+
+(function(){
+  function openFullscreen(pre){
+    if(!pre)return;
+    var code=pre.innerHTML;
+    var overlay=document.createElement('div');
+    overlay.className='src-fs-overlay';
+    overlay.innerHTML=
+      '<div class="src-fs-inner">'
+      +'<div class="src-fs-bar"><span>Source</span>'
+      +'<button type="button" class="src-fs-close" title="Close">&#x2715;</button>'
+      +'</div>'
+      +'<pre class="src-fs">'+code+'</pre>'
+      +'</div>';
+    document.body.appendChild(overlay);
+    overlay.querySelector('.src-fs-close').addEventListener('click',function(){overlay.remove();});
+    overlay.addEventListener('click',function(e){if(e.target===overlay){overlay.remove();}});
+    document.addEventListener('keydown',function(k){if(k.key==='Escape'){overlay.remove();}}, {once:true});
+  }
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('.src-fs-btn');
+    if(btn){
+      e.preventDefault();
+      e.stopPropagation();
+      var dl=btn.closest('details');
+      var pre=dl?dl.querySelector('pre.src'):null;
+      openFullscreen(pre);
+    }
+  });
+})();
+(function(){var b=document.getElementById("back-to-top");if(!b){return;}var vis=false;function up(){var s=window.scrollY||document.documentElement.scrollTop;var v=s>1000;if(v!==vis){vis=v;b.classList.toggle("visible",v);}}window.addEventListener("scroll",up,{passive:true});up();b.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});})();</script></body></html>

@@ -61,6 +61,8 @@ Each commit auto-increments the third decimal in `AUTOVERSION.py` (e.g., `1.0.0`
 | `!REHEAT` | Re-run the startup warm-up: refresh tool infos and reload saved tips |
 | `!SH <term>` | Search chat history for a term; prints matching row numbers (`!SH -r <regex>` for regex) |
 | `!PH [row]` | Preview chat history; `!PH <N>` shows a single row in full |
+| `!IM [rows] [--clear]` / `!IR [rows]` / `!IMSTAT` | Pin/unpin rows as important (★ in `!PH`, kept by `!SUMMARIZE`; flexible `10 12,15 17-20`) |
+| `!PM [rows] [:: note]` / `!PU [rows]` / `!PMSTAT` | Flag problem rows with optional note (⚠ in `!PH`, kept by `!SUMMARIZE`; aliases `!PROBLEM`/`!BUG`/`!ISSUE`, `!UNPROBLEM`; also `!BUGSTAT`) |
 | `!RH <row>` or `!RH <from> <to>` | Remove a row, or an inclusive range of rows, from chat history |
 | `!SAVE_HISTORY [filename]` | Export current chat history as a reloadable `.dbk`-style file (saved to `history/` and the framework root); a bare name without an extension gets `.dbk` appended |
 | `!AH [search_term]` | List all available history files, or search them by term — matches filename OR content (same as the startup history chooser) |

@@ -158,6 +158,27 @@ def _session_commands(self):
 			"usage"      :"!IR [rows] | !IR --all",
 			"func"       :self.CMD_IR,
 		},
+		"PROBLEM_MARK":{
+			"name"       :"Flag Problem Rows",
+			"description":"Flag rows with a problem/bug for review (⚠ in !PH, kept by !SUMMARIZE). Optional note via :: .",
+			"regex"      :r"^!(PM|PROBLEM|BUG|ISSUE)(\s+.*)?$",
+			"usage"      :"!PM [rows] [:: note] | !PM --clear [rows]  (rows: 10 12,15 17-20 — flexible; note: :: \"hallucinated URL\")",
+			"func"       :self.CMD_PROBLEM,
+		},
+		"PROBLEM_STAT":{
+			"name"       :"Problem Rows Status",
+			"description":"Show which rows are flagged as problem/have notices (⚠) and per-role counts.",
+			"regex"      :r"^!(PMSTAT|PROBLEMSTAT|BUGSTAT)(\s*)?$",
+			"usage"      :"!PMSTAT",
+			"func"       :self.CMD_PROBLEM_STAT,
+		},
+		"PROBLEM_REMOVE":{
+			"name"       :"Clear Problem Flag",
+			"description":"Remove problem flag/notice from rows (shortcut for !PM --clear).",
+			"regex"      :r"^!(PU|UNPROBLEM|UNBUG|RMBUG)(\s+.*)?$",
+			"usage"      :"!PU [rows] | !PU --all",
+			"func"       :self.CMD_UNPROBLEM,
+		},
 		"UPDATE_HISTORY":{
 			"name"       :"Update History Row",
 			"description":"Edit content of a history row (user/assistant). Shows row then prompts for new content (or use inline: !UH <row> <new_content>).",

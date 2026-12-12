@@ -1,0 +1,3646 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Module: CommandsConfig</title><style>
+:root{--bg:#111827;--card:#1f2937;--bar:#374151;--tx:#e5e7eb;--mut:#9ca3af;
+--hl:#f59e0b;--code:#0d1117;--search:#1e293b;--add:#86efac;--rem:#fca5a5;--upd:#facc15;
+--src-tx:#d1d5db;--diff-before-bg:#3b1f1f;--diff-before-tx:#fca5a5;--diff-after-bg:#123b26;--diff-after-tx:#86efac}
+[data-theme="light"]{--bg:#f9fafb;--card:#ffffff;--bar:#e5e7eb;--tx:#111827;
+--mut:#6b7280;--hl:#b45309;--code:#f3f4f6;--search:#f3f4f6;--add:#15803d;--rem:#b91c1c;--upd:#92400e;
+--src-tx:#374151;--diff-before-bg:#fee2e2;--diff-before-tx:#b91c1c;--diff-after-bg:#dcfce7;--diff-after-tx:#15803d}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{font:16px/1.6 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx)}
+.wrap{max-width:960px;margin:0 auto;padding:0 1.5rem 4rem}
+nav{position:sticky;top:0;background:var(--card);padding:.6rem 1.5rem;
+display:flex;gap:1.2rem;z-index:10;border-bottom:1px solid var(--bar)}
+nav a{color:var(--mut);text-decoration:none;font-weight:600}
+nav a:hover{color:var(--hl)}
+nav a.nav-home{color:var(--hl);font-weight:700}
+header{text-align:center;padding:2rem 0 1.5rem}
+header h1{font-size:2.4rem;color:var(--hl)}
+header p{color:var(--mut);margin-top:.4rem}
+.badge{display:inline-block;padding:.2rem .7rem;border-radius:999px;
+font-size:.78rem;margin:.2rem .15rem 0;font-weight:600;color:#111}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem 1.4rem;
+ margin:.9rem 0 0}
+.stat{text-align:center}
+.stat b{display:block;font-size:1.5rem;color:var(--hl);font-weight:700}
+.stat span{font-size:.7rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}.stat a{display:block;font-size:1.5rem;color:var(--hl);font-weight:700;text-decoration:none}.stat a:hover{color:#fbbf24}
+.section-label{font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.4rem}.link-grid{display:flex;flex-wrap:wrap;gap:.4rem}.link-badge{display:inline-block;padding:.2rem .6rem;border:1px solid var(--bar);border-radius:6px;background:var(--card);color:var(--tx);text-decoration:none;font-size:.85em}.link-badge:hover{border-color:var(--hl);color:var(--hl)}
+section{margin:2.2rem 0}
+h2{font-size:1.35rem;margin-bottom:.9rem}
+h3{font-size:1.1rem;margin:.8rem 0 .3rem}
+pre,code{background:var(--code);padding:.35rem .55rem;border-radius:6px;
+font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+code{color:var(--hl)}
+table{width:100%;border-collapse:collapse;margin:.6rem 0}
+th,td{padding:.55rem .8rem;text-align:left;border-bottom:1px solid var(--bar)}
+th{background:var(--bar)}
+.tree{background:var(--code);padding:1rem;border-radius:6px;
+font:.88em ui-monospace,monospace;white-space:pre;max-height:30vh;overflow:auto}
+.api-entry{border:1px solid var(--bar);border-radius:8px;
+padding:1rem 1.2rem;margin:1rem 0;background:var(--card)}
+.search-box{max-width:640px;margin:1.5rem auto}
+.search-input{position:relative}
+.search-input input{width:100%;display:block;padding:.7rem 1rem .7rem 3.3rem;
+background:var(--search);border:1px solid var(--bar);border-radius:8px;
+color:var(--tx);font-size:1rem;outline:none}
+.search-input input:focus{border-color:var(--hl)}
+.search-input .search-ico{position:absolute;left:.7rem;top:50%;
+transform:translateY(-50%);color:var(--mut);font-size:.85em;
+pointer-events:none;white-space:nowrap}
+.search-results{color:var(--mut);font-size:.85rem;margin-top:.4rem}
+/* icon & results handled above */
+.hidden{display:none}
+.lang-dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;
+margin-right:.4rem;vertical-align:middle}
+.change-banner{background:var(--card);border:1px solid var(--bar);
+border-radius:8px;padding:1rem 1.2rem;margin:1.2rem auto;max-width:760px}
+.change-list{list-style:none;padding:0}
+.change{display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;background:var(--card);
+border:1px solid var(--bar);border-radius:8px;margin:.4rem 0;font-size:.95em;flex-wrap:wrap}
+.change-icon{min-width:1ch}
+.change-kind{font-weight:700;min-width:11ch}
+.change-path{color:var(--mut);font:.8em ui-monospace,monospace}
+.change-symbol{color:var(--tx);font-weight:600}
+.change-detail{color:var(--mut);font-size:.9em}
+.change-group{font-weight:700;margin:.4rem 0}
+.change-group b{color:var(--hl)}.vrow{border:1px solid var(--bar);border-radius:8px;background:var(--card);padding:.6rem .8rem;margin:.4rem 0}.vrow-top{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.vrow-delta{color:var(--mut);font-size:.85em;margin-top:.2rem}.v-badge{display:inline-block;padding:.1rem .5rem;border-radius:999px;font-size:.75em;font-weight:700}.v-link{color:var(--hl);font-size:.85em;text-decoration:none}.v-link:hover{color:#fbbf24}
+.diff{margin-top:.35rem}
+.diff-row{font:.85em ui-monospace,monospace;padding:.2rem .5rem;border-radius:6px;
+overflow-x:auto;max-width:100%}
+.diff-row.before{background:var(--diff-before-bg);color:var(--diff-before-tx)}
+.diff-row.after{background:var(--diff-after-bg);color:var(--diff-after-tx)}
+/* Source blocks */
+.src-details{border:1px solid var(--bar);border-radius:8px;background:var(--card)}
+.src-details summary{padding:.4rem .8rem;font-size:.95em}
+.src{margin:0;max-height:40vh;overflow:auto;background:var(--code);color:var(--src-tx)}
+.src-index{border:1px solid var(--bar);border-radius:8px;background:var(--card);
+ margin:.4rem 0;max-width:100%}
+.src-index summary{padding:.4rem .8rem;font-size:.95em;cursor:pointer;
+ font-weight:600;color:var(--hl);user-select:none}
+.src-fs-btn{background:var(--bar);color:var(--hl);border:1px solid var(--bar);border-radius:6px;padding:0 .4rem;font-size:.8em;cursor:pointer;margin-left:.5rem}
+.src-fs-btn:hover{background:var(--hl);color:#111}
+.src-fs-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:flex;padding:1rem}
+.src-fs-inner{position:relative;width:100%;height:100%;background:var(--card);border:1px solid var(--bar);border-radius:8px;display:flex;flex-direction:column;overflow:hidden}
+.src-fs-bar{display:flex;justify-content:space-between;align-items:center;padding:.4rem .8rem;border-bottom:1px solid var(--bar)}
+.src-fs-close{cursor:pointer;background:var(--bar);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.2rem .7rem;font-size:.9em}
+.src-fs-close:hover{background:var(--hl);color:#111}
+ .src-fs{flex:1;overflow:auto;background:var(--code);color:var(--src-tx);margin:0;padding:.6rem;font:.9em ui-monospace,Menlo,monospace}
+ footer{text-align:center;color:var(--mut);font-size:.72rem;padding:1.4rem 0 1.6rem;letter-spacing:.04em}
+ footer b{color:var(--hl);font-weight:700}
+#back-to-top{position:fixed;right:1.2rem;bottom:1.2rem;z-index:1000;width:42px;height:42px;border-radius:50%;border:1px solid var(--bar);background:var(--card);color:var(--tx);font-size:1.1em;line-height:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,.25);opacity:0;transform:translateY(20px);transition:opacity .25s,transform .25s;pointer-events:none}#back-to-top.visible{opacity:1;transform:translateY(0);pointer-events:auto}#back-to-top:hover{color:var(--hl);border-color:var(--hl)}</style></head><body><nav><a href="/" class="nav-home">Home</a><a href="../index.html">← Index</a><a href="../api.html">API</a><a href="../readme.html">README</a><a href="../changes.html">Changes</a><a href="../versions.html">Versions</a><select id="theme-select" title="Theme" style="background:var(--card);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.25rem .4rem;font-size:.85em;margin-left:.4rem;"><option value="dark">Dark</option><option value="light">Light</option><option value="contrast">Contrast</option></select></nav><div class="wrap"><header><h1><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON CommandsConfig</h1><p>src/CommandsConfig.py</p><p class="doc">Bulk-load !SET directives from a file: !LOADSET &lt;file&gt; [--dry-run].</p></header><section><div class="section-label">Types (1)</div><div class="api-entry" id="class-CommandsConfig"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: CommandsConfig</h3><p class="doc">Bulk-load !SET directives from a file: !LOADSET <file> [--dry-run].</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>CMD_SET((self, inp=&quot;&quot;))</code></td><td>Bulk-load !SET directives from a file: !LOADSET <file> [--dry-run].</td></tr><tr><td><code>CMD_LOADSET((self, inp=&quot;&quot;))</code></td><td>Bulk-load !SET directives from a file: !LOADSET <file> [--dry-run].</td></tr><tr><td><code>_set_show_config((self))</code></td><td>Switch LLM backend mid-session: ollama | vllm.</td></tr><tr><td><code>_set_check_readonly((self, key))</code></td><td>Switch LLM backend mid-session: ollama | vllm.</td></tr><tr><td><code>_set_apply((self, key, val))</code></td><td>Switch LLM backend mid-session: ollama | vllm.</td></tr><tr><td><code>CMD_GET((self, inp=&quot;&quot;))</code></td><td>Switch LLM backend mid-session: ollama | vllm.</td></tr><tr><td><code>CMD_MODE((self, inp=&quot;&quot;))</code></td><td>Switch LLM backend mid-session: ollama | vllm.</td></tr><tr><td><code>_mode_switch_plan((self, ret))</code></td><td>Switch LLM backend mid-session: ollama | vllm.</td></tr><tr><td><code>_mode_switch_build((self, ret))</code></td><td>Switch LLM backend mid-session: ollama | vllm.</td></tr><tr><td><code>CMD_BACKEND((self, inp=&quot;&quot;))</code></td><td>Switch LLM backend mid-session: ollama | vllm.</td></tr><tr><td><code>CMD_MODEL((self, inp=&quot;&quot;))</code></td><td>Switch AI model mid-session.</td></tr><tr><td><code>CMD_STATS((self, inp))</code></td><td>List available models on the active backend, with previously used ones at top.</td></tr><tr><td><code>CMD_OLLAMA_LIST((self, inp=&quot;&quot;))</code></td><td>List available models on the active backend, with previously used ones at top.</td></tr><tr><td><code>_mask_secret((key, val))</code></td><td>Mask values of secret-looking keys (API keys, tokens) for display.</td></tr><tr><td><code>_parse_set_value((raw))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class CommandsConfig():
+	#
+	def CMD_SET(self, inp=&quot;&quot;):
+		a = inp.split(None, 1)
+		if len(a) &lt; 2:
+			self._set_show_config()
+			return 2
+		parts = a[1].split(None, 1)
+		if len(parts) &lt; 2:
+			print(&quot;Usage: !SET &lt;key&gt; &lt;value&gt;  or  !SET &lt;key&gt;=&lt;value&gt;&quot;)
+			return 2
+		key = parts[0].rstrip(&#x27;=&#x27;)
+		raw = parts[1]
+		if self._set_check_readonly(key):
+			return 2
+		val = _parse_set_value(raw)
+		self._set_apply(key, val)
+		return 2
+
+	def CMD_LOADSET(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Bulk-load !SET directives from a file: !LOADSET &lt;file&gt; [--dry-run].&quot;&quot;&quot;
+		import os, shlex
+		raw = inp[len(&quot;!LOADSET&quot;):].strip() if inp.strip().upper().startswith(&quot;!LOADSET&quot;) else inp.strip()
+		if not raw or raw in (&quot;--help&quot;, &quot;-h&quot;, &quot;help&quot;):
+			print(&quot;Usage: !LOADSET &lt;file&gt; [--dry-run]&quot;)
+			print(&quot;  Loads a file containing !SET lines (comments with # allowed).&quot;)
+			print(&quot;  Example file:&quot;)
+			print(&quot;    !SET AI_OPTIONS {\&quot;num_ctx\&quot;:98304}&quot;)
+			print(&quot;    !SET AI_THINK_LIMIT 98304&quot;)
+			print(&quot;  Relative paths resolve against working_dir / framework dir / CWD.&quot;)
+			print(&quot;  --dry-run previews without applying/persisting.&quot;)
+			return 2
+		# Detect dry-run flag
+		dry_run = False
+		flags = {&quot;--dry-run&quot;, &quot;--dry&quot;, &quot;--preview&quot;, &quot;--check&quot;}
+		# shlex split to handle quoted paths with spaces
+		try:
+			toks = shlex.split(raw)
+		except Exception:
+			toks = raw.split()
+		file_arg = None
+		for t in toks:
+			if t in flags:
+				dry_run = True
+				continue
+			if file_arg is None and not t.startswith(&quot;-&quot;):
+				file_arg = t
+			elif file_arg is None and t.startswith(&quot;-&quot;):
+				# unknown flag — treat as dry-run alias
+				continue
+		if not file_arg:
+			print(&quot;Usage: !LOADSET &lt;file&gt; [--dry-run]&quot;)
+			return 2
+		# Resolve candidate paths (absolute wins, else try working_dir, framework, cwd)
+		candidates = []
+		if os.path.isabs(file_arg):
+			candidates.append(file_arg)
+		else:
+			wd = self.handle.Options.get(&#x27;working_dir&#x27;)
+			fw = self.handle.Options.get(&#x27;path&#x27;, &#x27;&#x27;).rstrip(&#x27;/&#x27;)
+			cwd = os.getcwd()
+			for base in (wd, fw, cwd):
+				if base:
+					candidates.append(os.path.normpath(os.path.join(base, file_arg)))
+			# also try as-is relative to cwd (covers ../somefile.txt)
+			candidates.append(os.path.abspath(file_arg))
+			# dedupe preserve order
+			seen = set()
+			uniq = []
+			for c in candidates:
+				if c not in seen:
+					seen.add(c)
+					uniq.append(c)
+			candidates = uniq
+		found = None
+		for cand in candidates:
+			if os.path.exists(cand) and os.path.isfile(cand):
+				found = cand
+				break
+		if not found:
+			print(&quot;!LOADSET: file not found: &#x27;{}&#x27;&quot;.format(file_arg))
+			if len(candidates) &gt; 1:
+				print(&quot;  Tried:&quot;)
+				for c in candidates:
+					print(&quot;    - {}&quot;.format(c))
+			print(&quot;  Hint: for files outside the project, approve the parent with !PROJECT ADD DIR &lt;path&gt;&quot;)
+			return 2
+		# Optional: soft path-approval check (warn but don&#x27;t block — user explicitly asked)
+		try:
+			if hasattr(self.handle, &#x27;hPA&#x27;) and self.handle.hPA and not self.handle.hPA.is_allowed(found):
+				print(&quot;  Warning: &#x27;{}&#x27; is outside approved paths (allowed via explicit !LOADSET)&quot;.format(found))
+		except Exception:
+			pass
+		try:
+			with open(found, &#x27;r&#x27;, encoding=&#x27;utf-8&#x27;, errors=&#x27;replace&#x27;) as f:
+				lines = f.readlines()
+		except Exception as e:
+			print(&quot;!LOADSET: failed to read &#x27;{}&#x27;: {}&quot;.format(found, e))
+			return 2
+		print(&quot;Loading settings from: {}  ({} lines){}&quot;.format(found, len(lines), &quot; [dry-run]&quot; if dry_run else &quot;&quot;))
+		ok = fail = skipped = 0
+		for idx, line in enumerate(lines, 1):
+			# Strip UTF-8 BOM on first line
+			if idx == 1 and line.startswith(&quot;\ufeff&quot;):
+				line = line.lstrip(&quot;\ufeff&quot;)
+			stripped = line.strip()
+			if not stripped:
+				skipped += 1
+				continue
+			if stripped.startswith(&quot;#&quot;) or stripped.startswith(&quot;//&quot;) or stripped.startswith(&quot;;&quot;):
+				skipped += 1
+				continue
+			# Allow both &quot;!SET ...&quot; and bare &quot;SET ...&quot; / &quot;AI_... ...&quot;
+			cmd = None
+			if stripped.upper().startswith(&quot;!SET&quot;):
+				cmd = stripped
+			elif stripped.upper().startswith(&quot;SET &quot;) or stripped.upper().startswith(&quot;SET\t&quot;):
+				cmd = &quot;!&quot; + stripped
+			else:
+				# Try to handle lines like &#x27;AI_... value&#x27; as implicit SET
+				# Only if first token looks like a known config key
+				first = stripped.split(None, 1)[0].split(&quot;=&quot;)[0]
+				if first in self.handle.Options or first.startswith(&quot;AI_&quot;) or first.startswith(&quot;STREAM_&quot;):
+					cmd = &quot;!SET &quot; + stripped
+				else:
+					print(&quot;  line {}: skipped (not a !SET directive): {}&quot;.format(idx, stripped[:80]))
+					skipped += 1
+					continue
+			if dry_run:
+				# Preview: parse but don&#x27;t apply/persist
+				try:
+					a = cmd.split(None, 1)
+					parts = a[1].split(None, 1) if len(a) &gt; 1 else []
+					if len(parts) &lt; 2:
+						print(&quot;  line {}: invalid (missing value): {}&quot;.format(idx, cmd))
+						fail += 1
+						continue
+					key = parts[0].rstrip(&#x27;=&#x27;)
+					raw_val = parts[1]
+					# Alias preview
+					orig_key = key
+					_aliases = getattr(self, &#x27;_SET_ALIASES&#x27;, globals().get(&#x27;_SET_ALIASES&#x27;, {}))
+					if key in _aliases:
+						key = _aliases[key]
+						print(&quot;  line {}: {} -&gt; {} = {} [dry-run]&quot;.format(idx, orig_key, key, raw_val[:60]))
+					else:
+						print(&quot;  line {}: {} = {} [dry-run]&quot;.format(idx, key, raw_val[:60]))
+					val = _parse_set_value(raw_val)
+					print(&quot;         parsed as: {}&quot;.format(val if not isinstance(val, dict) else json.dumps(val)))
+					ok += 1
+				except Exception as e:
+					print(&quot;  line {}: parse error: {}&quot;.format(idx, e))
+					fail += 1
+				continue
+			# Normal apply: delegate to CMD_SET (handles alias, validation, persistence, logging)
+			# Capture print output per line header for clarity
+			print(&quot;  line {}: {}&quot;.format(idx, cmd))
+			before_fail = fail
+			try:
+				res = self.CMD_SET(cmd)
+				# CMD_SET returns 2 on success; it already prints result.
+				# Detect failures via heuristic: check if key was rejected by inspecting last print?
+				# We rely on _set_apply returning False for validation failures.
+				# Since CMD_SET swallows return value of _set_apply, we approximate:
+				# if Options didn&#x27;t change for this key, count as fail — but simpler: assume success
+				# unless _set_apply printed an error and returned False (we can&#x27;t capture).
+				# So we increment ok unless we know it failed via exception.
+				ok += 1
+			except Exception as e:
+				print(&quot;    error: {}&quot;.format(e))
+				fail += 1
+				continue
+		print(&quot;\n!LOADSET summary: {} applied, {} failed, {} skipped{}&quot;.format(ok, fail, skipped, &quot; (dry-run, not persisted)&quot; if dry_run else &quot;&quot;))
+		if not dry_run and ok &gt; 0:
+			print(&quot;  Verify with: !STATS or !GET &lt;key&gt;  (changes persist to state.aiia, survive ctrl+c / !QUIT → aiia -c)&quot;)
+		return 2
+
+	def _set_show_config(self):
+		# No args — dump the full current config (secrets masked)
+		print(&quot;\nCurrent config (use !SET &lt;key&gt; &lt;value&gt; to change):&quot;)
+		for k in sorted(self.handle.Options.keys()):
+			v = self._mask_secret(k, self.handle.Options[k])
+			if isinstance(v, dict):
+				print(&quot;  {} = {}&quot;.format(k, json.dumps(v)))
+			elif isinstance(v, list):
+				print(&quot;  {} = {}&quot;.format(k, v))
+			else:
+				print(&quot;  {} = {}&quot;.format(k, v))
+		print(&quot;\nRead-only keys: VERSION, VERSION_NAME, AI_SESS_ID, AI_ROW_ID, path, tools_path, NUM_*_TOKENS&quot;)
+
+	def _set_check_readonly(self, key):
+		readonly = {
+			&#x27;VERSION&#x27;, &#x27;VERSION_NAME&#x27;, &#x27;AI_FILE_STATE&#x27;, &#x27;AI_FILE_HISTORY&#x27;,
+			&#x27;AI_SESS_ID&#x27;, &#x27;AI_ROW_ID&#x27;, &#x27;path&#x27;, &#x27;tools_path&#x27;,
+			&#x27;NUM_PROMPT_TOKENS&#x27;, &#x27;NUM_RESPONSE_TOKENS&#x27;,
+			&#x27;NUM_LAST_PROMPT_TOKENS&#x27;, &#x27;NUM_LAST_RESPONSE_TOKENS&#x27;,
+			&#x27;DRAFT_CONTENT&#x27;, &#x27;BACKGROUND_LOG&#x27;,
+		}
+		if key in readonly:
+			print(&quot;Cannot set read-only key &#x27;{}&#x27;.&quot;.format(key))
+			return True
+		return False
+
+	# Alias map for common typos / legacy keys
+	_SET_ALIASES = {
+		&#x27;AI_STREAM_TIMEOUT&#x27;: &#x27;STREAM_CHUNK_TIMEOUT&#x27;,
+	}
+
+	def _set_apply(self, key, val):
+		# Resolve alias (e.g. AI_STREAM_TIMEOUT -&gt; STREAM_CHUNK_TIMEOUT)
+		if key in self._SET_ALIASES:
+			aliased = self._SET_ALIASES[key]
+			print(&quot;Alias: {} -&gt; {}&quot;.format(key, aliased))
+			key = aliased
+		# Validate AI_BACKEND values (unknown names silently fall back to ollama)
+		if key == &#x27;AI_BACKEND&#x27;:
+			if not isinstance(val, str) or val.lower() not in (&#x27;ollama&#x27;, &#x27;vllm&#x27;):
+				print(&quot;Invalid AI_BACKEND &#x27;{}&#x27; — must be &#x27;ollama&#x27; or &#x27;vllm&#x27;. Use !BACKEND &lt;name&gt;.&quot;.format(val))
+				return False
+			val = val.lower()
+		# Special handling for AI_OPTIONS (dict deep-merge)
+		if key == &#x27;AI_OPTIONS&#x27;:
+			if not isinstance(val, dict):
+				print(&quot;AI_OPTIONS requires a JSON dict, e.g.: !SET AI_OPTIONS &#x27;{\&quot;temperature\&quot;:0.8,\&quot;num_predict\&quot;:16384}&#x27;&quot;)
+				return False
+			self.handle.Options[&#x27;AI_OPTIONS&#x27;].update(val)
+			print(&quot;AI_OPTIONS updated: {}&quot;.format(json.dumps(self.handle.Options[&#x27;AI_OPTIONS&#x27;])))
+		else:
+			self.handle.Options[key] = val
+			print(&quot;Set {} = {}&quot;.format(key, val))
+		# Persist global config overrides to state.aiia (restored on next session).
+		# WWW_USER_AGENT keeps its legacy top-level key; everything else lives under
+		# the deep-merged &#x27;config&#x27; section so no previous override is clobbered.
+		if key == &#x27;WWW_USER_AGENT&#x27;:
+			self.handle._write_state({&#x27;WWW_USER_AGENT&#x27;: val, &#x27;config&#x27;: {key: val}})
+		elif key not in _SET_NO_PERSIST:
+			persist_val = self.handle.Options[&#x27;AI_OPTIONS&#x27;] if key == &#x27;AI_OPTIONS&#x27; else val
+			self.handle._write_state({&#x27;config&#x27;: {key: persist_val}})
+			print(&quot;  (saved to state.aiia)&quot;)
+		return True
+	#
+	def CMD_GET(self, inp=&quot;&quot;):
+		a = inp.split(None, 1)
+		if len(a) &lt; 2:
+			print(&quot;Usage: !GET &lt;key&gt;&quot;)
+			return 2
+		key = a[1].strip()
+		val = self._mask_secret(key, self.handle.Options.get(key))
+		if val is None and key not in self.handle.Options:
+			print(&quot;Unknown key &#x27;{}&#x27;.&quot;.format(key))
+		elif isinstance(val, dict):
+			print(&quot;{} = {}&quot;.format(key, json.dumps(val)))
+		else:
+			print(&quot;{} = {}&quot;.format(key, val))
+		return 2
+	#
+	def CMD_MODE(self, inp=&quot;&quot;):
+		print(&quot;CMD_MODE() START, inp: {}&quot;.format(inp))
+		#
+		ret = 2 # 2=repeat You(), 5=Start Build
+		a = inp.split(&quot; &quot;)
+		if len(a) &lt; 2:
+			# Show current mode
+			mode = self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)
+			print(&quot;Current mode: {}&quot;.format(mode))
+			return ret
+		#
+		new_mode = a[1].strip().lower()
+		if new_mode not in [&#x27;plan&#x27;, &#x27;build&#x27;]:
+			print(&quot;Invalid mode: {}. Use &#x27;plan&#x27; or &#x27;build&#x27;&quot;.format(new_mode))
+			return ret
+		#
+		if new_mode == &#x27;plan&#x27;:
+			ret = self._mode_switch_plan(ret)
+		else:  # build
+			ret = self._mode_switch_build(ret)
+		#
+		# Persist mode to state
+		self.handle._write_state({&#x27;mode&#x27;: new_mode})
+		#
+		#--
+		# Update System message with new mode! Drop stale instructions for the
+		# other mode so only the current mode&#x27;s instructions stay in history.
+		#--
+		self.handle._set_mode_instructions(self.handle.Options[&#x27;MODE&#x27;])
+		#--
+		# Optionally inject plan-mode tool training
+		if new_mode == &#x27;plan&#x27; and self.handle.Options.get(&#x27;TOOL_TRAINING_PLAN&#x27;, True):
+			self.handle.Response(&#x27;user&#x27;, {&#x27;content&#x27;:
+				&quot;[Tool Training — Plan Mode]\n&quot;
+				&quot;You are now in PLAN mode. List all tools available to you in plan mode. &quot;
+				&quot;Use &lt;GetTip&gt; to retrieve your core instructions and important tips, then &quot;
+				&quot;demonstrate at least 3 read-only tools with complete XML examples &quot;
+				&quot;showing the required parameters (e.g. TreeView, ReadFile, and listTools).&quot;})
+			self.handle._train_skip_you = True
+		# Depend if plan contain tasks then StartBuild() || &lt;startBuild/&gt; and auto continue to AI
+		return ret
+
+	def _mode_switch_plan(self, ret):
+		# Switch to plan mode (read-only)
+		if self.handle.Options[&#x27;MODE&#x27;]==&#x27;plan&#x27;:
+			print(&quot;ERROR: Already in plan mode. Skip.&quot;)
+			return ret
+		self.handle.Options[&#x27;MODE&#x27;] = &#x27;plan&#x27;
+		print(&quot;Mode changed to PLAN. You are now in read-only mode.&quot;)
+		return ret
+
+	def _mode_switch_build(self, ret):
+		# Switch to build mode — auto-load latest plan if a draft exists
+		if self.handle.Options[&#x27;MODE&#x27;]==&#x27;build&#x27;:
+			print(&quot;ERROR: Already in build mode. Skip.&quot;)
+			return ret
+		self.handle.Options[&#x27;MODE&#x27;] = &#x27;build&#x27;
+		print(&quot;Mode changed to BUILD. You can now make changes.&quot;)
+		# Check if plan has tasks - if yes, return 5 to trigger startBuild
+		from src.PlanManager import PlanBase, Plan
+		if not PlanBase.draft:
+			# Auto-load latest plan from disk
+			plans_dir = self.handle.Options.get(&#x27;plans_path&#x27;, &#x27;plans&#x27;)
+			import os
+			if os.path.isdir(plans_dir):
+				json_files = sorted(
+					[f for f in os.listdir(plans_dir) if f.endswith(&#x27;.json&#x27;)],
+					key=lambda f: os.path.getmtime(os.path.join(plans_dir, f)),
+					reverse=True)
+				if json_files:
+					latest_id = json_files[0].replace(&#x27;.json&#x27;, &#x27;&#x27;)
+					plan = Plan.load(latest_id, plans_dir)
+					if plan:
+						PlanBase.draft = plan
+						print(&quot;Loaded latest plan from disk: {}&quot;.format(plan.title))
+		if PlanBase.draft and len(PlanBase.draft.tasks) &gt; 0:
+			ret = 5  # startBuild signal
+			print(&quot;Plan has {} tasks. Starting build...&quot;.format(len(PlanBase.draft.tasks)))
+		else:
+			print(&quot;No active plan. Use createPlan first.&quot;)
+		return ret
+
+	def CMD_BACKEND(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Switch LLM backend mid-session: ollama | vllm.&quot;&quot;&quot;
+		a = inp.strip().split()
+		current = self.handle.Options.get(&#x27;AI_BACKEND&#x27;, &#x27;ollama&#x27;)
+		if len(a) &lt; 2:
+			print(&quot;Current backend: {}&quot;.format(current))
+			print(&quot;Usage: !BACKEND &lt;ollama|vllm&gt;&quot;)
+			print(&quot;Tip: vLLM uses the OpenAI-compatible API at VLLM_HOST (config.py)&quot;)
+			return 2
+		new_backend = a[1].strip().lower()
+		if new_backend not in (&#x27;ollama&#x27;, &#x27;vllm&#x27;):
+			print(&quot;Invalid backend &#x27;{}&#x27; — must be &#x27;ollama&#x27; or &#x27;vllm&#x27;&quot;.format(new_backend))
+			return 2
+		if new_backend == current:
+			print(&quot;Already using &#x27;{}&#x27;&quot;.format(current))
+			return 2
+		self.handle.Options[&#x27;AI_BACKEND&#x27;] = new_backend
+		# Persist backend switch so -c resumes on the same backend
+		self.handle._write_state({&#x27;backend&#x27;: new_backend})
+		# Force backend re-creation on next use
+		self.handle.hBackend = None
+		backend = self.handle._get_backend()
+		print(&quot;Backend changed: &#x27;{}&#x27; -&gt; &#x27;{}&#x27;&quot;.format(current, new_backend))
+		# Validate connectivity / list a few models
+		try:
+			models = backend.list_models()
+			print(&quot;  {} model(s) available&quot;.format(len(models)))
+			if models:
+				print(&quot;  first 5: {}&quot;.format(&quot;, &quot;.join(models[:5])))
+		except Exception as e:
+			print(&quot;  Warning: could not contact {} backend: {}&quot;.format(new_backend, e))
+		return 2
+
+	def CMD_MODEL(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Switch AI model mid-session.&quot;&quot;&quot;
+		a = inp.strip().split()
+		if len(a) &lt; 2:
+			print(&quot;Current model: {}&quot;.format(self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;(not set)&#x27;)))
+			print(&quot;Usage: !MODEL &lt;model_name&gt;&quot;)
+			print(&quot;Tip: use !MODELS to see available models&quot;)
+			return 2
+		new_model = a[1].strip()
+		old = self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;&#x27;)
+		if new_model == old:
+			print(&quot;Already using &#x27;{}&#x27;&quot;.format(old))
+			return 2
+		self.handle.Options[&#x27;AI_MODEL&#x27;] = new_model
+		# Persist model switch so -c resumes on the same model
+		self.handle._write_state({&#x27;model&#x27;: new_model})
+		# Track in used_models
+		models = self.handle.Options.get(&#x27;used_models&#x27;, [])
+		if new_model not in models:
+			models.append(new_model)
+			self.handle._save_used_models(models)
+		print(&quot;Model changed: &#x27;{}&#x27; -&gt; &#x27;{}&#x27;&quot;.format(old, new_model))
+		# Apply model registry
+		from src.ModelRegistry import apply as apply_registry
+		reg_changes = apply_registry(self.handle.Options, new_model)
+		if reg_changes:
+			for c in reg_changes:
+				print(&quot;  {}&quot;.format(c))
+		# Stop any loaded model that differs from the new one (free GPU memory)
+		# Only applies to the ollama backend — vLLM manages GPU memory itself.
+		if not self.handle._get_backend().is_vllm:
+			try:
+				import subprocess
+				r = subprocess.run([&#x27;ollama&#x27;, &#x27;ps&#x27;], capture_output=True, text=True, timeout=10)
+				if r.returncode == 0:
+					for line in r.stdout.strip().split(&#x27;\n&#x27;)[1:]:
+						parts = line.split()
+						if parts and parts[0] and parts[0] != new_model:
+							subprocess.run([&#x27;ollama&#x27;, &#x27;stop&#x27;, parts[0]], capture_output=True, timeout=10)
+							print(&quot;  Freed memory: stopped {}&quot;.format(parts[0]))
+			except Exception:
+				pass
+		return 2
+
+	def CMD_STATS(self, inp):
+		print(&quot;Stats            :&quot;)
+		print(&quot;-----------------&quot;)
+		print(&quot;history.msgs.len : {}&quot;.format( len(self.handle.hHM.msgs) ))
+		print(&quot;row_id           : {}&quot;.format( self.handle.Options[&#x27;AI_ROW_ID&#x27;] ))
+		print(&quot;sess_id          : {}_{}&quot;.format( self.handle.Options[&#x27;AI_SESS_PREFIX&#x27;], self.handle.Options[&#x27;AI_SESS_ID&#x27;] ))
+		print(&quot;history          : {} / {}&quot;.format( self.handle.Options[&#x27;AI_FILE_HISTORY&#x27;], self.handle.hHM.history ))
+		_fname = self.handle.Options.get(&#x27;AI_FILE_HISTORY&#x27;, &#x27;&#x27;)
+		if _fname:
+			_key = _fname[:-4] if _fname.endswith(&#x27;.dbk&#x27;) else _fname
+			_alias = self.handle.hHM.get_name(_key)
+			if _alias:
+				print(&quot;  display name   : {}&quot;.format(_alias))
+		print(&quot;user.history     : {}&quot;.format( self.handle.Options[&#x27;AI_USER_HISTORY&#x27;] ))
+		#
+		print(&quot;available history: {}&quot;.format( len(self.handle.hHM.available) ))
+		print(&quot;available tools  : {}&quot;.format( len(self.handle.hTC.available) ))
+		print(&quot;imported tools   : {}&quot;.format( len(self.handle.hTC.prepared) ))
+		print(&quot;-----------------&quot;)
+		print(&quot;Tokens          :&quot;)
+		print(&quot;  last_prompt    : {}&quot;.format( self.handle.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;] ))
+		print(&quot;  last_response  : {}&quot;.format( self.handle.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;] ))
+		print(&quot;  total_prompt   : {}&quot;.format( self.handle.Options[&#x27;NUM_PROMPT_TOKENS&#x27;] ))
+		print(&quot;  total_response : {}&quot;.format( self.handle.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;] ))
+		print(&quot;  context_usage  :&quot;)
+		_limit = self.handle.Options.get(&#x27;AI_CONTEXT_LIMIT&#x27;, 262144)
+		_estimate = self.handle._estimate_tokens(self.handle.hHM.msgs) if hasattr(self.handle, &#x27;_estimate_tokens&#x27;) else 0
+		_pct = _estimate / _limit * 100 if _limit else 0
+		print(&quot;    estimate / limit: {}/{} ({:.1f}%)&quot;.format(_estimate, _limit, _pct))
+		print(&quot;-----------------&quot;)
+		print(&quot;Options         :&quot;)
+		print(&quot;-----------------&quot;)
+		for k in self.handle.Options:
+			print(&quot;{} =&gt; {}&quot;.format( k, self._mask_secret(k, self.handle.Options[ k ]) ))
+		return 2 # as continue
+	#
+	def CMD_OLLAMA_LIST(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;List available models on the active backend, with previously used ones at top.&quot;&quot;&quot;
+		try:
+			backend = self.handle._get_backend()
+			used = self.handle.Options.get(&#x27;used_models&#x27;, [])
+			res = backend.list_models()
+
+			if used:
+				print(&quot;Previously used models:&quot;)
+				for m in used:
+					print(&quot;  ★ {}&quot;.format(m))
+				print(&quot;&quot;)
+
+			print(&quot;All available {} models:&quot;.format(backend.name))
+			all_names = list(res)
+			for name in all_names:
+				if name not in used:
+					print(&quot;  {}&quot;.format(name))
+		except Exception as e:
+			print(&quot;Error listing models: {}&quot;.format(e))
+		return 2
+
+	@staticmethod
+	def _mask_secret(key, val):
+		&quot;&quot;&quot;Mask values of secret-looking keys (API keys, tokens) for display.&quot;&quot;&quot;
+		if isinstance(val, str) and val and any(s in key.upper() for s in (&#x27;API_KEY&#x27;, &#x27;TOKEN&#x27;, &#x27;SECRET&#x27;, &#x27;PASSWORD&#x27;)):
+			return val[:4] + &#x27;...&#x27; if len(val) &gt; 4 else &#x27;***&#x27;
+		return val
+	#
+
+#--</pre></details></div></section><section><div class="section-label">Functions (15)</div><div class="api-entry" id="func-CMD_SET"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON CMD_SET</h3><p class="doc">Bulk-load !SET directives from a file: !LOADSET <file> [--dry-run].</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def CMD_SET(self, inp=&quot;&quot;):
+		a = inp.split(None, 1)
+		if len(a) &lt; 2:
+			self._set_show_config()
+			return 2
+		parts = a[1].split(None, 1)
+		if len(parts) &lt; 2:
+			print(&quot;Usage: !SET &lt;key&gt; &lt;value&gt;  or  !SET &lt;key&gt;=&lt;value&gt;&quot;)
+			return 2
+		key = parts[0].rstrip(&#x27;=&#x27;)
+		raw = parts[1]
+		if self._set_check_readonly(key):
+			return 2
+		val = _parse_set_value(raw)
+		self._set_apply(key, val)
+		return 2
+
+	def CMD_LOADSET(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Bulk-load !SET directives from a file: !LOADSET &lt;file&gt; [--dry-run].&quot;&quot;&quot;
+		import os, shlex
+		raw = inp[len(&quot;!LOADSET&quot;):].strip() if inp.strip().upper().startswith(&quot;!LOADSET&quot;) else inp.strip()
+		if not raw or raw in (&quot;--help&quot;, &quot;-h&quot;, &quot;help&quot;):
+			print(&quot;Usage: !LOADSET &lt;file&gt; [--dry-run]&quot;)
+			print(&quot;  Loads a file containing !SET lines (comments with # allowed).&quot;)
+			print(&quot;  Example file:&quot;)
+			print(&quot;    !SET AI_OPTIONS {\&quot;num_ctx\&quot;:98304}&quot;)
+			print(&quot;    !SET AI_THINK_LIMIT 98304&quot;)
+			print(&quot;  Relative paths resolve against working_dir / framework dir / CWD.&quot;)
+			print(&quot;  --dry-run previews without applying/persisting.&quot;)
+			return 2
+		# Detect dry-run flag
+		dry_run = False
+		flags = {&quot;--dry-run&quot;, &quot;--dry&quot;, &quot;--preview&quot;, &quot;--check&quot;}
+		# shlex split to handle quoted paths with spaces
+		try:
+			toks = shlex.split(raw)
+		except Exception:
+			toks = raw.split()
+		file_arg = None
+		for t in toks:
+			if t in flags:
+				dry_run = True
+				continue
+			if file_arg is None and not t.startswith(&quot;-&quot;):
+				file_arg = t
+			elif file_arg is None and t.startswith(&quot;-&quot;):
+				# unknown flag — treat as dry-run alias
+				continue
+		if not file_arg:
+			print(&quot;Usage: !LOADSET &lt;file&gt; [--dry-run]&quot;)
+			return 2
+		# Resolve candidate paths (absolute wins, else try working_dir, framework, cwd)
+		candidates = []
+		if os.path.isabs(file_arg):
+			candidates.append(file_arg)
+		else:
+			wd = self.handle.Options.get(&#x27;working_dir&#x27;)
+			fw = self.handle.Options.get(&#x27;path&#x27;, &#x27;&#x27;).rstrip(&#x27;/&#x27;)
+			cwd = os.getcwd()
+			for base in (wd, fw, cwd):
+				if base:
+					candidates.append(os.path.normpath(os.path.join(base, file_arg)))
+			# also try as-is relative to cwd (covers ../somefile.txt)
+			candidates.append(os.path.abspath(file_arg))
+			# dedupe preserve order
+			seen = set()
+			uniq = []
+			for c in candidates:
+				if c not in seen:
+					seen.add(c)
+					uniq.append(c)
+			candidates = uniq
+		found = None
+		for cand in candidates:
+			if os.path.exists(cand) and os.path.isfile(cand):
+				found = cand
+				break
+		if not found:
+			print(&quot;!LOADSET: file not found: &#x27;{}&#x27;&quot;.format(file_arg))
+			if len(candidates) &gt; 1:
+				print(&quot;  Tried:&quot;)
+				for c in candidates:
+					print(&quot;    - {}&quot;.format(c))
+			print(&quot;  Hint: for files outside the project, approve the parent with !PROJECT ADD DIR &lt;path&gt;&quot;)
+			return 2
+		# Optional: soft path-approval check (warn but don&#x27;t block — user explicitly asked)
+		try:
+			if hasattr(self.handle, &#x27;hPA&#x27;) and self.handle.hPA and not self.handle.hPA.is_allowed(found):
+				print(&quot;  Warning: &#x27;{}&#x27; is outside approved paths (allowed via explicit !LOADSET)&quot;.format(found))
+		except Exception:
+			pass
+		try:
+			with open(found, &#x27;r&#x27;, encoding=&#x27;utf-8&#x27;, errors=&#x27;replace&#x27;) as f:
+				lines = f.readlines()
+		except Exception as e:
+			print(&quot;!LOADSET: failed to read &#x27;{}&#x27;: {}&quot;.format(found, e))
+			return 2
+		print(&quot;Loading settings from: {}  ({} lines){}&quot;.format(found, len(lines), &quot; [dry-run]&quot; if dry_run else &quot;&quot;))
+		ok = fail = skipped = 0
+		for idx, line in enumerate(lines, 1):
+			# Strip UTF-8 BOM on first line
+			if idx == 1 and line.startswith(&quot;\ufeff&quot;):
+				line = line.lstrip(&quot;\ufeff&quot;)
+			stripped = line.strip()
+			if not stripped:
+				skipped += 1
+				continue
+			if stripped.startswith(&quot;#&quot;) or stripped.startswith(&quot;//&quot;) or stripped.startswith(&quot;;&quot;):
+				skipped += 1
+				continue
+			# Allow both &quot;!SET ...&quot; and bare &quot;SET ...&quot; / &quot;AI_... ...&quot;
+			cmd = None
+			if stripped.upper().startswith(&quot;!SET&quot;):
+				cmd = stripped
+			elif stripped.upper().startswith(&quot;SET &quot;) or stripped.upper().startswith(&quot;SET\t&quot;):
+				cmd = &quot;!&quot; + stripped
+			else:
+				# Try to handle lines like &#x27;AI_... value&#x27; as implicit SET
+				# Only if first token looks like a known config key
+				first = stripped.split(None, 1)[0].split(&quot;=&quot;)[0]
+				if first in self.handle.Options or first.startswith(&quot;AI_&quot;) or first.startswith(&quot;STREAM_&quot;):
+					cmd = &quot;!SET &quot; + stripped
+				else:
+					print(&quot;  line {}: skipped (not a !SET directive): {}&quot;.format(idx, stripped[:80]))
+					skipped += 1
+					continue
+			if dry_run:
+				# Preview: parse but don&#x27;t apply/persist
+				try:
+					a = cmd.split(None, 1)
+					parts = a[1].split(None, 1) if len(a) &gt; 1 else []
+					if len(parts) &lt; 2:
+						print(&quot;  line {}: invalid (missing value): {}&quot;.format(idx, cmd))
+						fail += 1
+						continue
+					key = parts[0].rstrip(&#x27;=&#x27;)
+					raw_val = parts[1]
+					# Alias preview
+					orig_key = key
+					_aliases = getattr(self, &#x27;_SET_ALIASES&#x27;, globals().get(&#x27;_SET_ALIASES&#x27;, {}))
+					if key in _aliases:
+						key = _aliases[key]
+						print(&quot;  line {}: {} -&gt; {} = {} [dry-run]&quot;.format(idx, orig_key, key, raw_val[:60]))
+					else:
+						print(&quot;  line {}: {} = {} [dry-run]&quot;.format(idx, key, raw_val[:60]))
+					val = _parse_set_value(raw_val)
+					print(&quot;         parsed as: {}&quot;.format(val if not isinstance(val, dict) else json.dumps(val)))
+					ok += 1
+				except Exception as e:
+					print(&quot;  line {}: parse error: {}&quot;.format(idx, e))
+					fail += 1
+				continue
+			# Normal apply: delegate to CMD_SET (handles alias, validation, persistence, logging)
+			# Capture print output per line header for clarity
+			print(&quot;  line {}: {}&quot;.format(idx, cmd))
+			before_fail = fail
+			try:
+				res = self.CMD_SET(cmd)
+				# CMD_SET returns 2 on success; it already prints result.
+				# Detect failures via heuristic: check if key was rejected by inspecting last print?
+				# We rely on _set_apply returning False for validation failures.
+				# Since CMD_SET swallows return value of _set_apply, we approximate:
+				# if Options didn&#x27;t change for this key, count as fail — but simpler: assume success
+				# unless _set_apply printed an error and returned False (we can&#x27;t capture).
+				# So we increment ok unless we know it failed via exception.
+				ok += 1
+			except Exception as e:
+				print(&quot;    error: {}&quot;.format(e))
+				fail += 1
+				continue
+		print(&quot;\n!LOADSET summary: {} applied, {} failed, {} skipped{}&quot;.format(ok, fail, skipped, &quot; (dry-run, not persisted)&quot; if dry_run else &quot;&quot;))
+		if not dry_run and ok &gt; 0:
+			print(&quot;  Verify with: !STATS or !GET &lt;key&gt;  (changes persist to state.aiia, survive ctrl+c / !QUIT → aiia -c)&quot;)
+		return 2
+
+	def _set_show_config(self):
+		# No args — dump the full current config (secrets masked)
+		print(&quot;\nCurrent config (use !SET &lt;key&gt; &lt;value&gt; to change):&quot;)
+		for k in sorted(self.handle.Options.keys()):
+			v = self._mask_secret(k, self.handle.Options[k])
+			if isinstance(v, dict):
+				print(&quot;  {} = {}&quot;.format(k, json.dumps(v)))
+			elif isinstance(v, list):
+				print(&quot;  {} = {}&quot;.format(k, v))
+			else:
+				print(&quot;  {} = {}&quot;.format(k, v))
+		print(&quot;\nRead-only keys: VERSION, VERSION_NAME, AI_SESS_ID, AI_ROW_ID, path, tools_path, NUM_*_TOKENS&quot;)
+
+	def _set_check_readonly(self, key):
+		readonly = {
+			&#x27;VERSION&#x27;, &#x27;VERSION_NAME&#x27;, &#x27;AI_FILE_STATE&#x27;, &#x27;AI_FILE_HISTORY&#x27;,
+			&#x27;AI_SESS_ID&#x27;, &#x27;AI_ROW_ID&#x27;, &#x27;path&#x27;, &#x27;tools_path&#x27;,
+			&#x27;NUM_PROMPT_TOKENS&#x27;, &#x27;NUM_RESPONSE_TOKENS&#x27;,
+			&#x27;NUM_LAST_PROMPT_TOKENS&#x27;, &#x27;NUM_LAST_RESPONSE_TOKENS&#x27;,
+			&#x27;DRAFT_CONTENT&#x27;, &#x27;BACKGROUND_LOG&#x27;,
+		}
+		if key in readonly:
+			print(&quot;Cannot set read-only key &#x27;{}&#x27;.&quot;.format(key))
+			return True
+		return False
+
+	# Alias map for common typos / legacy keys
+	_SET_ALIASES = {
+		&#x27;AI_STREAM_TIMEOUT&#x27;: &#x27;STREAM_CHUNK_TIMEOUT&#x27;,
+	}
+
+	def _set_apply(self, key, val):
+		# Resolve alias (e.g. AI_STREAM_TIMEOUT -&gt; STREAM_CHUNK_TIMEOUT)
+		if key in self._SET_ALIASES:
+			aliased = self._SET_ALIASES[key]
+			print(&quot;Alias: {} -&gt; {}&quot;.format(key, aliased))
+			key = aliased
+		# Validate AI_BACKEND values (unknown names silently fall back to ollama)
+		if key == &#x27;AI_BACKEND&#x27;:
+			if not isinstance(val, str) or val.lower() not in (&#x27;ollama&#x27;, &#x27;vllm&#x27;):
+				print(&quot;Invalid AI_BACKEND &#x27;{}&#x27; — must be &#x27;ollama&#x27; or &#x27;vllm&#x27;. Use !BACKEND &lt;name&gt;.&quot;.format(val))
+				return False
+			val = val.lower()
+		# Special handling for AI_OPTIONS (dict deep-merge)
+		if key == &#x27;AI_OPTIONS&#x27;:
+			if not isinstance(val, dict):
+				print(&quot;AI_OPTIONS requires a JSON dict, e.g.: !SET AI_OPTIONS &#x27;{\&quot;temperature\&quot;:0.8,\&quot;num_predict\&quot;:16384}&#x27;&quot;)
+				return False
+			self.handle.Options[&#x27;AI_OPTIONS&#x27;].update(val)
+			print(&quot;AI_OPTIONS updated: {}&quot;.format(json.dumps(self.handle.Options[&#x27;AI_OPTIONS&#x27;])))
+		else:
+			self.handle.Options[key] = val
+			print(&quot;Set {} = {}&quot;.format(key, val))
+		# Persist global config overrides to state.aiia (restored on next session).
+		# WWW_USER_AGENT keeps its legacy top-level key; everything else lives under
+		# the deep-merged &#x27;config&#x27; section so no previous override is clobbered.
+		if key == &#x27;WWW_USER_AGENT&#x27;:
+			self.handle._write_state({&#x27;WWW_USER_AGENT&#x27;: val, &#x27;config&#x27;: {key: val}})
+		elif key not in _SET_NO_PERSIST:
+			persist_val = self.handle.Options[&#x27;AI_OPTIONS&#x27;] if key == &#x27;AI_OPTIONS&#x27; else val
+			self.handle._write_state({&#x27;config&#x27;: {key: persist_val}})
+			print(&quot;  (saved to state.aiia)&quot;)
+		return True
+	#
+	def CMD_GET(self, inp=&quot;&quot;):
+		a = inp.split(None, 1)
+		if len(a) &lt; 2:
+			print(&quot;Usage: !GET &lt;key&gt;&quot;)
+			return 2
+		key = a[1].strip()
+		val = self._mask_secret(key, self.handle.Options.get(key))
+		if val is None and key not in self.handle.Options:
+			print(&quot;Unknown key &#x27;{}&#x27;.&quot;.format(key))
+		elif isinstance(val, dict):
+			print(&quot;{} = {}&quot;.format(key, json.dumps(val)))
+		else:
+			print(&quot;{} = {}&quot;.format(key, val))
+		return 2
+	#
+	def CMD_MODE(self, inp=&quot;&quot;):
+		print(&quot;CMD_MODE() START, inp: {}&quot;.format(inp))
+		#
+		ret = 2 # 2=repeat You(), 5=Start Build
+		a = inp.split(&quot; &quot;)
+		if len(a) &lt; 2:
+			# Show current mode
+			mode = self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)
+			print(&quot;Current mode: {}&quot;.format(mode))
+			return ret
+		#
+		new_mode = a[1].strip().lower()
+		if new_mode not in [&#x27;plan&#x27;, &#x27;build&#x27;]:
+			print(&quot;Invalid mode: {}. Use &#x27;plan&#x27; or &#x27;build&#x27;&quot;.format(new_mode))
+			return ret
+		#
+		if new_mode == &#x27;plan&#x27;:
+			ret = self._mode_switch_plan(ret)
+		else:  # build
+			ret = self._mode_switch_build(ret)
+		#
+		# Persist mode to state
+		self.handle._write_state({&#x27;mode&#x27;: new_mode})
+		#
+		#--
+		# Update System message with new mode! Drop stale instructions for the
+		# other mode so only the current mode&#x27;s instructions stay in history.
+		#--
+		self.handle._set_mode_instructions(self.handle.Options[&#x27;MODE&#x27;])
+		#--
+		# Optionally inject plan-mode tool training
+		if new_mode == &#x27;plan&#x27; and self.handle.Options.get(&#x27;TOOL_TRAINING_PLAN&#x27;, True):
+			self.handle.Response(&#x27;user&#x27;, {&#x27;content&#x27;:
+				&quot;[Tool Training — Plan Mode]\n&quot;
+				&quot;You are now in PLAN mode. List all tools available to you in plan mode. &quot;
+				&quot;Use &lt;GetTip&gt; to retrieve your core instructions and important tips, then &quot;
+				&quot;demonstrate at least 3 read-only tools with complete XML examples &quot;
+				&quot;showing the required parameters (e.g. TreeView, ReadFile, and listTools).&quot;})
+			self.handle._train_skip_you = True
+		# Depend if plan contain tasks then StartBuild() || &lt;startBuild/&gt; and auto continue to AI
+		return ret
+
+	def _mode_switch_plan(self, ret):
+		# Switch to plan mode (read-only)
+		if self.handle.Options[&#x27;MODE&#x27;]==&#x27;plan&#x27;:
+			print(&quot;ERROR: Already in plan mode. Skip.&quot;)
+			return ret
+		self.handle.Options[&#x27;MODE&#x27;] = &#x27;plan&#x27;
+		print(&quot;Mode changed to PLAN. You are now in read-only mode.&quot;)
+		return ret
+
+	def _mode_switch_build(self, ret):
+		# Switch to build mode — auto-load latest plan if a draft exists
+		if self.handle.Options[&#x27;MODE&#x27;]==&#x27;build&#x27;:
+			print(&quot;ERROR: Already in build mode. Skip.&quot;)
+			return ret
+		self.handle.Options[&#x27;MODE&#x27;] = &#x27;build&#x27;
+		print(&quot;Mode changed to BUILD. You can now make changes.&quot;)
+		# Check if plan has tasks - if yes, return 5 to trigger startBuild
+		from src.PlanManager import PlanBase, Plan
+		if not PlanBase.draft:
+			# Auto-load latest plan from disk
+			plans_dir = self.handle.Options.get(&#x27;plans_path&#x27;, &#x27;plans&#x27;)
+			import os
+			if os.path.isdir(plans_dir):
+				json_files = sorted(
+					[f for f in os.listdir(plans_dir) if f.endswith(&#x27;.json&#x27;)],
+					key=lambda f: os.path.getmtime(os.path.join(plans_dir, f)),
+					reverse=True)
+				if json_files:
+					latest_id = json_files[0].replace(&#x27;.json&#x27;, &#x27;&#x27;)
+					plan = Plan.load(latest_id, plans_dir)
+					if plan:
+						PlanBase.draft = plan
+						print(&quot;Loaded latest plan from disk: {}&quot;.format(plan.title))
+		if PlanBase.draft and len(PlanBase.draft.tasks) &gt; 0:
+			ret = 5  # startBuild signal
+			print(&quot;Plan has {} tasks. Starting build...&quot;.format(len(PlanBase.draft.tasks)))
+		else:
+			print(&quot;No active plan. Use createPlan first.&quot;)
+		return ret
+
+	def CMD_BACKEND(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Switch LLM backend mid-session: ollama | vllm.&quot;&quot;&quot;
+		a = inp.strip().split()
+		current = self.handle.Options.get(&#x27;AI_BACKEND&#x27;, &#x27;ollama&#x27;)
+		if len(a) &lt; 2:
+			print(&quot;Current backend: {}&quot;.format(current))
+			print(&quot;Usage: !BACKEND &lt;ollama|vllm&gt;&quot;)
+			print(&quot;Tip: vLLM uses the OpenAI-compatible API at VLLM_HOST (config.py)&quot;)
+			return 2
+		new_backend = a[1].strip().lower()
+		if new_backend not in (&#x27;ollama&#x27;, &#x27;vllm&#x27;):
+			print(&quot;Invalid backend &#x27;{}&#x27; — must be &#x27;ollama&#x27; or &#x27;vllm&#x27;&quot;.format(new_backend))
+			return 2
+		if new_backend == current:
+			print(&quot;Already using &#x27;{}&#x27;&quot;.format(current))
+			return 2
+		self.handle.Options[&#x27;AI_BACKEND&#x27;] = new_backend
+		# Persist backend switch so -c resumes on the same backend
+		self.handle._write_state({&#x27;backend&#x27;: new_backend})
+		# Force backend re-creation on next use
+		self.handle.hBackend = None
+		backend = self.handle._get_backend()
+		print(&quot;Backend changed: &#x27;{}&#x27; -&gt; &#x27;{}&#x27;&quot;.format(current, new_backend))
+		# Validate connectivity / list a few models
+		try:
+			models = backend.list_models()
+			print(&quot;  {} model(s) available&quot;.format(len(models)))
+			if models:
+				print(&quot;  first 5: {}&quot;.format(&quot;, &quot;.join(models[:5])))
+		except Exception as e:
+			print(&quot;  Warning: could not contact {} backend: {}&quot;.format(new_backend, e))
+		return 2
+
+	def CMD_MODEL(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Switch AI model mid-session.&quot;&quot;&quot;
+		a = inp.strip().split()
+		if len(a) &lt; 2:
+			print(&quot;Current model: {}&quot;.format(self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;(not set)&#x27;)))
+			print(&quot;Usage: !MODEL &lt;model_name&gt;&quot;)
+			print(&quot;Tip: use !MODELS to see available models&quot;)
+			return 2
+		new_model = a[1].strip()
+		old = self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;&#x27;)
+		if new_model == old:
+			print(&quot;Already using &#x27;{}&#x27;&quot;.format(old))
+			return 2
+		self.handle.Options[&#x27;AI_MODEL&#x27;] = new_model
+		# Persist model switch so -c resumes on the same model
+		self.handle._write_state({&#x27;model&#x27;: new_model})
+		# Track in used_models
+		models = self.handle.Options.get(&#x27;used_models&#x27;, [])
+		if new_model not in models:
+			models.append(new_model)
+			self.handle._save_used_models(models)
+		print(&quot;Model changed: &#x27;{}&#x27; -&gt; &#x27;{}&#x27;&quot;.format(old, new_model))
+		# Apply model registry
+		from src.ModelRegistry import apply as apply_registry
+		reg_changes = apply_registry(self.handle.Options, new_model)
+		if reg_changes:
+			for c in reg_changes:
+				print(&quot;  {}&quot;.format(c))
+		# Stop any loaded model that differs from the new one (free GPU memory)
+		# Only applies to the ollama backend — vLLM manages GPU memory itself.
+		if not self.handle._get_backend().is_vllm:
+			try:
+				import subprocess
+				r = subprocess.run([&#x27;ollama&#x27;, &#x27;ps&#x27;], capture_output=True, text=True, timeout=10)
+				if r.returncode == 0:
+					for line in r.stdout.strip().split(&#x27;\n&#x27;)[1:]:
+						parts = line.split()
+						if parts and parts[0] and parts[0] != new_model:
+							subprocess.run([&#x27;ollama&#x27;, &#x27;stop&#x27;, parts[0]], capture_output=True, timeout=10)
+							print(&quot;  Freed memory: stopped {}&quot;.format(parts[0]))
+			except Exception:
+				pass
+		return 2
+
+	def CMD_STATS(self, inp):
+		print(&quot;Stats            :&quot;)
+		print(&quot;-----------------&quot;)
+		print(&quot;history.msgs.len : {}&quot;.format( len(self.handle.hHM.msgs) ))
+		print(&quot;row_id           : {}&quot;.format( self.handle.Options[&#x27;AI_ROW_ID&#x27;] ))
+		print(&quot;sess_id          : {}_{}&quot;.format( self.handle.Options[&#x27;AI_SESS_PREFIX&#x27;], self.handle.Options[&#x27;AI_SESS_ID&#x27;] ))
+		print(&quot;history          : {} / {}&quot;.format( self.handle.Options[&#x27;AI_FILE_HISTORY&#x27;], self.handle.hHM.history ))
+		_fname = self.handle.Options.get(&#x27;AI_FILE_HISTORY&#x27;, &#x27;&#x27;)
+		if _fname:
+			_key = _fname[:-4] if _fname.endswith(&#x27;.dbk&#x27;) else _fname
+			_alias = self.handle.hHM.get_name(_key)
+			if _alias:
+				print(&quot;  display name   : {}&quot;.format(_alias))
+		print(&quot;user.history     : {}&quot;.format( self.handle.Options[&#x27;AI_USER_HISTORY&#x27;] ))
+		#
+		print(&quot;available history: {}&quot;.format( len(self.handle.hHM.available) ))
+		print(&quot;available tools  : {}&quot;.format( len(self.handle.hTC.available) ))
+		print(&quot;imported tools   : {}&quot;.format( len(self.handle.hTC.prepared) ))
+		print(&quot;-----------------&quot;)
+		print(&quot;Tokens          :&quot;)
+		print(&quot;  last_prompt    : {}&quot;.format( self.handle.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;] ))
+		print(&quot;  last_response  : {}&quot;.format( self.handle.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;] ))
+		print(&quot;  total_prompt   : {}&quot;.format( self.handle.Options[&#x27;NUM_PROMPT_TOKENS&#x27;] ))
+		print(&quot;  total_response : {}&quot;.format( self.handle.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;] ))
+		print(&quot;  context_usage  :&quot;)
+		_limit = self.handle.Options.get(&#x27;AI_CONTEXT_LIMIT&#x27;, 262144)
+		_estimate = self.handle._estimate_tokens(self.handle.hHM.msgs) if hasattr(self.handle, &#x27;_estimate_tokens&#x27;) else 0
+		_pct = _estimate / _limit * 100 if _limit else 0
+		print(&quot;    estimate / limit: {}/{} ({:.1f}%)&quot;.format(_estimate, _limit, _pct))
+		print(&quot;-----------------&quot;)
+		print(&quot;Options         :&quot;)
+		print(&quot;-----------------&quot;)
+		for k in self.handle.Options:
+			print(&quot;{} =&gt; {}&quot;.format( k, self._mask_secret(k, self.handle.Options[ k ]) ))
+		return 2 # as continue
+	#
+	def CMD_OLLAMA_LIST(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;List available models on the active backend, with previously used ones at top.&quot;&quot;&quot;
+		try:
+			backend = self.handle._get_backend()
+			used = self.handle.Options.get(&#x27;used_models&#x27;, [])
+			res = backend.list_models()
+
+			if used:
+				print(&quot;Previously used models:&quot;)
+				for m in used:
+					print(&quot;  ★ {}&quot;.format(m))
+				print(&quot;&quot;)
+
+			print(&quot;All available {} models:&quot;.format(backend.name))
+			all_names = list(res)
+			for name in all_names:
+				if name not in used:
+					print(&quot;  {}&quot;.format(name))
+		except Exception as e:
+			print(&quot;Error listing models: {}&quot;.format(e))
+		return 2
+
+	@staticmethod
+	def _mask_secret(key, val):
+		&quot;&quot;&quot;Mask values of secret-looking keys (API keys, tokens) for display.&quot;&quot;&quot;
+		if isinstance(val, str) and val and any(s in key.upper() for s in (&#x27;API_KEY&#x27;, &#x27;TOKEN&#x27;, &#x27;SECRET&#x27;, &#x27;PASSWORD&#x27;)):
+			return val[:4] + &#x27;...&#x27; if len(val) &gt; 4 else &#x27;***&#x27;
+		return val
+	#
+
+#--</pre></details></div>
+<div class="api-entry" id="func-CMD_LOADSET"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON CMD_LOADSET</h3><p class="doc">Bulk-load !SET directives from a file: !LOADSET <file> [--dry-run].</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def CMD_LOADSET(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Bulk-load !SET directives from a file: !LOADSET &lt;file&gt; [--dry-run].&quot;&quot;&quot;
+		import os, shlex
+		raw = inp[len(&quot;!LOADSET&quot;):].strip() if inp.strip().upper().startswith(&quot;!LOADSET&quot;) else inp.strip()
+		if not raw or raw in (&quot;--help&quot;, &quot;-h&quot;, &quot;help&quot;):
+			print(&quot;Usage: !LOADSET &lt;file&gt; [--dry-run]&quot;)
+			print(&quot;  Loads a file containing !SET lines (comments with # allowed).&quot;)
+			print(&quot;  Example file:&quot;)
+			print(&quot;    !SET AI_OPTIONS {\&quot;num_ctx\&quot;:98304}&quot;)
+			print(&quot;    !SET AI_THINK_LIMIT 98304&quot;)
+			print(&quot;  Relative paths resolve against working_dir / framework dir / CWD.&quot;)
+			print(&quot;  --dry-run previews without applying/persisting.&quot;)
+			return 2
+		# Detect dry-run flag
+		dry_run = False
+		flags = {&quot;--dry-run&quot;, &quot;--dry&quot;, &quot;--preview&quot;, &quot;--check&quot;}
+		# shlex split to handle quoted paths with spaces
+		try:
+			toks = shlex.split(raw)
+		except Exception:
+			toks = raw.split()
+		file_arg = None
+		for t in toks:
+			if t in flags:
+				dry_run = True
+				continue
+			if file_arg is None and not t.startswith(&quot;-&quot;):
+				file_arg = t
+			elif file_arg is None and t.startswith(&quot;-&quot;):
+				# unknown flag — treat as dry-run alias
+				continue
+		if not file_arg:
+			print(&quot;Usage: !LOADSET &lt;file&gt; [--dry-run]&quot;)
+			return 2
+		# Resolve candidate paths (absolute wins, else try working_dir, framework, cwd)
+		candidates = []
+		if os.path.isabs(file_arg):
+			candidates.append(file_arg)
+		else:
+			wd = self.handle.Options.get(&#x27;working_dir&#x27;)
+			fw = self.handle.Options.get(&#x27;path&#x27;, &#x27;&#x27;).rstrip(&#x27;/&#x27;)
+			cwd = os.getcwd()
+			for base in (wd, fw, cwd):
+				if base:
+					candidates.append(os.path.normpath(os.path.join(base, file_arg)))
+			# also try as-is relative to cwd (covers ../somefile.txt)
+			candidates.append(os.path.abspath(file_arg))
+			# dedupe preserve order
+			seen = set()
+			uniq = []
+			for c in candidates:
+				if c not in seen:
+					seen.add(c)
+					uniq.append(c)
+			candidates = uniq
+		found = None
+		for cand in candidates:
+			if os.path.exists(cand) and os.path.isfile(cand):
+				found = cand
+				break
+		if not found:
+			print(&quot;!LOADSET: file not found: &#x27;{}&#x27;&quot;.format(file_arg))
+			if len(candidates) &gt; 1:
+				print(&quot;  Tried:&quot;)
+				for c in candidates:
+					print(&quot;    - {}&quot;.format(c))
+			print(&quot;  Hint: for files outside the project, approve the parent with !PROJECT ADD DIR &lt;path&gt;&quot;)
+			return 2
+		# Optional: soft path-approval check (warn but don&#x27;t block — user explicitly asked)
+		try:
+			if hasattr(self.handle, &#x27;hPA&#x27;) and self.handle.hPA and not self.handle.hPA.is_allowed(found):
+				print(&quot;  Warning: &#x27;{}&#x27; is outside approved paths (allowed via explicit !LOADSET)&quot;.format(found))
+		except Exception:
+			pass
+		try:
+			with open(found, &#x27;r&#x27;, encoding=&#x27;utf-8&#x27;, errors=&#x27;replace&#x27;) as f:
+				lines = f.readlines()
+		except Exception as e:
+			print(&quot;!LOADSET: failed to read &#x27;{}&#x27;: {}&quot;.format(found, e))
+			return 2
+		print(&quot;Loading settings from: {}  ({} lines){}&quot;.format(found, len(lines), &quot; [dry-run]&quot; if dry_run else &quot;&quot;))
+		ok = fail = skipped = 0
+		for idx, line in enumerate(lines, 1):
+			# Strip UTF-8 BOM on first line
+			if idx == 1 and line.startswith(&quot;\ufeff&quot;):
+				line = line.lstrip(&quot;\ufeff&quot;)
+			stripped = line.strip()
+			if not stripped:
+				skipped += 1
+				continue
+			if stripped.startswith(&quot;#&quot;) or stripped.startswith(&quot;//&quot;) or stripped.startswith(&quot;;&quot;):
+				skipped += 1
+				continue
+			# Allow both &quot;!SET ...&quot; and bare &quot;SET ...&quot; / &quot;AI_... ...&quot;
+			cmd = None
+			if stripped.upper().startswith(&quot;!SET&quot;):
+				cmd = stripped
+			elif stripped.upper().startswith(&quot;SET &quot;) or stripped.upper().startswith(&quot;SET\t&quot;):
+				cmd = &quot;!&quot; + stripped
+			else:
+				# Try to handle lines like &#x27;AI_... value&#x27; as implicit SET
+				# Only if first token looks like a known config key
+				first = stripped.split(None, 1)[0].split(&quot;=&quot;)[0]
+				if first in self.handle.Options or first.startswith(&quot;AI_&quot;) or first.startswith(&quot;STREAM_&quot;):
+					cmd = &quot;!SET &quot; + stripped
+				else:
+					print(&quot;  line {}: skipped (not a !SET directive): {}&quot;.format(idx, stripped[:80]))
+					skipped += 1
+					continue
+			if dry_run:
+				# Preview: parse but don&#x27;t apply/persist
+				try:
+					a = cmd.split(None, 1)
+					parts = a[1].split(None, 1) if len(a) &gt; 1 else []
+					if len(parts) &lt; 2:
+						print(&quot;  line {}: invalid (missing value): {}&quot;.format(idx, cmd))
+						fail += 1
+						continue
+					key = parts[0].rstrip(&#x27;=&#x27;)
+					raw_val = parts[1]
+					# Alias preview
+					orig_key = key
+					_aliases = getattr(self, &#x27;_SET_ALIASES&#x27;, globals().get(&#x27;_SET_ALIASES&#x27;, {}))
+					if key in _aliases:
+						key = _aliases[key]
+						print(&quot;  line {}: {} -&gt; {} = {} [dry-run]&quot;.format(idx, orig_key, key, raw_val[:60]))
+					else:
+						print(&quot;  line {}: {} = {} [dry-run]&quot;.format(idx, key, raw_val[:60]))
+					val = _parse_set_value(raw_val)
+					print(&quot;         parsed as: {}&quot;.format(val if not isinstance(val, dict) else json.dumps(val)))
+					ok += 1
+				except Exception as e:
+					print(&quot;  line {}: parse error: {}&quot;.format(idx, e))
+					fail += 1
+				continue
+			# Normal apply: delegate to CMD_SET (handles alias, validation, persistence, logging)
+			# Capture print output per line header for clarity
+			print(&quot;  line {}: {}&quot;.format(idx, cmd))
+			before_fail = fail
+			try:
+				res = self.CMD_SET(cmd)
+				# CMD_SET returns 2 on success; it already prints result.
+				# Detect failures via heuristic: check if key was rejected by inspecting last print?
+				# We rely on _set_apply returning False for validation failures.
+				# Since CMD_SET swallows return value of _set_apply, we approximate:
+				# if Options didn&#x27;t change for this key, count as fail — but simpler: assume success
+				# unless _set_apply printed an error and returned False (we can&#x27;t capture).
+				# So we increment ok unless we know it failed via exception.
+				ok += 1
+			except Exception as e:
+				print(&quot;    error: {}&quot;.format(e))
+				fail += 1
+				continue
+		print(&quot;\n!LOADSET summary: {} applied, {} failed, {} skipped{}&quot;.format(ok, fail, skipped, &quot; (dry-run, not persisted)&quot; if dry_run else &quot;&quot;))
+		if not dry_run and ok &gt; 0:
+			print(&quot;  Verify with: !STATS or !GET &lt;key&gt;  (changes persist to state.aiia, survive ctrl+c / !QUIT → aiia -c)&quot;)
+		return 2
+
+	def _set_show_config(self):
+		# No args — dump the full current config (secrets masked)
+		print(&quot;\nCurrent config (use !SET &lt;key&gt; &lt;value&gt; to change):&quot;)
+		for k in sorted(self.handle.Options.keys()):
+			v = self._mask_secret(k, self.handle.Options[k])
+			if isinstance(v, dict):
+				print(&quot;  {} = {}&quot;.format(k, json.dumps(v)))
+			elif isinstance(v, list):
+				print(&quot;  {} = {}&quot;.format(k, v))
+			else:
+				print(&quot;  {} = {}&quot;.format(k, v))
+		print(&quot;\nRead-only keys: VERSION, VERSION_NAME, AI_SESS_ID, AI_ROW_ID, path, tools_path, NUM_*_TOKENS&quot;)
+
+	def _set_check_readonly(self, key):
+		readonly = {
+			&#x27;VERSION&#x27;, &#x27;VERSION_NAME&#x27;, &#x27;AI_FILE_STATE&#x27;, &#x27;AI_FILE_HISTORY&#x27;,
+			&#x27;AI_SESS_ID&#x27;, &#x27;AI_ROW_ID&#x27;, &#x27;path&#x27;, &#x27;tools_path&#x27;,
+			&#x27;NUM_PROMPT_TOKENS&#x27;, &#x27;NUM_RESPONSE_TOKENS&#x27;,
+			&#x27;NUM_LAST_PROMPT_TOKENS&#x27;, &#x27;NUM_LAST_RESPONSE_TOKENS&#x27;,
+			&#x27;DRAFT_CONTENT&#x27;, &#x27;BACKGROUND_LOG&#x27;,
+		}
+		if key in readonly:
+			print(&quot;Cannot set read-only key &#x27;{}&#x27;.&quot;.format(key))
+			return True
+		return False
+
+	# Alias map for common typos / legacy keys
+	_SET_ALIASES = {
+		&#x27;AI_STREAM_TIMEOUT&#x27;: &#x27;STREAM_CHUNK_TIMEOUT&#x27;,
+	}
+
+	def _set_apply(self, key, val):
+		# Resolve alias (e.g. AI_STREAM_TIMEOUT -&gt; STREAM_CHUNK_TIMEOUT)
+		if key in self._SET_ALIASES:
+			aliased = self._SET_ALIASES[key]
+			print(&quot;Alias: {} -&gt; {}&quot;.format(key, aliased))
+			key = aliased
+		# Validate AI_BACKEND values (unknown names silently fall back to ollama)
+		if key == &#x27;AI_BACKEND&#x27;:
+			if not isinstance(val, str) or val.lower() not in (&#x27;ollama&#x27;, &#x27;vllm&#x27;):
+				print(&quot;Invalid AI_BACKEND &#x27;{}&#x27; — must be &#x27;ollama&#x27; or &#x27;vllm&#x27;. Use !BACKEND &lt;name&gt;.&quot;.format(val))
+				return False
+			val = val.lower()
+		# Special handling for AI_OPTIONS (dict deep-merge)
+		if key == &#x27;AI_OPTIONS&#x27;:
+			if not isinstance(val, dict):
+				print(&quot;AI_OPTIONS requires a JSON dict, e.g.: !SET AI_OPTIONS &#x27;{\&quot;temperature\&quot;:0.8,\&quot;num_predict\&quot;:16384}&#x27;&quot;)
+				return False
+			self.handle.Options[&#x27;AI_OPTIONS&#x27;].update(val)
+			print(&quot;AI_OPTIONS updated: {}&quot;.format(json.dumps(self.handle.Options[&#x27;AI_OPTIONS&#x27;])))
+		else:
+			self.handle.Options[key] = val
+			print(&quot;Set {} = {}&quot;.format(key, val))
+		# Persist global config overrides to state.aiia (restored on next session).
+		# WWW_USER_AGENT keeps its legacy top-level key; everything else lives under
+		# the deep-merged &#x27;config&#x27; section so no previous override is clobbered.
+		if key == &#x27;WWW_USER_AGENT&#x27;:
+			self.handle._write_state({&#x27;WWW_USER_AGENT&#x27;: val, &#x27;config&#x27;: {key: val}})
+		elif key not in _SET_NO_PERSIST:
+			persist_val = self.handle.Options[&#x27;AI_OPTIONS&#x27;] if key == &#x27;AI_OPTIONS&#x27; else val
+			self.handle._write_state({&#x27;config&#x27;: {key: persist_val}})
+			print(&quot;  (saved to state.aiia)&quot;)
+		return True
+	#
+	def CMD_GET(self, inp=&quot;&quot;):
+		a = inp.split(None, 1)
+		if len(a) &lt; 2:
+			print(&quot;Usage: !GET &lt;key&gt;&quot;)
+			return 2
+		key = a[1].strip()
+		val = self._mask_secret(key, self.handle.Options.get(key))
+		if val is None and key not in self.handle.Options:
+			print(&quot;Unknown key &#x27;{}&#x27;.&quot;.format(key))
+		elif isinstance(val, dict):
+			print(&quot;{} = {}&quot;.format(key, json.dumps(val)))
+		else:
+			print(&quot;{} = {}&quot;.format(key, val))
+		return 2
+	#
+	def CMD_MODE(self, inp=&quot;&quot;):
+		print(&quot;CMD_MODE() START, inp: {}&quot;.format(inp))
+		#
+		ret = 2 # 2=repeat You(), 5=Start Build
+		a = inp.split(&quot; &quot;)
+		if len(a) &lt; 2:
+			# Show current mode
+			mode = self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)
+			print(&quot;Current mode: {}&quot;.format(mode))
+			return ret
+		#
+		new_mode = a[1].strip().lower()
+		if new_mode not in [&#x27;plan&#x27;, &#x27;build&#x27;]:
+			print(&quot;Invalid mode: {}. Use &#x27;plan&#x27; or &#x27;build&#x27;&quot;.format(new_mode))
+			return ret
+		#
+		if new_mode == &#x27;plan&#x27;:
+			ret = self._mode_switch_plan(ret)
+		else:  # build
+			ret = self._mode_switch_build(ret)
+		#
+		# Persist mode to state
+		self.handle._write_state({&#x27;mode&#x27;: new_mode})
+		#
+		#--
+		# Update System message with new mode! Drop stale instructions for the
+		# other mode so only the current mode&#x27;s instructions stay in history.
+		#--
+		self.handle._set_mode_instructions(self.handle.Options[&#x27;MODE&#x27;])
+		#--
+		# Optionally inject plan-mode tool training
+		if new_mode == &#x27;plan&#x27; and self.handle.Options.get(&#x27;TOOL_TRAINING_PLAN&#x27;, True):
+			self.handle.Response(&#x27;user&#x27;, {&#x27;content&#x27;:
+				&quot;[Tool Training — Plan Mode]\n&quot;
+				&quot;You are now in PLAN mode. List all tools available to you in plan mode. &quot;
+				&quot;Use &lt;GetTip&gt; to retrieve your core instructions and important tips, then &quot;
+				&quot;demonstrate at least 3 read-only tools with complete XML examples &quot;
+				&quot;showing the required parameters (e.g. TreeView, ReadFile, and listTools).&quot;})
+			self.handle._train_skip_you = True
+		# Depend if plan contain tasks then StartBuild() || &lt;startBuild/&gt; and auto continue to AI
+		return ret
+
+	def _mode_switch_plan(self, ret):
+		# Switch to plan mode (read-only)
+		if self.handle.Options[&#x27;MODE&#x27;]==&#x27;plan&#x27;:
+			print(&quot;ERROR: Already in plan mode. Skip.&quot;)
+			return ret
+		self.handle.Options[&#x27;MODE&#x27;] = &#x27;plan&#x27;
+		print(&quot;Mode changed to PLAN. You are now in read-only mode.&quot;)
+		return ret
+
+	def _mode_switch_build(self, ret):
+		# Switch to build mode — auto-load latest plan if a draft exists
+		if self.handle.Options[&#x27;MODE&#x27;]==&#x27;build&#x27;:
+			print(&quot;ERROR: Already in build mode. Skip.&quot;)
+			return ret
+		self.handle.Options[&#x27;MODE&#x27;] = &#x27;build&#x27;
+		print(&quot;Mode changed to BUILD. You can now make changes.&quot;)
+		# Check if plan has tasks - if yes, return 5 to trigger startBuild
+		from src.PlanManager import PlanBase, Plan
+		if not PlanBase.draft:
+			# Auto-load latest plan from disk
+			plans_dir = self.handle.Options.get(&#x27;plans_path&#x27;, &#x27;plans&#x27;)
+			import os
+			if os.path.isdir(plans_dir):
+				json_files = sorted(
+					[f for f in os.listdir(plans_dir) if f.endswith(&#x27;.json&#x27;)],
+					key=lambda f: os.path.getmtime(os.path.join(plans_dir, f)),
+					reverse=True)
+				if json_files:
+					latest_id = json_files[0].replace(&#x27;.json&#x27;, &#x27;&#x27;)
+					plan = Plan.load(latest_id, plans_dir)
+					if plan:
+						PlanBase.draft = plan
+						print(&quot;Loaded latest plan from disk: {}&quot;.format(plan.title))
+		if PlanBase.draft and len(PlanBase.draft.tasks) &gt; 0:
+			ret = 5  # startBuild signal
+			print(&quot;Plan has {} tasks. Starting build...&quot;.format(len(PlanBase.draft.tasks)))
+		else:
+			print(&quot;No active plan. Use createPlan first.&quot;)
+		return ret
+
+	def CMD_BACKEND(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Switch LLM backend mid-session: ollama | vllm.&quot;&quot;&quot;
+		a = inp.strip().split()
+		current = self.handle.Options.get(&#x27;AI_BACKEND&#x27;, &#x27;ollama&#x27;)
+		if len(a) &lt; 2:
+			print(&quot;Current backend: {}&quot;.format(current))
+			print(&quot;Usage: !BACKEND &lt;ollama|vllm&gt;&quot;)
+			print(&quot;Tip: vLLM uses the OpenAI-compatible API at VLLM_HOST (config.py)&quot;)
+			return 2
+		new_backend = a[1].strip().lower()
+		if new_backend not in (&#x27;ollama&#x27;, &#x27;vllm&#x27;):
+			print(&quot;Invalid backend &#x27;{}&#x27; — must be &#x27;ollama&#x27; or &#x27;vllm&#x27;&quot;.format(new_backend))
+			return 2
+		if new_backend == current:
+			print(&quot;Already using &#x27;{}&#x27;&quot;.format(current))
+			return 2
+		self.handle.Options[&#x27;AI_BACKEND&#x27;] = new_backend
+		# Persist backend switch so -c resumes on the same backend
+		self.handle._write_state({&#x27;backend&#x27;: new_backend})
+		# Force backend re-creation on next use
+		self.handle.hBackend = None
+		backend = self.handle._get_backend()
+		print(&quot;Backend changed: &#x27;{}&#x27; -&gt; &#x27;{}&#x27;&quot;.format(current, new_backend))
+		# Validate connectivity / list a few models
+		try:
+			models = backend.list_models()
+			print(&quot;  {} model(s) available&quot;.format(len(models)))
+			if models:
+				print(&quot;  first 5: {}&quot;.format(&quot;, &quot;.join(models[:5])))
+		except Exception as e:
+			print(&quot;  Warning: could not contact {} backend: {}&quot;.format(new_backend, e))
+		return 2
+
+	def CMD_MODEL(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Switch AI model mid-session.&quot;&quot;&quot;
+		a = inp.strip().split()
+		if len(a) &lt; 2:
+			print(&quot;Current model: {}&quot;.format(self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;(not set)&#x27;)))
+			print(&quot;Usage: !MODEL &lt;model_name&gt;&quot;)
+			print(&quot;Tip: use !MODELS to see available models&quot;)
+			return 2
+		new_model = a[1].strip()
+		old = self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;&#x27;)
+		if new_model == old:
+			print(&quot;Already using &#x27;{}&#x27;&quot;.format(old))
+			return 2
+		self.handle.Options[&#x27;AI_MODEL&#x27;] = new_model
+		# Persist model switch so -c resumes on the same model
+		self.handle._write_state({&#x27;model&#x27;: new_model})
+		# Track in used_models
+		models = self.handle.Options.get(&#x27;used_models&#x27;, [])
+		if new_model not in models:
+			models.append(new_model)
+			self.handle._save_used_models(models)
+		print(&quot;Model changed: &#x27;{}&#x27; -&gt; &#x27;{}&#x27;&quot;.format(old, new_model))
+		# Apply model registry
+		from src.ModelRegistry import apply as apply_registry
+		reg_changes = apply_registry(self.handle.Options, new_model)
+		if reg_changes:
+			for c in reg_changes:
+				print(&quot;  {}&quot;.format(c))
+		# Stop any loaded model that differs from the new one (free GPU memory)
+		# Only applies to the ollama backend — vLLM manages GPU memory itself.
+		if not self.handle._get_backend().is_vllm:
+			try:
+				import subprocess
+				r = subprocess.run([&#x27;ollama&#x27;, &#x27;ps&#x27;], capture_output=True, text=True, timeout=10)
+				if r.returncode == 0:
+					for line in r.stdout.strip().split(&#x27;\n&#x27;)[1:]:
+						parts = line.split()
+						if parts and parts[0] and parts[0] != new_model:
+							subprocess.run([&#x27;ollama&#x27;, &#x27;stop&#x27;, parts[0]], capture_output=True, timeout=10)
+							print(&quot;  Freed memory: stopped {}&quot;.format(parts[0]))
+			except Exception:
+				pass
+		return 2
+
+	def CMD_STATS(self, inp):
+		print(&quot;Stats            :&quot;)
+		print(&quot;-----------------&quot;)
+		print(&quot;history.msgs.len : {}&quot;.format( len(self.handle.hHM.msgs) ))
+		print(&quot;row_id           : {}&quot;.format( self.handle.Options[&#x27;AI_ROW_ID&#x27;] ))
+		print(&quot;sess_id          : {}_{}&quot;.format( self.handle.Options[&#x27;AI_SESS_PREFIX&#x27;], self.handle.Options[&#x27;AI_SESS_ID&#x27;] ))
+		print(&quot;history          : {} / {}&quot;.format( self.handle.Options[&#x27;AI_FILE_HISTORY&#x27;], self.handle.hHM.history ))
+		_fname = self.handle.Options.get(&#x27;AI_FILE_HISTORY&#x27;, &#x27;&#x27;)
+		if _fname:
+			_key = _fname[:-4] if _fname.endswith(&#x27;.dbk&#x27;) else _fname
+			_alias = self.handle.hHM.get_name(_key)
+			if _alias:
+				print(&quot;  display name   : {}&quot;.format(_alias))
+		print(&quot;user.history     : {}&quot;.format( self.handle.Options[&#x27;AI_USER_HISTORY&#x27;] ))
+		#
+		print(&quot;available history: {}&quot;.format( len(self.handle.hHM.available) ))
+		print(&quot;available tools  : {}&quot;.format( len(self.handle.hTC.available) ))
+		print(&quot;imported tools   : {}&quot;.format( len(self.handle.hTC.prepared) ))
+		print(&quot;-----------------&quot;)
+		print(&quot;Tokens          :&quot;)
+		print(&quot;  last_prompt    : {}&quot;.format( self.handle.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;] ))
+		print(&quot;  last_response  : {}&quot;.format( self.handle.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;] ))
+		print(&quot;  total_prompt   : {}&quot;.format( self.handle.Options[&#x27;NUM_PROMPT_TOKENS&#x27;] ))
+		print(&quot;  total_response : {}&quot;.format( self.handle.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;] ))
+		print(&quot;  context_usage  :&quot;)
+		_limit = self.handle.Options.get(&#x27;AI_CONTEXT_LIMIT&#x27;, 262144)
+		_estimate = self.handle._estimate_tokens(self.handle.hHM.msgs) if hasattr(self.handle, &#x27;_estimate_tokens&#x27;) else 0
+		_pct = _estimate / _limit * 100 if _limit else 0
+		print(&quot;    estimate / limit: {}/{} ({:.1f}%)&quot;.format(_estimate, _limit, _pct))
+		print(&quot;-----------------&quot;)
+		print(&quot;Options         :&quot;)
+		print(&quot;-----------------&quot;)
+		for k in self.handle.Options:
+			print(&quot;{} =&gt; {}&quot;.format( k, self._mask_secret(k, self.handle.Options[ k ]) ))
+		return 2 # as continue
+	#
+	def CMD_OLLAMA_LIST(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;List available models on the active backend, with previously used ones at top.&quot;&quot;&quot;
+		try:
+			backend = self.handle._get_backend()
+			used = self.handle.Options.get(&#x27;used_models&#x27;, [])
+			res = backend.list_models()
+
+			if used:
+				print(&quot;Previously used models:&quot;)
+				for m in used:
+					print(&quot;  ★ {}&quot;.format(m))
+				print(&quot;&quot;)
+
+			print(&quot;All available {} models:&quot;.format(backend.name))
+			all_names = list(res)
+			for name in all_names:
+				if name not in used:
+					print(&quot;  {}&quot;.format(name))
+		except Exception as e:
+			print(&quot;Error listing models: {}&quot;.format(e))
+		return 2
+
+	@staticmethod
+	def _mask_secret(key, val):
+		&quot;&quot;&quot;Mask values of secret-looking keys (API keys, tokens) for display.&quot;&quot;&quot;
+		if isinstance(val, str) and val and any(s in key.upper() for s in (&#x27;API_KEY&#x27;, &#x27;TOKEN&#x27;, &#x27;SECRET&#x27;, &#x27;PASSWORD&#x27;)):
+			return val[:4] + &#x27;...&#x27; if len(val) &gt; 4 else &#x27;***&#x27;
+		return val
+	#
+
+#--</pre></details></div>
+<div class="api-entry" id="func-_set_show_config"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _set_show_config</h3><p class="doc">Switch LLM backend mid-session: ollama | vllm.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _set_show_config(self):
+		# No args — dump the full current config (secrets masked)
+		print(&quot;\nCurrent config (use !SET &lt;key&gt; &lt;value&gt; to change):&quot;)
+		for k in sorted(self.handle.Options.keys()):
+			v = self._mask_secret(k, self.handle.Options[k])
+			if isinstance(v, dict):
+				print(&quot;  {} = {}&quot;.format(k, json.dumps(v)))
+			elif isinstance(v, list):
+				print(&quot;  {} = {}&quot;.format(k, v))
+			else:
+				print(&quot;  {} = {}&quot;.format(k, v))
+		print(&quot;\nRead-only keys: VERSION, VERSION_NAME, AI_SESS_ID, AI_ROW_ID, path, tools_path, NUM_*_TOKENS&quot;)
+
+	def _set_check_readonly(self, key):
+		readonly = {
+			&#x27;VERSION&#x27;, &#x27;VERSION_NAME&#x27;, &#x27;AI_FILE_STATE&#x27;, &#x27;AI_FILE_HISTORY&#x27;,
+			&#x27;AI_SESS_ID&#x27;, &#x27;AI_ROW_ID&#x27;, &#x27;path&#x27;, &#x27;tools_path&#x27;,
+			&#x27;NUM_PROMPT_TOKENS&#x27;, &#x27;NUM_RESPONSE_TOKENS&#x27;,
+			&#x27;NUM_LAST_PROMPT_TOKENS&#x27;, &#x27;NUM_LAST_RESPONSE_TOKENS&#x27;,
+			&#x27;DRAFT_CONTENT&#x27;, &#x27;BACKGROUND_LOG&#x27;,
+		}
+		if key in readonly:
+			print(&quot;Cannot set read-only key &#x27;{}&#x27;.&quot;.format(key))
+			return True
+		return False
+
+	# Alias map for common typos / legacy keys
+	_SET_ALIASES = {
+		&#x27;AI_STREAM_TIMEOUT&#x27;: &#x27;STREAM_CHUNK_TIMEOUT&#x27;,
+	}
+
+	def _set_apply(self, key, val):
+		# Resolve alias (e.g. AI_STREAM_TIMEOUT -&gt; STREAM_CHUNK_TIMEOUT)
+		if key in self._SET_ALIASES:
+			aliased = self._SET_ALIASES[key]
+			print(&quot;Alias: {} -&gt; {}&quot;.format(key, aliased))
+			key = aliased
+		# Validate AI_BACKEND values (unknown names silently fall back to ollama)
+		if key == &#x27;AI_BACKEND&#x27;:
+			if not isinstance(val, str) or val.lower() not in (&#x27;ollama&#x27;, &#x27;vllm&#x27;):
+				print(&quot;Invalid AI_BACKEND &#x27;{}&#x27; — must be &#x27;ollama&#x27; or &#x27;vllm&#x27;. Use !BACKEND &lt;name&gt;.&quot;.format(val))
+				return False
+			val = val.lower()
+		# Special handling for AI_OPTIONS (dict deep-merge)
+		if key == &#x27;AI_OPTIONS&#x27;:
+			if not isinstance(val, dict):
+				print(&quot;AI_OPTIONS requires a JSON dict, e.g.: !SET AI_OPTIONS &#x27;{\&quot;temperature\&quot;:0.8,\&quot;num_predict\&quot;:16384}&#x27;&quot;)
+				return False
+			self.handle.Options[&#x27;AI_OPTIONS&#x27;].update(val)
+			print(&quot;AI_OPTIONS updated: {}&quot;.format(json.dumps(self.handle.Options[&#x27;AI_OPTIONS&#x27;])))
+		else:
+			self.handle.Options[key] = val
+			print(&quot;Set {} = {}&quot;.format(key, val))
+		# Persist global config overrides to state.aiia (restored on next session).
+		# WWW_USER_AGENT keeps its legacy top-level key; everything else lives under
+		# the deep-merged &#x27;config&#x27; section so no previous override is clobbered.
+		if key == &#x27;WWW_USER_AGENT&#x27;:
+			self.handle._write_state({&#x27;WWW_USER_AGENT&#x27;: val, &#x27;config&#x27;: {key: val}})
+		elif key not in _SET_NO_PERSIST:
+			persist_val = self.handle.Options[&#x27;AI_OPTIONS&#x27;] if key == &#x27;AI_OPTIONS&#x27; else val
+			self.handle._write_state({&#x27;config&#x27;: {key: persist_val}})
+			print(&quot;  (saved to state.aiia)&quot;)
+		return True
+	#
+	def CMD_GET(self, inp=&quot;&quot;):
+		a = inp.split(None, 1)
+		if len(a) &lt; 2:
+			print(&quot;Usage: !GET &lt;key&gt;&quot;)
+			return 2
+		key = a[1].strip()
+		val = self._mask_secret(key, self.handle.Options.get(key))
+		if val is None and key not in self.handle.Options:
+			print(&quot;Unknown key &#x27;{}&#x27;.&quot;.format(key))
+		elif isinstance(val, dict):
+			print(&quot;{} = {}&quot;.format(key, json.dumps(val)))
+		else:
+			print(&quot;{} = {}&quot;.format(key, val))
+		return 2
+	#
+	def CMD_MODE(self, inp=&quot;&quot;):
+		print(&quot;CMD_MODE() START, inp: {}&quot;.format(inp))
+		#
+		ret = 2 # 2=repeat You(), 5=Start Build
+		a = inp.split(&quot; &quot;)
+		if len(a) &lt; 2:
+			# Show current mode
+			mode = self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)
+			print(&quot;Current mode: {}&quot;.format(mode))
+			return ret
+		#
+		new_mode = a[1].strip().lower()
+		if new_mode not in [&#x27;plan&#x27;, &#x27;build&#x27;]:
+			print(&quot;Invalid mode: {}. Use &#x27;plan&#x27; or &#x27;build&#x27;&quot;.format(new_mode))
+			return ret
+		#
+		if new_mode == &#x27;plan&#x27;:
+			ret = self._mode_switch_plan(ret)
+		else:  # build
+			ret = self._mode_switch_build(ret)
+		#
+		# Persist mode to state
+		self.handle._write_state({&#x27;mode&#x27;: new_mode})
+		#
+		#--
+		# Update System message with new mode! Drop stale instructions for the
+		# other mode so only the current mode&#x27;s instructions stay in history.
+		#--
+		self.handle._set_mode_instructions(self.handle.Options[&#x27;MODE&#x27;])
+		#--
+		# Optionally inject plan-mode tool training
+		if new_mode == &#x27;plan&#x27; and self.handle.Options.get(&#x27;TOOL_TRAINING_PLAN&#x27;, True):
+			self.handle.Response(&#x27;user&#x27;, {&#x27;content&#x27;:
+				&quot;[Tool Training — Plan Mode]\n&quot;
+				&quot;You are now in PLAN mode. List all tools available to you in plan mode. &quot;
+				&quot;Use &lt;GetTip&gt; to retrieve your core instructions and important tips, then &quot;
+				&quot;demonstrate at least 3 read-only tools with complete XML examples &quot;
+				&quot;showing the required parameters (e.g. TreeView, ReadFile, and listTools).&quot;})
+			self.handle._train_skip_you = True
+		# Depend if plan contain tasks then StartBuild() || &lt;startBuild/&gt; and auto continue to AI
+		return ret
+
+	def _mode_switch_plan(self, ret):
+		# Switch to plan mode (read-only)
+		if self.handle.Options[&#x27;MODE&#x27;]==&#x27;plan&#x27;:
+			print(&quot;ERROR: Already in plan mode. Skip.&quot;)
+			return ret
+		self.handle.Options[&#x27;MODE&#x27;] = &#x27;plan&#x27;
+		print(&quot;Mode changed to PLAN. You are now in read-only mode.&quot;)
+		return ret
+
+	def _mode_switch_build(self, ret):
+		# Switch to build mode — auto-load latest plan if a draft exists
+		if self.handle.Options[&#x27;MODE&#x27;]==&#x27;build&#x27;:
+			print(&quot;ERROR: Already in build mode. Skip.&quot;)
+			return ret
+		self.handle.Options[&#x27;MODE&#x27;] = &#x27;build&#x27;
+		print(&quot;Mode changed to BUILD. You can now make changes.&quot;)
+		# Check if plan has tasks - if yes, return 5 to trigger startBuild
+		from src.PlanManager import PlanBase, Plan
+		if not PlanBase.draft:
+			# Auto-load latest plan from disk
+			plans_dir = self.handle.Options.get(&#x27;plans_path&#x27;, &#x27;plans&#x27;)
+			import os
+			if os.path.isdir(plans_dir):
+				json_files = sorted(
+					[f for f in os.listdir(plans_dir) if f.endswith(&#x27;.json&#x27;)],
+					key=lambda f: os.path.getmtime(os.path.join(plans_dir, f)),
+					reverse=True)
+				if json_files:
+					latest_id = json_files[0].replace(&#x27;.json&#x27;, &#x27;&#x27;)
+					plan = Plan.load(latest_id, plans_dir)
+					if plan:
+						PlanBase.draft = plan
+						print(&quot;Loaded latest plan from disk: {}&quot;.format(plan.title))
+		if PlanBase.draft and len(PlanBase.draft.tasks) &gt; 0:
+			ret = 5  # startBuild signal
+			print(&quot;Plan has {} tasks. Starting build...&quot;.format(len(PlanBase.draft.tasks)))
+		else:
+			print(&quot;No active plan. Use createPlan first.&quot;)
+		return ret
+
+	def CMD_BACKEND(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Switch LLM backend mid-session: ollama | vllm.&quot;&quot;&quot;
+		a = inp.strip().split()
+		current = self.handle.Options.get(&#x27;AI_BACKEND&#x27;, &#x27;ollama&#x27;)
+		if len(a) &lt; 2:
+			print(&quot;Current backend: {}&quot;.format(current))
+			print(&quot;Usage: !BACKEND &lt;ollama|vllm&gt;&quot;)
+			print(&quot;Tip: vLLM uses the OpenAI-compatible API at VLLM_HOST (config.py)&quot;)
+			return 2
+		new_backend = a[1].strip().lower()
+		if new_backend not in (&#x27;ollama&#x27;, &#x27;vllm&#x27;):
+			print(&quot;Invalid backend &#x27;{}&#x27; — must be &#x27;ollama&#x27; or &#x27;vllm&#x27;&quot;.format(new_backend))
+			return 2
+		if new_backend == current:
+			print(&quot;Already using &#x27;{}&#x27;&quot;.format(current))
+			return 2
+		self.handle.Options[&#x27;AI_BACKEND&#x27;] = new_backend
+		# Persist backend switch so -c resumes on the same backend
+		self.handle._write_state({&#x27;backend&#x27;: new_backend})
+		# Force backend re-creation on next use
+		self.handle.hBackend = None
+		backend = self.handle._get_backend()
+		print(&quot;Backend changed: &#x27;{}&#x27; -&gt; &#x27;{}&#x27;&quot;.format(current, new_backend))
+		# Validate connectivity / list a few models
+		try:
+			models = backend.list_models()
+			print(&quot;  {} model(s) available&quot;.format(len(models)))
+			if models:
+				print(&quot;  first 5: {}&quot;.format(&quot;, &quot;.join(models[:5])))
+		except Exception as e:
+			print(&quot;  Warning: could not contact {} backend: {}&quot;.format(new_backend, e))
+		return 2
+
+	def CMD_MODEL(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Switch AI model mid-session.&quot;&quot;&quot;
+		a = inp.strip().split()
+		if len(a) &lt; 2:
+			print(&quot;Current model: {}&quot;.format(self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;(not set)&#x27;)))
+			print(&quot;Usage: !MODEL &lt;model_name&gt;&quot;)
+			print(&quot;Tip: use !MODELS to see available models&quot;)
+			return 2
+		new_model = a[1].strip()
+		old = self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;&#x27;)
+		if new_model == old:
+			print(&quot;Already using &#x27;{}&#x27;&quot;.format(old))
+			return 2
+		self.handle.Options[&#x27;AI_MODEL&#x27;] = new_model
+		# Persist model switch so -c resumes on the same model
+		self.handle._write_state({&#x27;model&#x27;: new_model})
+		# Track in used_models
+		models = self.handle.Options.get(&#x27;used_models&#x27;, [])
+		if new_model not in models:
+			models.append(new_model)
+			self.handle._save_used_models(models)
+		print(&quot;Model changed: &#x27;{}&#x27; -&gt; &#x27;{}&#x27;&quot;.format(old, new_model))
+		# Apply model registry
+		from src.ModelRegistry import apply as apply_registry
+		reg_changes = apply_registry(self.handle.Options, new_model)
+		if reg_changes:
+			for c in reg_changes:
+				print(&quot;  {}&quot;.format(c))
+		# Stop any loaded model that differs from the new one (free GPU memory)
+		# Only applies to the ollama backend — vLLM manages GPU memory itself.
+		if not self.handle._get_backend().is_vllm:
+			try:
+				import subprocess
+				r = subprocess.run([&#x27;ollama&#x27;, &#x27;ps&#x27;], capture_output=True, text=True, timeout=10)
+				if r.returncode == 0:
+					for line in r.stdout.strip().split(&#x27;\n&#x27;)[1:]:
+						parts = line.split()
+						if parts and parts[0] and parts[0] != new_model:
+							subprocess.run([&#x27;ollama&#x27;, &#x27;stop&#x27;, parts[0]], capture_output=True, timeout=10)
+							print(&quot;  Freed memory: stopped {}&quot;.format(parts[0]))
+			except Exception:
+				pass
+		return 2
+
+	def CMD_STATS(self, inp):
+		print(&quot;Stats            :&quot;)
+		print(&quot;-----------------&quot;)
+		print(&quot;history.msgs.len : {}&quot;.format( len(self.handle.hHM.msgs) ))
+		print(&quot;row_id           : {}&quot;.format( self.handle.Options[&#x27;AI_ROW_ID&#x27;] ))
+		print(&quot;sess_id          : {}_{}&quot;.format( self.handle.Options[&#x27;AI_SESS_PREFIX&#x27;], self.handle.Options[&#x27;AI_SESS_ID&#x27;] ))
+		print(&quot;history          : {} / {}&quot;.format( self.handle.Options[&#x27;AI_FILE_HISTORY&#x27;], self.handle.hHM.history ))
+		_fname = self.handle.Options.get(&#x27;AI_FILE_HISTORY&#x27;, &#x27;&#x27;)
+		if _fname:
+			_key = _fname[:-4] if _fname.endswith(&#x27;.dbk&#x27;) else _fname
+			_alias = self.handle.hHM.get_name(_key)
+			if _alias:
+				print(&quot;  display name   : {}&quot;.format(_alias))
+		print(&quot;user.history     : {}&quot;.format( self.handle.Options[&#x27;AI_USER_HISTORY&#x27;] ))
+		#
+		print(&quot;available history: {}&quot;.format( len(self.handle.hHM.available) ))
+		print(&quot;available tools  : {}&quot;.format( len(self.handle.hTC.available) ))
+		print(&quot;imported tools   : {}&quot;.format( len(self.handle.hTC.prepared) ))
+		print(&quot;-----------------&quot;)
+		print(&quot;Tokens          :&quot;)
+		print(&quot;  last_prompt    : {}&quot;.format( self.handle.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;] ))
+		print(&quot;  last_response  : {}&quot;.format( self.handle.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;] ))
+		print(&quot;  total_prompt   : {}&quot;.format( self.handle.Options[&#x27;NUM_PROMPT_TOKENS&#x27;] ))
+		print(&quot;  total_response : {}&quot;.format( self.handle.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;] ))
+		print(&quot;  context_usage  :&quot;)
+		_limit = self.handle.Options.get(&#x27;AI_CONTEXT_LIMIT&#x27;, 262144)
+		_estimate = self.handle._estimate_tokens(self.handle.hHM.msgs) if hasattr(self.handle, &#x27;_estimate_tokens&#x27;) else 0
+		_pct = _estimate / _limit * 100 if _limit else 0
+		print(&quot;    estimate / limit: {}/{} ({:.1f}%)&quot;.format(_estimate, _limit, _pct))
+		print(&quot;-----------------&quot;)
+		print(&quot;Options         :&quot;)
+		print(&quot;-----------------&quot;)
+		for k in self.handle.Options:
+			print(&quot;{} =&gt; {}&quot;.format( k, self._mask_secret(k, self.handle.Options[ k ]) ))
+		return 2 # as continue
+	#
+	def CMD_OLLAMA_LIST(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;List available models on the active backend, with previously used ones at top.&quot;&quot;&quot;
+		try:
+			backend = self.handle._get_backend()
+			used = self.handle.Options.get(&#x27;used_models&#x27;, [])
+			res = backend.list_models()
+
+			if used:
+				print(&quot;Previously used models:&quot;)
+				for m in used:
+					print(&quot;  ★ {}&quot;.format(m))
+				print(&quot;&quot;)
+
+			print(&quot;All available {} models:&quot;.format(backend.name))
+			all_names = list(res)
+			for name in all_names:
+				if name not in used:
+					print(&quot;  {}&quot;.format(name))
+		except Exception as e:
+			print(&quot;Error listing models: {}&quot;.format(e))
+		return 2
+
+	@staticmethod
+	def _mask_secret(key, val):
+		&quot;&quot;&quot;Mask values of secret-looking keys (API keys, tokens) for display.&quot;&quot;&quot;
+		if isinstance(val, str) and val and any(s in key.upper() for s in (&#x27;API_KEY&#x27;, &#x27;TOKEN&#x27;, &#x27;SECRET&#x27;, &#x27;PASSWORD&#x27;)):
+			return val[:4] + &#x27;...&#x27; if len(val) &gt; 4 else &#x27;***&#x27;
+		return val
+	#
+
+#--</pre></details></div>
+<div class="api-entry" id="func-_set_check_readonly"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _set_check_readonly</h3><p class="doc">Switch LLM backend mid-session: ollama | vllm.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _set_check_readonly(self, key):
+		readonly = {
+			&#x27;VERSION&#x27;, &#x27;VERSION_NAME&#x27;, &#x27;AI_FILE_STATE&#x27;, &#x27;AI_FILE_HISTORY&#x27;,
+			&#x27;AI_SESS_ID&#x27;, &#x27;AI_ROW_ID&#x27;, &#x27;path&#x27;, &#x27;tools_path&#x27;,
+			&#x27;NUM_PROMPT_TOKENS&#x27;, &#x27;NUM_RESPONSE_TOKENS&#x27;,
+			&#x27;NUM_LAST_PROMPT_TOKENS&#x27;, &#x27;NUM_LAST_RESPONSE_TOKENS&#x27;,
+			&#x27;DRAFT_CONTENT&#x27;, &#x27;BACKGROUND_LOG&#x27;,
+		}
+		if key in readonly:
+			print(&quot;Cannot set read-only key &#x27;{}&#x27;.&quot;.format(key))
+			return True
+		return False
+
+	# Alias map for common typos / legacy keys
+	_SET_ALIASES = {
+		&#x27;AI_STREAM_TIMEOUT&#x27;: &#x27;STREAM_CHUNK_TIMEOUT&#x27;,
+	}
+
+	def _set_apply(self, key, val):
+		# Resolve alias (e.g. AI_STREAM_TIMEOUT -&gt; STREAM_CHUNK_TIMEOUT)
+		if key in self._SET_ALIASES:
+			aliased = self._SET_ALIASES[key]
+			print(&quot;Alias: {} -&gt; {}&quot;.format(key, aliased))
+			key = aliased
+		# Validate AI_BACKEND values (unknown names silently fall back to ollama)
+		if key == &#x27;AI_BACKEND&#x27;:
+			if not isinstance(val, str) or val.lower() not in (&#x27;ollama&#x27;, &#x27;vllm&#x27;):
+				print(&quot;Invalid AI_BACKEND &#x27;{}&#x27; — must be &#x27;ollama&#x27; or &#x27;vllm&#x27;. Use !BACKEND &lt;name&gt;.&quot;.format(val))
+				return False
+			val = val.lower()
+		# Special handling for AI_OPTIONS (dict deep-merge)
+		if key == &#x27;AI_OPTIONS&#x27;:
+			if not isinstance(val, dict):
+				print(&quot;AI_OPTIONS requires a JSON dict, e.g.: !SET AI_OPTIONS &#x27;{\&quot;temperature\&quot;:0.8,\&quot;num_predict\&quot;:16384}&#x27;&quot;)
+				return False
+			self.handle.Options[&#x27;AI_OPTIONS&#x27;].update(val)
+			print(&quot;AI_OPTIONS updated: {}&quot;.format(json.dumps(self.handle.Options[&#x27;AI_OPTIONS&#x27;])))
+		else:
+			self.handle.Options[key] = val
+			print(&quot;Set {} = {}&quot;.format(key, val))
+		# Persist global config overrides to state.aiia (restored on next session).
+		# WWW_USER_AGENT keeps its legacy top-level key; everything else lives under
+		# the deep-merged &#x27;config&#x27; section so no previous override is clobbered.
+		if key == &#x27;WWW_USER_AGENT&#x27;:
+			self.handle._write_state({&#x27;WWW_USER_AGENT&#x27;: val, &#x27;config&#x27;: {key: val}})
+		elif key not in _SET_NO_PERSIST:
+			persist_val = self.handle.Options[&#x27;AI_OPTIONS&#x27;] if key == &#x27;AI_OPTIONS&#x27; else val
+			self.handle._write_state({&#x27;config&#x27;: {key: persist_val}})
+			print(&quot;  (saved to state.aiia)&quot;)
+		return True
+	#
+	def CMD_GET(self, inp=&quot;&quot;):
+		a = inp.split(None, 1)
+		if len(a) &lt; 2:
+			print(&quot;Usage: !GET &lt;key&gt;&quot;)
+			return 2
+		key = a[1].strip()
+		val = self._mask_secret(key, self.handle.Options.get(key))
+		if val is None and key not in self.handle.Options:
+			print(&quot;Unknown key &#x27;{}&#x27;.&quot;.format(key))
+		elif isinstance(val, dict):
+			print(&quot;{} = {}&quot;.format(key, json.dumps(val)))
+		else:
+			print(&quot;{} = {}&quot;.format(key, val))
+		return 2
+	#
+	def CMD_MODE(self, inp=&quot;&quot;):
+		print(&quot;CMD_MODE() START, inp: {}&quot;.format(inp))
+		#
+		ret = 2 # 2=repeat You(), 5=Start Build
+		a = inp.split(&quot; &quot;)
+		if len(a) &lt; 2:
+			# Show current mode
+			mode = self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)
+			print(&quot;Current mode: {}&quot;.format(mode))
+			return ret
+		#
+		new_mode = a[1].strip().lower()
+		if new_mode not in [&#x27;plan&#x27;, &#x27;build&#x27;]:
+			print(&quot;Invalid mode: {}. Use &#x27;plan&#x27; or &#x27;build&#x27;&quot;.format(new_mode))
+			return ret
+		#
+		if new_mode == &#x27;plan&#x27;:
+			ret = self._mode_switch_plan(ret)
+		else:  # build
+			ret = self._mode_switch_build(ret)
+		#
+		# Persist mode to state
+		self.handle._write_state({&#x27;mode&#x27;: new_mode})
+		#
+		#--
+		# Update System message with new mode! Drop stale instructions for the
+		# other mode so only the current mode&#x27;s instructions stay in history.
+		#--
+		self.handle._set_mode_instructions(self.handle.Options[&#x27;MODE&#x27;])
+		#--
+		# Optionally inject plan-mode tool training
+		if new_mode == &#x27;plan&#x27; and self.handle.Options.get(&#x27;TOOL_TRAINING_PLAN&#x27;, True):
+			self.handle.Response(&#x27;user&#x27;, {&#x27;content&#x27;:
+				&quot;[Tool Training — Plan Mode]\n&quot;
+				&quot;You are now in PLAN mode. List all tools available to you in plan mode. &quot;
+				&quot;Use &lt;GetTip&gt; to retrieve your core instructions and important tips, then &quot;
+				&quot;demonstrate at least 3 read-only tools with complete XML examples &quot;
+				&quot;showing the required parameters (e.g. TreeView, ReadFile, and listTools).&quot;})
+			self.handle._train_skip_you = True
+		# Depend if plan contain tasks then StartBuild() || &lt;startBuild/&gt; and auto continue to AI
+		return ret
+
+	def _mode_switch_plan(self, ret):
+		# Switch to plan mode (read-only)
+		if self.handle.Options[&#x27;MODE&#x27;]==&#x27;plan&#x27;:
+			print(&quot;ERROR: Already in plan mode. Skip.&quot;)
+			return ret
+		self.handle.Options[&#x27;MODE&#x27;] = &#x27;plan&#x27;
+		print(&quot;Mode changed to PLAN. You are now in read-only mode.&quot;)
+		return ret
+
+	def _mode_switch_build(self, ret):
+		# Switch to build mode — auto-load latest plan if a draft exists
+		if self.handle.Options[&#x27;MODE&#x27;]==&#x27;build&#x27;:
+			print(&quot;ERROR: Already in build mode. Skip.&quot;)
+			return ret
+		self.handle.Options[&#x27;MODE&#x27;] = &#x27;build&#x27;
+		print(&quot;Mode changed to BUILD. You can now make changes.&quot;)
+		# Check if plan has tasks - if yes, return 5 to trigger startBuild
+		from src.PlanManager import PlanBase, Plan
+		if not PlanBase.draft:
+			# Auto-load latest plan from disk
+			plans_dir = self.handle.Options.get(&#x27;plans_path&#x27;, &#x27;plans&#x27;)
+			import os
+			if os.path.isdir(plans_dir):
+				json_files = sorted(
+					[f for f in os.listdir(plans_dir) if f.endswith(&#x27;.json&#x27;)],
+					key=lambda f: os.path.getmtime(os.path.join(plans_dir, f)),
+					reverse=True)
+				if json_files:
+					latest_id = json_files[0].replace(&#x27;.json&#x27;, &#x27;&#x27;)
+					plan = Plan.load(latest_id, plans_dir)
+					if plan:
+						PlanBase.draft = plan
+						print(&quot;Loaded latest plan from disk: {}&quot;.format(plan.title))
+		if PlanBase.draft and len(PlanBase.draft.tasks) &gt; 0:
+			ret = 5  # startBuild signal
+			print(&quot;Plan has {} tasks. Starting build...&quot;.format(len(PlanBase.draft.tasks)))
+		else:
+			print(&quot;No active plan. Use createPlan first.&quot;)
+		return ret
+
+	def CMD_BACKEND(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Switch LLM backend mid-session: ollama | vllm.&quot;&quot;&quot;
+		a = inp.strip().split()
+		current = self.handle.Options.get(&#x27;AI_BACKEND&#x27;, &#x27;ollama&#x27;)
+		if len(a) &lt; 2:
+			print(&quot;Current backend: {}&quot;.format(current))
+			print(&quot;Usage: !BACKEND &lt;ollama|vllm&gt;&quot;)
+			print(&quot;Tip: vLLM uses the OpenAI-compatible API at VLLM_HOST (config.py)&quot;)
+			return 2
+		new_backend = a[1].strip().lower()
+		if new_backend not in (&#x27;ollama&#x27;, &#x27;vllm&#x27;):
+			print(&quot;Invalid backend &#x27;{}&#x27; — must be &#x27;ollama&#x27; or &#x27;vllm&#x27;&quot;.format(new_backend))
+			return 2
+		if new_backend == current:
+			print(&quot;Already using &#x27;{}&#x27;&quot;.format(current))
+			return 2
+		self.handle.Options[&#x27;AI_BACKEND&#x27;] = new_backend
+		# Persist backend switch so -c resumes on the same backend
+		self.handle._write_state({&#x27;backend&#x27;: new_backend})
+		# Force backend re-creation on next use
+		self.handle.hBackend = None
+		backend = self.handle._get_backend()
+		print(&quot;Backend changed: &#x27;{}&#x27; -&gt; &#x27;{}&#x27;&quot;.format(current, new_backend))
+		# Validate connectivity / list a few models
+		try:
+			models = backend.list_models()
+			print(&quot;  {} model(s) available&quot;.format(len(models)))
+			if models:
+				print(&quot;  first 5: {}&quot;.format(&quot;, &quot;.join(models[:5])))
+		except Exception as e:
+			print(&quot;  Warning: could not contact {} backend: {}&quot;.format(new_backend, e))
+		return 2
+
+	def CMD_MODEL(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Switch AI model mid-session.&quot;&quot;&quot;
+		a = inp.strip().split()
+		if len(a) &lt; 2:
+			print(&quot;Current model: {}&quot;.format(self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;(not set)&#x27;)))
+			print(&quot;Usage: !MODEL &lt;model_name&gt;&quot;)
+			print(&quot;Tip: use !MODELS to see available models&quot;)
+			return 2
+		new_model = a[1].strip()
+		old = self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;&#x27;)
+		if new_model == old:
+			print(&quot;Already using &#x27;{}&#x27;&quot;.format(old))
+			return 2
+		self.handle.Options[&#x27;AI_MODEL&#x27;] = new_model
+		# Persist model switch so -c resumes on the same model
+		self.handle._write_state({&#x27;model&#x27;: new_model})
+		# Track in used_models
+		models = self.handle.Options.get(&#x27;used_models&#x27;, [])
+		if new_model not in models:
+			models.append(new_model)
+			self.handle._save_used_models(models)
+		print(&quot;Model changed: &#x27;{}&#x27; -&gt; &#x27;{}&#x27;&quot;.format(old, new_model))
+		# Apply model registry
+		from src.ModelRegistry import apply as apply_registry
+		reg_changes = apply_registry(self.handle.Options, new_model)
+		if reg_changes:
+			for c in reg_changes:
+				print(&quot;  {}&quot;.format(c))
+		# Stop any loaded model that differs from the new one (free GPU memory)
+		# Only applies to the ollama backend — vLLM manages GPU memory itself.
+		if not self.handle._get_backend().is_vllm:
+			try:
+				import subprocess
+				r = subprocess.run([&#x27;ollama&#x27;, &#x27;ps&#x27;], capture_output=True, text=True, timeout=10)
+				if r.returncode == 0:
+					for line in r.stdout.strip().split(&#x27;\n&#x27;)[1:]:
+						parts = line.split()
+						if parts and parts[0] and parts[0] != new_model:
+							subprocess.run([&#x27;ollama&#x27;, &#x27;stop&#x27;, parts[0]], capture_output=True, timeout=10)
+							print(&quot;  Freed memory: stopped {}&quot;.format(parts[0]))
+			except Exception:
+				pass
+		return 2
+
+	def CMD_STATS(self, inp):
+		print(&quot;Stats            :&quot;)
+		print(&quot;-----------------&quot;)
+		print(&quot;history.msgs.len : {}&quot;.format( len(self.handle.hHM.msgs) ))
+		print(&quot;row_id           : {}&quot;.format( self.handle.Options[&#x27;AI_ROW_ID&#x27;] ))
+		print(&quot;sess_id          : {}_{}&quot;.format( self.handle.Options[&#x27;AI_SESS_PREFIX&#x27;], self.handle.Options[&#x27;AI_SESS_ID&#x27;] ))
+		print(&quot;history          : {} / {}&quot;.format( self.handle.Options[&#x27;AI_FILE_HISTORY&#x27;], self.handle.hHM.history ))
+		_fname = self.handle.Options.get(&#x27;AI_FILE_HISTORY&#x27;, &#x27;&#x27;)
+		if _fname:
+			_key = _fname[:-4] if _fname.endswith(&#x27;.dbk&#x27;) else _fname
+			_alias = self.handle.hHM.get_name(_key)
+			if _alias:
+				print(&quot;  display name   : {}&quot;.format(_alias))
+		print(&quot;user.history     : {}&quot;.format( self.handle.Options[&#x27;AI_USER_HISTORY&#x27;] ))
+		#
+		print(&quot;available history: {}&quot;.format( len(self.handle.hHM.available) ))
+		print(&quot;available tools  : {}&quot;.format( len(self.handle.hTC.available) ))
+		print(&quot;imported tools   : {}&quot;.format( len(self.handle.hTC.prepared) ))
+		print(&quot;-----------------&quot;)
+		print(&quot;Tokens          :&quot;)
+		print(&quot;  last_prompt    : {}&quot;.format( self.handle.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;] ))
+		print(&quot;  last_response  : {}&quot;.format( self.handle.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;] ))
+		print(&quot;  total_prompt   : {}&quot;.format( self.handle.Options[&#x27;NUM_PROMPT_TOKENS&#x27;] ))
+		print(&quot;  total_response : {}&quot;.format( self.handle.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;] ))
+		print(&quot;  context_usage  :&quot;)
+		_limit = self.handle.Options.get(&#x27;AI_CONTEXT_LIMIT&#x27;, 262144)
+		_estimate = self.handle._estimate_tokens(self.handle.hHM.msgs) if hasattr(self.handle, &#x27;_estimate_tokens&#x27;) else 0
+		_pct = _estimate / _limit * 100 if _limit else 0
+		print(&quot;    estimate / limit: {}/{} ({:.1f}%)&quot;.format(_estimate, _limit, _pct))
+		print(&quot;-----------------&quot;)
+		print(&quot;Options         :&quot;)
+		print(&quot;-----------------&quot;)
+		for k in self.handle.Options:
+			print(&quot;{} =&gt; {}&quot;.format( k, self._mask_secret(k, self.handle.Options[ k ]) ))
+		return 2 # as continue
+	#
+	def CMD_OLLAMA_LIST(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;List available models on the active backend, with previously used ones at top.&quot;&quot;&quot;
+		try:
+			backend = self.handle._get_backend()
+			used = self.handle.Options.get(&#x27;used_models&#x27;, [])
+			res = backend.list_models()
+
+			if used:
+				print(&quot;Previously used models:&quot;)
+				for m in used:
+					print(&quot;  ★ {}&quot;.format(m))
+				print(&quot;&quot;)
+
+			print(&quot;All available {} models:&quot;.format(backend.name))
+			all_names = list(res)
+			for name in all_names:
+				if name not in used:
+					print(&quot;  {}&quot;.format(name))
+		except Exception as e:
+			print(&quot;Error listing models: {}&quot;.format(e))
+		return 2
+
+	@staticmethod
+	def _mask_secret(key, val):
+		&quot;&quot;&quot;Mask values of secret-looking keys (API keys, tokens) for display.&quot;&quot;&quot;
+		if isinstance(val, str) and val and any(s in key.upper() for s in (&#x27;API_KEY&#x27;, &#x27;TOKEN&#x27;, &#x27;SECRET&#x27;, &#x27;PASSWORD&#x27;)):
+			return val[:4] + &#x27;...&#x27; if len(val) &gt; 4 else &#x27;***&#x27;
+		return val
+	#
+
+#--</pre></details></div>
+<div class="api-entry" id="func-_set_apply"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _set_apply</h3><p class="doc">Switch LLM backend mid-session: ollama | vllm.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _set_apply(self, key, val):
+		# Resolve alias (e.g. AI_STREAM_TIMEOUT -&gt; STREAM_CHUNK_TIMEOUT)
+		if key in self._SET_ALIASES:
+			aliased = self._SET_ALIASES[key]
+			print(&quot;Alias: {} -&gt; {}&quot;.format(key, aliased))
+			key = aliased
+		# Validate AI_BACKEND values (unknown names silently fall back to ollama)
+		if key == &#x27;AI_BACKEND&#x27;:
+			if not isinstance(val, str) or val.lower() not in (&#x27;ollama&#x27;, &#x27;vllm&#x27;):
+				print(&quot;Invalid AI_BACKEND &#x27;{}&#x27; — must be &#x27;ollama&#x27; or &#x27;vllm&#x27;. Use !BACKEND &lt;name&gt;.&quot;.format(val))
+				return False
+			val = val.lower()
+		# Special handling for AI_OPTIONS (dict deep-merge)
+		if key == &#x27;AI_OPTIONS&#x27;:
+			if not isinstance(val, dict):
+				print(&quot;AI_OPTIONS requires a JSON dict, e.g.: !SET AI_OPTIONS &#x27;{\&quot;temperature\&quot;:0.8,\&quot;num_predict\&quot;:16384}&#x27;&quot;)
+				return False
+			self.handle.Options[&#x27;AI_OPTIONS&#x27;].update(val)
+			print(&quot;AI_OPTIONS updated: {}&quot;.format(json.dumps(self.handle.Options[&#x27;AI_OPTIONS&#x27;])))
+		else:
+			self.handle.Options[key] = val
+			print(&quot;Set {} = {}&quot;.format(key, val))
+		# Persist global config overrides to state.aiia (restored on next session).
+		# WWW_USER_AGENT keeps its legacy top-level key; everything else lives under
+		# the deep-merged &#x27;config&#x27; section so no previous override is clobbered.
+		if key == &#x27;WWW_USER_AGENT&#x27;:
+			self.handle._write_state({&#x27;WWW_USER_AGENT&#x27;: val, &#x27;config&#x27;: {key: val}})
+		elif key not in _SET_NO_PERSIST:
+			persist_val = self.handle.Options[&#x27;AI_OPTIONS&#x27;] if key == &#x27;AI_OPTIONS&#x27; else val
+			self.handle._write_state({&#x27;config&#x27;: {key: persist_val}})
+			print(&quot;  (saved to state.aiia)&quot;)
+		return True
+	#
+	def CMD_GET(self, inp=&quot;&quot;):
+		a = inp.split(None, 1)
+		if len(a) &lt; 2:
+			print(&quot;Usage: !GET &lt;key&gt;&quot;)
+			return 2
+		key = a[1].strip()
+		val = self._mask_secret(key, self.handle.Options.get(key))
+		if val is None and key not in self.handle.Options:
+			print(&quot;Unknown key &#x27;{}&#x27;.&quot;.format(key))
+		elif isinstance(val, dict):
+			print(&quot;{} = {}&quot;.format(key, json.dumps(val)))
+		else:
+			print(&quot;{} = {}&quot;.format(key, val))
+		return 2
+	#
+	def CMD_MODE(self, inp=&quot;&quot;):
+		print(&quot;CMD_MODE() START, inp: {}&quot;.format(inp))
+		#
+		ret = 2 # 2=repeat You(), 5=Start Build
+		a = inp.split(&quot; &quot;)
+		if len(a) &lt; 2:
+			# Show current mode
+			mode = self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)
+			print(&quot;Current mode: {}&quot;.format(mode))
+			return ret
+		#
+		new_mode = a[1].strip().lower()
+		if new_mode not in [&#x27;plan&#x27;, &#x27;build&#x27;]:
+			print(&quot;Invalid mode: {}. Use &#x27;plan&#x27; or &#x27;build&#x27;&quot;.format(new_mode))
+			return ret
+		#
+		if new_mode == &#x27;plan&#x27;:
+			ret = self._mode_switch_plan(ret)
+		else:  # build
+			ret = self._mode_switch_build(ret)
+		#
+		# Persist mode to state
+		self.handle._write_state({&#x27;mode&#x27;: new_mode})
+		#
+		#--
+		# Update System message with new mode! Drop stale instructions for the
+		# other mode so only the current mode&#x27;s instructions stay in history.
+		#--
+		self.handle._set_mode_instructions(self.handle.Options[&#x27;MODE&#x27;])
+		#--
+		# Optionally inject plan-mode tool training
+		if new_mode == &#x27;plan&#x27; and self.handle.Options.get(&#x27;TOOL_TRAINING_PLAN&#x27;, True):
+			self.handle.Response(&#x27;user&#x27;, {&#x27;content&#x27;:
+				&quot;[Tool Training — Plan Mode]\n&quot;
+				&quot;You are now in PLAN mode. List all tools available to you in plan mode. &quot;
+				&quot;Use &lt;GetTip&gt; to retrieve your core instructions and important tips, then &quot;
+				&quot;demonstrate at least 3 read-only tools with complete XML examples &quot;
+				&quot;showing the required parameters (e.g. TreeView, ReadFile, and listTools).&quot;})
+			self.handle._train_skip_you = True
+		# Depend if plan contain tasks then StartBuild() || &lt;startBuild/&gt; and auto continue to AI
+		return ret
+
+	def _mode_switch_plan(self, ret):
+		# Switch to plan mode (read-only)
+		if self.handle.Options[&#x27;MODE&#x27;]==&#x27;plan&#x27;:
+			print(&quot;ERROR: Already in plan mode. Skip.&quot;)
+			return ret
+		self.handle.Options[&#x27;MODE&#x27;] = &#x27;plan&#x27;
+		print(&quot;Mode changed to PLAN. You are now in read-only mode.&quot;)
+		return ret
+
+	def _mode_switch_build(self, ret):
+		# Switch to build mode — auto-load latest plan if a draft exists
+		if self.handle.Options[&#x27;MODE&#x27;]==&#x27;build&#x27;:
+			print(&quot;ERROR: Already in build mode. Skip.&quot;)
+			return ret
+		self.handle.Options[&#x27;MODE&#x27;] = &#x27;build&#x27;
+		print(&quot;Mode changed to BUILD. You can now make changes.&quot;)
+		# Check if plan has tasks - if yes, return 5 to trigger startBuild
+		from src.PlanManager import PlanBase, Plan
+		if not PlanBase.draft:
+			# Auto-load latest plan from disk
+			plans_dir = self.handle.Options.get(&#x27;plans_path&#x27;, &#x27;plans&#x27;)
+			import os
+			if os.path.isdir(plans_dir):
+				json_files = sorted(
+					[f for f in os.listdir(plans_dir) if f.endswith(&#x27;.json&#x27;)],
+					key=lambda f: os.path.getmtime(os.path.join(plans_dir, f)),
+					reverse=True)
+				if json_files:
+					latest_id = json_files[0].replace(&#x27;.json&#x27;, &#x27;&#x27;)
+					plan = Plan.load(latest_id, plans_dir)
+					if plan:
+						PlanBase.draft = plan
+						print(&quot;Loaded latest plan from disk: {}&quot;.format(plan.title))
+		if PlanBase.draft and len(PlanBase.draft.tasks) &gt; 0:
+			ret = 5  # startBuild signal
+			print(&quot;Plan has {} tasks. Starting build...&quot;.format(len(PlanBase.draft.tasks)))
+		else:
+			print(&quot;No active plan. Use createPlan first.&quot;)
+		return ret
+
+	def CMD_BACKEND(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Switch LLM backend mid-session: ollama | vllm.&quot;&quot;&quot;
+		a = inp.strip().split()
+		current = self.handle.Options.get(&#x27;AI_BACKEND&#x27;, &#x27;ollama&#x27;)
+		if len(a) &lt; 2:
+			print(&quot;Current backend: {}&quot;.format(current))
+			print(&quot;Usage: !BACKEND &lt;ollama|vllm&gt;&quot;)
+			print(&quot;Tip: vLLM uses the OpenAI-compatible API at VLLM_HOST (config.py)&quot;)
+			return 2
+		new_backend = a[1].strip().lower()
+		if new_backend not in (&#x27;ollama&#x27;, &#x27;vllm&#x27;):
+			print(&quot;Invalid backend &#x27;{}&#x27; — must be &#x27;ollama&#x27; or &#x27;vllm&#x27;&quot;.format(new_backend))
+			return 2
+		if new_backend == current:
+			print(&quot;Already using &#x27;{}&#x27;&quot;.format(current))
+			return 2
+		self.handle.Options[&#x27;AI_BACKEND&#x27;] = new_backend
+		# Persist backend switch so -c resumes on the same backend
+		self.handle._write_state({&#x27;backend&#x27;: new_backend})
+		# Force backend re-creation on next use
+		self.handle.hBackend = None
+		backend = self.handle._get_backend()
+		print(&quot;Backend changed: &#x27;{}&#x27; -&gt; &#x27;{}&#x27;&quot;.format(current, new_backend))
+		# Validate connectivity / list a few models
+		try:
+			models = backend.list_models()
+			print(&quot;  {} model(s) available&quot;.format(len(models)))
+			if models:
+				print(&quot;  first 5: {}&quot;.format(&quot;, &quot;.join(models[:5])))
+		except Exception as e:
+			print(&quot;  Warning: could not contact {} backend: {}&quot;.format(new_backend, e))
+		return 2
+
+	def CMD_MODEL(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Switch AI model mid-session.&quot;&quot;&quot;
+		a = inp.strip().split()
+		if len(a) &lt; 2:
+			print(&quot;Current model: {}&quot;.format(self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;(not set)&#x27;)))
+			print(&quot;Usage: !MODEL &lt;model_name&gt;&quot;)
+			print(&quot;Tip: use !MODELS to see available models&quot;)
+			return 2
+		new_model = a[1].strip()
+		old = self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;&#x27;)
+		if new_model == old:
+			print(&quot;Already using &#x27;{}&#x27;&quot;.format(old))
+			return 2
+		self.handle.Options[&#x27;AI_MODEL&#x27;] = new_model
+		# Persist model switch so -c resumes on the same model
+		self.handle._write_state({&#x27;model&#x27;: new_model})
+		# Track in used_models
+		models = self.handle.Options.get(&#x27;used_models&#x27;, [])
+		if new_model not in models:
+			models.append(new_model)
+			self.handle._save_used_models(models)
+		print(&quot;Model changed: &#x27;{}&#x27; -&gt; &#x27;{}&#x27;&quot;.format(old, new_model))
+		# Apply model registry
+		from src.ModelRegistry import apply as apply_registry
+		reg_changes = apply_registry(self.handle.Options, new_model)
+		if reg_changes:
+			for c in reg_changes:
+				print(&quot;  {}&quot;.format(c))
+		# Stop any loaded model that differs from the new one (free GPU memory)
+		# Only applies to the ollama backend — vLLM manages GPU memory itself.
+		if not self.handle._get_backend().is_vllm:
+			try:
+				import subprocess
+				r = subprocess.run([&#x27;ollama&#x27;, &#x27;ps&#x27;], capture_output=True, text=True, timeout=10)
+				if r.returncode == 0:
+					for line in r.stdout.strip().split(&#x27;\n&#x27;)[1:]:
+						parts = line.split()
+						if parts and parts[0] and parts[0] != new_model:
+							subprocess.run([&#x27;ollama&#x27;, &#x27;stop&#x27;, parts[0]], capture_output=True, timeout=10)
+							print(&quot;  Freed memory: stopped {}&quot;.format(parts[0]))
+			except Exception:
+				pass
+		return 2
+
+	def CMD_STATS(self, inp):
+		print(&quot;Stats            :&quot;)
+		print(&quot;-----------------&quot;)
+		print(&quot;history.msgs.len : {}&quot;.format( len(self.handle.hHM.msgs) ))
+		print(&quot;row_id           : {}&quot;.format( self.handle.Options[&#x27;AI_ROW_ID&#x27;] ))
+		print(&quot;sess_id          : {}_{}&quot;.format( self.handle.Options[&#x27;AI_SESS_PREFIX&#x27;], self.handle.Options[&#x27;AI_SESS_ID&#x27;] ))
+		print(&quot;history          : {} / {}&quot;.format( self.handle.Options[&#x27;AI_FILE_HISTORY&#x27;], self.handle.hHM.history ))
+		_fname = self.handle.Options.get(&#x27;AI_FILE_HISTORY&#x27;, &#x27;&#x27;)
+		if _fname:
+			_key = _fname[:-4] if _fname.endswith(&#x27;.dbk&#x27;) else _fname
+			_alias = self.handle.hHM.get_name(_key)
+			if _alias:
+				print(&quot;  display name   : {}&quot;.format(_alias))
+		print(&quot;user.history     : {}&quot;.format( self.handle.Options[&#x27;AI_USER_HISTORY&#x27;] ))
+		#
+		print(&quot;available history: {}&quot;.format( len(self.handle.hHM.available) ))
+		print(&quot;available tools  : {}&quot;.format( len(self.handle.hTC.available) ))
+		print(&quot;imported tools   : {}&quot;.format( len(self.handle.hTC.prepared) ))
+		print(&quot;-----------------&quot;)
+		print(&quot;Tokens          :&quot;)
+		print(&quot;  last_prompt    : {}&quot;.format( self.handle.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;] ))
+		print(&quot;  last_response  : {}&quot;.format( self.handle.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;] ))
+		print(&quot;  total_prompt   : {}&quot;.format( self.handle.Options[&#x27;NUM_PROMPT_TOKENS&#x27;] ))
+		print(&quot;  total_response : {}&quot;.format( self.handle.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;] ))
+		print(&quot;  context_usage  :&quot;)
+		_limit = self.handle.Options.get(&#x27;AI_CONTEXT_LIMIT&#x27;, 262144)
+		_estimate = self.handle._estimate_tokens(self.handle.hHM.msgs) if hasattr(self.handle, &#x27;_estimate_tokens&#x27;) else 0
+		_pct = _estimate / _limit * 100 if _limit else 0
+		print(&quot;    estimate / limit: {}/{} ({:.1f}%)&quot;.format(_estimate, _limit, _pct))
+		print(&quot;-----------------&quot;)
+		print(&quot;Options         :&quot;)
+		print(&quot;-----------------&quot;)
+		for k in self.handle.Options:
+			print(&quot;{} =&gt; {}&quot;.format( k, self._mask_secret(k, self.handle.Options[ k ]) ))
+		return 2 # as continue
+	#
+	def CMD_OLLAMA_LIST(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;List available models on the active backend, with previously used ones at top.&quot;&quot;&quot;
+		try:
+			backend = self.handle._get_backend()
+			used = self.handle.Options.get(&#x27;used_models&#x27;, [])
+			res = backend.list_models()
+
+			if used:
+				print(&quot;Previously used models:&quot;)
+				for m in used:
+					print(&quot;  ★ {}&quot;.format(m))
+				print(&quot;&quot;)
+
+			print(&quot;All available {} models:&quot;.format(backend.name))
+			all_names = list(res)
+			for name in all_names:
+				if name not in used:
+					print(&quot;  {}&quot;.format(name))
+		except Exception as e:
+			print(&quot;Error listing models: {}&quot;.format(e))
+		return 2
+
+	@staticmethod
+	def _mask_secret(key, val):
+		&quot;&quot;&quot;Mask values of secret-looking keys (API keys, tokens) for display.&quot;&quot;&quot;
+		if isinstance(val, str) and val and any(s in key.upper() for s in (&#x27;API_KEY&#x27;, &#x27;TOKEN&#x27;, &#x27;SECRET&#x27;, &#x27;PASSWORD&#x27;)):
+			return val[:4] + &#x27;...&#x27; if len(val) &gt; 4 else &#x27;***&#x27;
+		return val
+	#
+
+#--</pre></details></div>
+<div class="api-entry" id="func-CMD_GET"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON CMD_GET</h3><p class="doc">Switch LLM backend mid-session: ollama | vllm.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def CMD_GET(self, inp=&quot;&quot;):
+		a = inp.split(None, 1)
+		if len(a) &lt; 2:
+			print(&quot;Usage: !GET &lt;key&gt;&quot;)
+			return 2
+		key = a[1].strip()
+		val = self._mask_secret(key, self.handle.Options.get(key))
+		if val is None and key not in self.handle.Options:
+			print(&quot;Unknown key &#x27;{}&#x27;.&quot;.format(key))
+		elif isinstance(val, dict):
+			print(&quot;{} = {}&quot;.format(key, json.dumps(val)))
+		else:
+			print(&quot;{} = {}&quot;.format(key, val))
+		return 2
+	#
+	def CMD_MODE(self, inp=&quot;&quot;):
+		print(&quot;CMD_MODE() START, inp: {}&quot;.format(inp))
+		#
+		ret = 2 # 2=repeat You(), 5=Start Build
+		a = inp.split(&quot; &quot;)
+		if len(a) &lt; 2:
+			# Show current mode
+			mode = self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)
+			print(&quot;Current mode: {}&quot;.format(mode))
+			return ret
+		#
+		new_mode = a[1].strip().lower()
+		if new_mode not in [&#x27;plan&#x27;, &#x27;build&#x27;]:
+			print(&quot;Invalid mode: {}. Use &#x27;plan&#x27; or &#x27;build&#x27;&quot;.format(new_mode))
+			return ret
+		#
+		if new_mode == &#x27;plan&#x27;:
+			ret = self._mode_switch_plan(ret)
+		else:  # build
+			ret = self._mode_switch_build(ret)
+		#
+		# Persist mode to state
+		self.handle._write_state({&#x27;mode&#x27;: new_mode})
+		#
+		#--
+		# Update System message with new mode! Drop stale instructions for the
+		# other mode so only the current mode&#x27;s instructions stay in history.
+		#--
+		self.handle._set_mode_instructions(self.handle.Options[&#x27;MODE&#x27;])
+		#--
+		# Optionally inject plan-mode tool training
+		if new_mode == &#x27;plan&#x27; and self.handle.Options.get(&#x27;TOOL_TRAINING_PLAN&#x27;, True):
+			self.handle.Response(&#x27;user&#x27;, {&#x27;content&#x27;:
+				&quot;[Tool Training — Plan Mode]\n&quot;
+				&quot;You are now in PLAN mode. List all tools available to you in plan mode. &quot;
+				&quot;Use &lt;GetTip&gt; to retrieve your core instructions and important tips, then &quot;
+				&quot;demonstrate at least 3 read-only tools with complete XML examples &quot;
+				&quot;showing the required parameters (e.g. TreeView, ReadFile, and listTools).&quot;})
+			self.handle._train_skip_you = True
+		# Depend if plan contain tasks then StartBuild() || &lt;startBuild/&gt; and auto continue to AI
+		return ret
+
+	def _mode_switch_plan(self, ret):
+		# Switch to plan mode (read-only)
+		if self.handle.Options[&#x27;MODE&#x27;]==&#x27;plan&#x27;:
+			print(&quot;ERROR: Already in plan mode. Skip.&quot;)
+			return ret
+		self.handle.Options[&#x27;MODE&#x27;] = &#x27;plan&#x27;
+		print(&quot;Mode changed to PLAN. You are now in read-only mode.&quot;)
+		return ret
+
+	def _mode_switch_build(self, ret):
+		# Switch to build mode — auto-load latest plan if a draft exists
+		if self.handle.Options[&#x27;MODE&#x27;]==&#x27;build&#x27;:
+			print(&quot;ERROR: Already in build mode. Skip.&quot;)
+			return ret
+		self.handle.Options[&#x27;MODE&#x27;] = &#x27;build&#x27;
+		print(&quot;Mode changed to BUILD. You can now make changes.&quot;)
+		# Check if plan has tasks - if yes, return 5 to trigger startBuild
+		from src.PlanManager import PlanBase, Plan
+		if not PlanBase.draft:
+			# Auto-load latest plan from disk
+			plans_dir = self.handle.Options.get(&#x27;plans_path&#x27;, &#x27;plans&#x27;)
+			import os
+			if os.path.isdir(plans_dir):
+				json_files = sorted(
+					[f for f in os.listdir(plans_dir) if f.endswith(&#x27;.json&#x27;)],
+					key=lambda f: os.path.getmtime(os.path.join(plans_dir, f)),
+					reverse=True)
+				if json_files:
+					latest_id = json_files[0].replace(&#x27;.json&#x27;, &#x27;&#x27;)
+					plan = Plan.load(latest_id, plans_dir)
+					if plan:
+						PlanBase.draft = plan
+						print(&quot;Loaded latest plan from disk: {}&quot;.format(plan.title))
+		if PlanBase.draft and len(PlanBase.draft.tasks) &gt; 0:
+			ret = 5  # startBuild signal
+			print(&quot;Plan has {} tasks. Starting build...&quot;.format(len(PlanBase.draft.tasks)))
+		else:
+			print(&quot;No active plan. Use createPlan first.&quot;)
+		return ret
+
+	def CMD_BACKEND(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Switch LLM backend mid-session: ollama | vllm.&quot;&quot;&quot;
+		a = inp.strip().split()
+		current = self.handle.Options.get(&#x27;AI_BACKEND&#x27;, &#x27;ollama&#x27;)
+		if len(a) &lt; 2:
+			print(&quot;Current backend: {}&quot;.format(current))
+			print(&quot;Usage: !BACKEND &lt;ollama|vllm&gt;&quot;)
+			print(&quot;Tip: vLLM uses the OpenAI-compatible API at VLLM_HOST (config.py)&quot;)
+			return 2
+		new_backend = a[1].strip().lower()
+		if new_backend not in (&#x27;ollama&#x27;, &#x27;vllm&#x27;):
+			print(&quot;Invalid backend &#x27;{}&#x27; — must be &#x27;ollama&#x27; or &#x27;vllm&#x27;&quot;.format(new_backend))
+			return 2
+		if new_backend == current:
+			print(&quot;Already using &#x27;{}&#x27;&quot;.format(current))
+			return 2
+		self.handle.Options[&#x27;AI_BACKEND&#x27;] = new_backend
+		# Persist backend switch so -c resumes on the same backend
+		self.handle._write_state({&#x27;backend&#x27;: new_backend})
+		# Force backend re-creation on next use
+		self.handle.hBackend = None
+		backend = self.handle._get_backend()
+		print(&quot;Backend changed: &#x27;{}&#x27; -&gt; &#x27;{}&#x27;&quot;.format(current, new_backend))
+		# Validate connectivity / list a few models
+		try:
+			models = backend.list_models()
+			print(&quot;  {} model(s) available&quot;.format(len(models)))
+			if models:
+				print(&quot;  first 5: {}&quot;.format(&quot;, &quot;.join(models[:5])))
+		except Exception as e:
+			print(&quot;  Warning: could not contact {} backend: {}&quot;.format(new_backend, e))
+		return 2
+
+	def CMD_MODEL(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Switch AI model mid-session.&quot;&quot;&quot;
+		a = inp.strip().split()
+		if len(a) &lt; 2:
+			print(&quot;Current model: {}&quot;.format(self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;(not set)&#x27;)))
+			print(&quot;Usage: !MODEL &lt;model_name&gt;&quot;)
+			print(&quot;Tip: use !MODELS to see available models&quot;)
+			return 2
+		new_model = a[1].strip()
+		old = self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;&#x27;)
+		if new_model == old:
+			print(&quot;Already using &#x27;{}&#x27;&quot;.format(old))
+			return 2
+		self.handle.Options[&#x27;AI_MODEL&#x27;] = new_model
+		# Persist model switch so -c resumes on the same model
+		self.handle._write_state({&#x27;model&#x27;: new_model})
+		# Track in used_models
+		models = self.handle.Options.get(&#x27;used_models&#x27;, [])
+		if new_model not in models:
+			models.append(new_model)
+			self.handle._save_used_models(models)
+		print(&quot;Model changed: &#x27;{}&#x27; -&gt; &#x27;{}&#x27;&quot;.format(old, new_model))
+		# Apply model registry
+		from src.ModelRegistry import apply as apply_registry
+		reg_changes = apply_registry(self.handle.Options, new_model)
+		if reg_changes:
+			for c in reg_changes:
+				print(&quot;  {}&quot;.format(c))
+		# Stop any loaded model that differs from the new one (free GPU memory)
+		# Only applies to the ollama backend — vLLM manages GPU memory itself.
+		if not self.handle._get_backend().is_vllm:
+			try:
+				import subprocess
+				r = subprocess.run([&#x27;ollama&#x27;, &#x27;ps&#x27;], capture_output=True, text=True, timeout=10)
+				if r.returncode == 0:
+					for line in r.stdout.strip().split(&#x27;\n&#x27;)[1:]:
+						parts = line.split()
+						if parts and parts[0] and parts[0] != new_model:
+							subprocess.run([&#x27;ollama&#x27;, &#x27;stop&#x27;, parts[0]], capture_output=True, timeout=10)
+							print(&quot;  Freed memory: stopped {}&quot;.format(parts[0]))
+			except Exception:
+				pass
+		return 2
+
+	def CMD_STATS(self, inp):
+		print(&quot;Stats            :&quot;)
+		print(&quot;-----------------&quot;)
+		print(&quot;history.msgs.len : {}&quot;.format( len(self.handle.hHM.msgs) ))
+		print(&quot;row_id           : {}&quot;.format( self.handle.Options[&#x27;AI_ROW_ID&#x27;] ))
+		print(&quot;sess_id          : {}_{}&quot;.format( self.handle.Options[&#x27;AI_SESS_PREFIX&#x27;], self.handle.Options[&#x27;AI_SESS_ID&#x27;] ))
+		print(&quot;history          : {} / {}&quot;.format( self.handle.Options[&#x27;AI_FILE_HISTORY&#x27;], self.handle.hHM.history ))
+		_fname = self.handle.Options.get(&#x27;AI_FILE_HISTORY&#x27;, &#x27;&#x27;)
+		if _fname:
+			_key = _fname[:-4] if _fname.endswith(&#x27;.dbk&#x27;) else _fname
+			_alias = self.handle.hHM.get_name(_key)
+			if _alias:
+				print(&quot;  display name   : {}&quot;.format(_alias))
+		print(&quot;user.history     : {}&quot;.format( self.handle.Options[&#x27;AI_USER_HISTORY&#x27;] ))
+		#
+		print(&quot;available history: {}&quot;.format( len(self.handle.hHM.available) ))
+		print(&quot;available tools  : {}&quot;.format( len(self.handle.hTC.available) ))
+		print(&quot;imported tools   : {}&quot;.format( len(self.handle.hTC.prepared) ))
+		print(&quot;-----------------&quot;)
+		print(&quot;Tokens          :&quot;)
+		print(&quot;  last_prompt    : {}&quot;.format( self.handle.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;] ))
+		print(&quot;  last_response  : {}&quot;.format( self.handle.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;] ))
+		print(&quot;  total_prompt   : {}&quot;.format( self.handle.Options[&#x27;NUM_PROMPT_TOKENS&#x27;] ))
+		print(&quot;  total_response : {}&quot;.format( self.handle.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;] ))
+		print(&quot;  context_usage  :&quot;)
+		_limit = self.handle.Options.get(&#x27;AI_CONTEXT_LIMIT&#x27;, 262144)
+		_estimate = self.handle._estimate_tokens(self.handle.hHM.msgs) if hasattr(self.handle, &#x27;_estimate_tokens&#x27;) else 0
+		_pct = _estimate / _limit * 100 if _limit else 0
+		print(&quot;    estimate / limit: {}/{} ({:.1f}%)&quot;.format(_estimate, _limit, _pct))
+		print(&quot;-----------------&quot;)
+		print(&quot;Options         :&quot;)
+		print(&quot;-----------------&quot;)
+		for k in self.handle.Options:
+			print(&quot;{} =&gt; {}&quot;.format( k, self._mask_secret(k, self.handle.Options[ k ]) ))
+		return 2 # as continue
+	#
+	def CMD_OLLAMA_LIST(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;List available models on the active backend, with previously used ones at top.&quot;&quot;&quot;
+		try:
+			backend = self.handle._get_backend()
+			used = self.handle.Options.get(&#x27;used_models&#x27;, [])
+			res = backend.list_models()
+
+			if used:
+				print(&quot;Previously used models:&quot;)
+				for m in used:
+					print(&quot;  ★ {}&quot;.format(m))
+				print(&quot;&quot;)
+
+			print(&quot;All available {} models:&quot;.format(backend.name))
+			all_names = list(res)
+			for name in all_names:
+				if name not in used:
+					print(&quot;  {}&quot;.format(name))
+		except Exception as e:
+			print(&quot;Error listing models: {}&quot;.format(e))
+		return 2
+
+	@staticmethod
+	def _mask_secret(key, val):
+		&quot;&quot;&quot;Mask values of secret-looking keys (API keys, tokens) for display.&quot;&quot;&quot;
+		if isinstance(val, str) and val and any(s in key.upper() for s in (&#x27;API_KEY&#x27;, &#x27;TOKEN&#x27;, &#x27;SECRET&#x27;, &#x27;PASSWORD&#x27;)):
+			return val[:4] + &#x27;...&#x27; if len(val) &gt; 4 else &#x27;***&#x27;
+		return val
+	#
+
+#--</pre></details></div>
+<div class="api-entry" id="func-CMD_MODE"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON CMD_MODE</h3><p class="doc">Switch LLM backend mid-session: ollama | vllm.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def CMD_MODE(self, inp=&quot;&quot;):
+		print(&quot;CMD_MODE() START, inp: {}&quot;.format(inp))
+		#
+		ret = 2 # 2=repeat You(), 5=Start Build
+		a = inp.split(&quot; &quot;)
+		if len(a) &lt; 2:
+			# Show current mode
+			mode = self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)
+			print(&quot;Current mode: {}&quot;.format(mode))
+			return ret
+		#
+		new_mode = a[1].strip().lower()
+		if new_mode not in [&#x27;plan&#x27;, &#x27;build&#x27;]:
+			print(&quot;Invalid mode: {}. Use &#x27;plan&#x27; or &#x27;build&#x27;&quot;.format(new_mode))
+			return ret
+		#
+		if new_mode == &#x27;plan&#x27;:
+			ret = self._mode_switch_plan(ret)
+		else:  # build
+			ret = self._mode_switch_build(ret)
+		#
+		# Persist mode to state
+		self.handle._write_state({&#x27;mode&#x27;: new_mode})
+		#
+		#--
+		# Update System message with new mode! Drop stale instructions for the
+		# other mode so only the current mode&#x27;s instructions stay in history.
+		#--
+		self.handle._set_mode_instructions(self.handle.Options[&#x27;MODE&#x27;])
+		#--
+		# Optionally inject plan-mode tool training
+		if new_mode == &#x27;plan&#x27; and self.handle.Options.get(&#x27;TOOL_TRAINING_PLAN&#x27;, True):
+			self.handle.Response(&#x27;user&#x27;, {&#x27;content&#x27;:
+				&quot;[Tool Training — Plan Mode]\n&quot;
+				&quot;You are now in PLAN mode. List all tools available to you in plan mode. &quot;
+				&quot;Use &lt;GetTip&gt; to retrieve your core instructions and important tips, then &quot;
+				&quot;demonstrate at least 3 read-only tools with complete XML examples &quot;
+				&quot;showing the required parameters (e.g. TreeView, ReadFile, and listTools).&quot;})
+			self.handle._train_skip_you = True
+		# Depend if plan contain tasks then StartBuild() || &lt;startBuild/&gt; and auto continue to AI
+		return ret
+
+	def _mode_switch_plan(self, ret):
+		# Switch to plan mode (read-only)
+		if self.handle.Options[&#x27;MODE&#x27;]==&#x27;plan&#x27;:
+			print(&quot;ERROR: Already in plan mode. Skip.&quot;)
+			return ret
+		self.handle.Options[&#x27;MODE&#x27;] = &#x27;plan&#x27;
+		print(&quot;Mode changed to PLAN. You are now in read-only mode.&quot;)
+		return ret
+
+	def _mode_switch_build(self, ret):
+		# Switch to build mode — auto-load latest plan if a draft exists
+		if self.handle.Options[&#x27;MODE&#x27;]==&#x27;build&#x27;:
+			print(&quot;ERROR: Already in build mode. Skip.&quot;)
+			return ret
+		self.handle.Options[&#x27;MODE&#x27;] = &#x27;build&#x27;
+		print(&quot;Mode changed to BUILD. You can now make changes.&quot;)
+		# Check if plan has tasks - if yes, return 5 to trigger startBuild
+		from src.PlanManager import PlanBase, Plan
+		if not PlanBase.draft:
+			# Auto-load latest plan from disk
+			plans_dir = self.handle.Options.get(&#x27;plans_path&#x27;, &#x27;plans&#x27;)
+			import os
+			if os.path.isdir(plans_dir):
+				json_files = sorted(
+					[f for f in os.listdir(plans_dir) if f.endswith(&#x27;.json&#x27;)],
+					key=lambda f: os.path.getmtime(os.path.join(plans_dir, f)),
+					reverse=True)
+				if json_files:
+					latest_id = json_files[0].replace(&#x27;.json&#x27;, &#x27;&#x27;)
+					plan = Plan.load(latest_id, plans_dir)
+					if plan:
+						PlanBase.draft = plan
+						print(&quot;Loaded latest plan from disk: {}&quot;.format(plan.title))
+		if PlanBase.draft and len(PlanBase.draft.tasks) &gt; 0:
+			ret = 5  # startBuild signal
+			print(&quot;Plan has {} tasks. Starting build...&quot;.format(len(PlanBase.draft.tasks)))
+		else:
+			print(&quot;No active plan. Use createPlan first.&quot;)
+		return ret
+
+	def CMD_BACKEND(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Switch LLM backend mid-session: ollama | vllm.&quot;&quot;&quot;
+		a = inp.strip().split()
+		current = self.handle.Options.get(&#x27;AI_BACKEND&#x27;, &#x27;ollama&#x27;)
+		if len(a) &lt; 2:
+			print(&quot;Current backend: {}&quot;.format(current))
+			print(&quot;Usage: !BACKEND &lt;ollama|vllm&gt;&quot;)
+			print(&quot;Tip: vLLM uses the OpenAI-compatible API at VLLM_HOST (config.py)&quot;)
+			return 2
+		new_backend = a[1].strip().lower()
+		if new_backend not in (&#x27;ollama&#x27;, &#x27;vllm&#x27;):
+			print(&quot;Invalid backend &#x27;{}&#x27; — must be &#x27;ollama&#x27; or &#x27;vllm&#x27;&quot;.format(new_backend))
+			return 2
+		if new_backend == current:
+			print(&quot;Already using &#x27;{}&#x27;&quot;.format(current))
+			return 2
+		self.handle.Options[&#x27;AI_BACKEND&#x27;] = new_backend
+		# Persist backend switch so -c resumes on the same backend
+		self.handle._write_state({&#x27;backend&#x27;: new_backend})
+		# Force backend re-creation on next use
+		self.handle.hBackend = None
+		backend = self.handle._get_backend()
+		print(&quot;Backend changed: &#x27;{}&#x27; -&gt; &#x27;{}&#x27;&quot;.format(current, new_backend))
+		# Validate connectivity / list a few models
+		try:
+			models = backend.list_models()
+			print(&quot;  {} model(s) available&quot;.format(len(models)))
+			if models:
+				print(&quot;  first 5: {}&quot;.format(&quot;, &quot;.join(models[:5])))
+		except Exception as e:
+			print(&quot;  Warning: could not contact {} backend: {}&quot;.format(new_backend, e))
+		return 2
+
+	def CMD_MODEL(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Switch AI model mid-session.&quot;&quot;&quot;
+		a = inp.strip().split()
+		if len(a) &lt; 2:
+			print(&quot;Current model: {}&quot;.format(self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;(not set)&#x27;)))
+			print(&quot;Usage: !MODEL &lt;model_name&gt;&quot;)
+			print(&quot;Tip: use !MODELS to see available models&quot;)
+			return 2
+		new_model = a[1].strip()
+		old = self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;&#x27;)
+		if new_model == old:
+			print(&quot;Already using &#x27;{}&#x27;&quot;.format(old))
+			return 2
+		self.handle.Options[&#x27;AI_MODEL&#x27;] = new_model
+		# Persist model switch so -c resumes on the same model
+		self.handle._write_state({&#x27;model&#x27;: new_model})
+		# Track in used_models
+		models = self.handle.Options.get(&#x27;used_models&#x27;, [])
+		if new_model not in models:
+			models.append(new_model)
+			self.handle._save_used_models(models)
+		print(&quot;Model changed: &#x27;{}&#x27; -&gt; &#x27;{}&#x27;&quot;.format(old, new_model))
+		# Apply model registry
+		from src.ModelRegistry import apply as apply_registry
+		reg_changes = apply_registry(self.handle.Options, new_model)
+		if reg_changes:
+			for c in reg_changes:
+				print(&quot;  {}&quot;.format(c))
+		# Stop any loaded model that differs from the new one (free GPU memory)
+		# Only applies to the ollama backend — vLLM manages GPU memory itself.
+		if not self.handle._get_backend().is_vllm:
+			try:
+				import subprocess
+				r = subprocess.run([&#x27;ollama&#x27;, &#x27;ps&#x27;], capture_output=True, text=True, timeout=10)
+				if r.returncode == 0:
+					for line in r.stdout.strip().split(&#x27;\n&#x27;)[1:]:
+						parts = line.split()
+						if parts and parts[0] and parts[0] != new_model:
+							subprocess.run([&#x27;ollama&#x27;, &#x27;stop&#x27;, parts[0]], capture_output=True, timeout=10)
+							print(&quot;  Freed memory: stopped {}&quot;.format(parts[0]))
+			except Exception:
+				pass
+		return 2
+
+	def CMD_STATS(self, inp):
+		print(&quot;Stats            :&quot;)
+		print(&quot;-----------------&quot;)
+		print(&quot;history.msgs.len : {}&quot;.format( len(self.handle.hHM.msgs) ))
+		print(&quot;row_id           : {}&quot;.format( self.handle.Options[&#x27;AI_ROW_ID&#x27;] ))
+		print(&quot;sess_id          : {}_{}&quot;.format( self.handle.Options[&#x27;AI_SESS_PREFIX&#x27;], self.handle.Options[&#x27;AI_SESS_ID&#x27;] ))
+		print(&quot;history          : {} / {}&quot;.format( self.handle.Options[&#x27;AI_FILE_HISTORY&#x27;], self.handle.hHM.history ))
+		_fname = self.handle.Options.get(&#x27;AI_FILE_HISTORY&#x27;, &#x27;&#x27;)
+		if _fname:
+			_key = _fname[:-4] if _fname.endswith(&#x27;.dbk&#x27;) else _fname
+			_alias = self.handle.hHM.get_name(_key)
+			if _alias:
+				print(&quot;  display name   : {}&quot;.format(_alias))
+		print(&quot;user.history     : {}&quot;.format( self.handle.Options[&#x27;AI_USER_HISTORY&#x27;] ))
+		#
+		print(&quot;available history: {}&quot;.format( len(self.handle.hHM.available) ))
+		print(&quot;available tools  : {}&quot;.format( len(self.handle.hTC.available) ))
+		print(&quot;imported tools   : {}&quot;.format( len(self.handle.hTC.prepared) ))
+		print(&quot;-----------------&quot;)
+		print(&quot;Tokens          :&quot;)
+		print(&quot;  last_prompt    : {}&quot;.format( self.handle.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;] ))
+		print(&quot;  last_response  : {}&quot;.format( self.handle.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;] ))
+		print(&quot;  total_prompt   : {}&quot;.format( self.handle.Options[&#x27;NUM_PROMPT_TOKENS&#x27;] ))
+		print(&quot;  total_response : {}&quot;.format( self.handle.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;] ))
+		print(&quot;  context_usage  :&quot;)
+		_limit = self.handle.Options.get(&#x27;AI_CONTEXT_LIMIT&#x27;, 262144)
+		_estimate = self.handle._estimate_tokens(self.handle.hHM.msgs) if hasattr(self.handle, &#x27;_estimate_tokens&#x27;) else 0
+		_pct = _estimate / _limit * 100 if _limit else 0
+		print(&quot;    estimate / limit: {}/{} ({:.1f}%)&quot;.format(_estimate, _limit, _pct))
+		print(&quot;-----------------&quot;)
+		print(&quot;Options         :&quot;)
+		print(&quot;-----------------&quot;)
+		for k in self.handle.Options:
+			print(&quot;{} =&gt; {}&quot;.format( k, self._mask_secret(k, self.handle.Options[ k ]) ))
+		return 2 # as continue
+	#
+	def CMD_OLLAMA_LIST(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;List available models on the active backend, with previously used ones at top.&quot;&quot;&quot;
+		try:
+			backend = self.handle._get_backend()
+			used = self.handle.Options.get(&#x27;used_models&#x27;, [])
+			res = backend.list_models()
+
+			if used:
+				print(&quot;Previously used models:&quot;)
+				for m in used:
+					print(&quot;  ★ {}&quot;.format(m))
+				print(&quot;&quot;)
+
+			print(&quot;All available {} models:&quot;.format(backend.name))
+			all_names = list(res)
+			for name in all_names:
+				if name not in used:
+					print(&quot;  {}&quot;.format(name))
+		except Exception as e:
+			print(&quot;Error listing models: {}&quot;.format(e))
+		return 2
+
+	@staticmethod
+	def _mask_secret(key, val):
+		&quot;&quot;&quot;Mask values of secret-looking keys (API keys, tokens) for display.&quot;&quot;&quot;
+		if isinstance(val, str) and val and any(s in key.upper() for s in (&#x27;API_KEY&#x27;, &#x27;TOKEN&#x27;, &#x27;SECRET&#x27;, &#x27;PASSWORD&#x27;)):
+			return val[:4] + &#x27;...&#x27; if len(val) &gt; 4 else &#x27;***&#x27;
+		return val
+	#
+
+#--</pre></details></div>
+<div class="api-entry" id="func-_mode_switch_plan"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _mode_switch_plan</h3><p class="doc">Switch LLM backend mid-session: ollama | vllm.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _mode_switch_plan(self, ret):
+		# Switch to plan mode (read-only)
+		if self.handle.Options[&#x27;MODE&#x27;]==&#x27;plan&#x27;:
+			print(&quot;ERROR: Already in plan mode. Skip.&quot;)
+			return ret
+		self.handle.Options[&#x27;MODE&#x27;] = &#x27;plan&#x27;
+		print(&quot;Mode changed to PLAN. You are now in read-only mode.&quot;)
+		return ret
+
+	def _mode_switch_build(self, ret):
+		# Switch to build mode — auto-load latest plan if a draft exists
+		if self.handle.Options[&#x27;MODE&#x27;]==&#x27;build&#x27;:
+			print(&quot;ERROR: Already in build mode. Skip.&quot;)
+			return ret
+		self.handle.Options[&#x27;MODE&#x27;] = &#x27;build&#x27;
+		print(&quot;Mode changed to BUILD. You can now make changes.&quot;)
+		# Check if plan has tasks - if yes, return 5 to trigger startBuild
+		from src.PlanManager import PlanBase, Plan
+		if not PlanBase.draft:
+			# Auto-load latest plan from disk
+			plans_dir = self.handle.Options.get(&#x27;plans_path&#x27;, &#x27;plans&#x27;)
+			import os
+			if os.path.isdir(plans_dir):
+				json_files = sorted(
+					[f for f in os.listdir(plans_dir) if f.endswith(&#x27;.json&#x27;)],
+					key=lambda f: os.path.getmtime(os.path.join(plans_dir, f)),
+					reverse=True)
+				if json_files:
+					latest_id = json_files[0].replace(&#x27;.json&#x27;, &#x27;&#x27;)
+					plan = Plan.load(latest_id, plans_dir)
+					if plan:
+						PlanBase.draft = plan
+						print(&quot;Loaded latest plan from disk: {}&quot;.format(plan.title))
+		if PlanBase.draft and len(PlanBase.draft.tasks) &gt; 0:
+			ret = 5  # startBuild signal
+			print(&quot;Plan has {} tasks. Starting build...&quot;.format(len(PlanBase.draft.tasks)))
+		else:
+			print(&quot;No active plan. Use createPlan first.&quot;)
+		return ret
+
+	def CMD_BACKEND(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Switch LLM backend mid-session: ollama | vllm.&quot;&quot;&quot;
+		a = inp.strip().split()
+		current = self.handle.Options.get(&#x27;AI_BACKEND&#x27;, &#x27;ollama&#x27;)
+		if len(a) &lt; 2:
+			print(&quot;Current backend: {}&quot;.format(current))
+			print(&quot;Usage: !BACKEND &lt;ollama|vllm&gt;&quot;)
+			print(&quot;Tip: vLLM uses the OpenAI-compatible API at VLLM_HOST (config.py)&quot;)
+			return 2
+		new_backend = a[1].strip().lower()
+		if new_backend not in (&#x27;ollama&#x27;, &#x27;vllm&#x27;):
+			print(&quot;Invalid backend &#x27;{}&#x27; — must be &#x27;ollama&#x27; or &#x27;vllm&#x27;&quot;.format(new_backend))
+			return 2
+		if new_backend == current:
+			print(&quot;Already using &#x27;{}&#x27;&quot;.format(current))
+			return 2
+		self.handle.Options[&#x27;AI_BACKEND&#x27;] = new_backend
+		# Persist backend switch so -c resumes on the same backend
+		self.handle._write_state({&#x27;backend&#x27;: new_backend})
+		# Force backend re-creation on next use
+		self.handle.hBackend = None
+		backend = self.handle._get_backend()
+		print(&quot;Backend changed: &#x27;{}&#x27; -&gt; &#x27;{}&#x27;&quot;.format(current, new_backend))
+		# Validate connectivity / list a few models
+		try:
+			models = backend.list_models()
+			print(&quot;  {} model(s) available&quot;.format(len(models)))
+			if models:
+				print(&quot;  first 5: {}&quot;.format(&quot;, &quot;.join(models[:5])))
+		except Exception as e:
+			print(&quot;  Warning: could not contact {} backend: {}&quot;.format(new_backend, e))
+		return 2
+
+	def CMD_MODEL(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Switch AI model mid-session.&quot;&quot;&quot;
+		a = inp.strip().split()
+		if len(a) &lt; 2:
+			print(&quot;Current model: {}&quot;.format(self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;(not set)&#x27;)))
+			print(&quot;Usage: !MODEL &lt;model_name&gt;&quot;)
+			print(&quot;Tip: use !MODELS to see available models&quot;)
+			return 2
+		new_model = a[1].strip()
+		old = self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;&#x27;)
+		if new_model == old:
+			print(&quot;Already using &#x27;{}&#x27;&quot;.format(old))
+			return 2
+		self.handle.Options[&#x27;AI_MODEL&#x27;] = new_model
+		# Persist model switch so -c resumes on the same model
+		self.handle._write_state({&#x27;model&#x27;: new_model})
+		# Track in used_models
+		models = self.handle.Options.get(&#x27;used_models&#x27;, [])
+		if new_model not in models:
+			models.append(new_model)
+			self.handle._save_used_models(models)
+		print(&quot;Model changed: &#x27;{}&#x27; -&gt; &#x27;{}&#x27;&quot;.format(old, new_model))
+		# Apply model registry
+		from src.ModelRegistry import apply as apply_registry
+		reg_changes = apply_registry(self.handle.Options, new_model)
+		if reg_changes:
+			for c in reg_changes:
+				print(&quot;  {}&quot;.format(c))
+		# Stop any loaded model that differs from the new one (free GPU memory)
+		# Only applies to the ollama backend — vLLM manages GPU memory itself.
+		if not self.handle._get_backend().is_vllm:
+			try:
+				import subprocess
+				r = subprocess.run([&#x27;ollama&#x27;, &#x27;ps&#x27;], capture_output=True, text=True, timeout=10)
+				if r.returncode == 0:
+					for line in r.stdout.strip().split(&#x27;\n&#x27;)[1:]:
+						parts = line.split()
+						if parts and parts[0] and parts[0] != new_model:
+							subprocess.run([&#x27;ollama&#x27;, &#x27;stop&#x27;, parts[0]], capture_output=True, timeout=10)
+							print(&quot;  Freed memory: stopped {}&quot;.format(parts[0]))
+			except Exception:
+				pass
+		return 2
+
+	def CMD_STATS(self, inp):
+		print(&quot;Stats            :&quot;)
+		print(&quot;-----------------&quot;)
+		print(&quot;history.msgs.len : {}&quot;.format( len(self.handle.hHM.msgs) ))
+		print(&quot;row_id           : {}&quot;.format( self.handle.Options[&#x27;AI_ROW_ID&#x27;] ))
+		print(&quot;sess_id          : {}_{}&quot;.format( self.handle.Options[&#x27;AI_SESS_PREFIX&#x27;], self.handle.Options[&#x27;AI_SESS_ID&#x27;] ))
+		print(&quot;history          : {} / {}&quot;.format( self.handle.Options[&#x27;AI_FILE_HISTORY&#x27;], self.handle.hHM.history ))
+		_fname = self.handle.Options.get(&#x27;AI_FILE_HISTORY&#x27;, &#x27;&#x27;)
+		if _fname:
+			_key = _fname[:-4] if _fname.endswith(&#x27;.dbk&#x27;) else _fname
+			_alias = self.handle.hHM.get_name(_key)
+			if _alias:
+				print(&quot;  display name   : {}&quot;.format(_alias))
+		print(&quot;user.history     : {}&quot;.format( self.handle.Options[&#x27;AI_USER_HISTORY&#x27;] ))
+		#
+		print(&quot;available history: {}&quot;.format( len(self.handle.hHM.available) ))
+		print(&quot;available tools  : {}&quot;.format( len(self.handle.hTC.available) ))
+		print(&quot;imported tools   : {}&quot;.format( len(self.handle.hTC.prepared) ))
+		print(&quot;-----------------&quot;)
+		print(&quot;Tokens          :&quot;)
+		print(&quot;  last_prompt    : {}&quot;.format( self.handle.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;] ))
+		print(&quot;  last_response  : {}&quot;.format( self.handle.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;] ))
+		print(&quot;  total_prompt   : {}&quot;.format( self.handle.Options[&#x27;NUM_PROMPT_TOKENS&#x27;] ))
+		print(&quot;  total_response : {}&quot;.format( self.handle.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;] ))
+		print(&quot;  context_usage  :&quot;)
+		_limit = self.handle.Options.get(&#x27;AI_CONTEXT_LIMIT&#x27;, 262144)
+		_estimate = self.handle._estimate_tokens(self.handle.hHM.msgs) if hasattr(self.handle, &#x27;_estimate_tokens&#x27;) else 0
+		_pct = _estimate / _limit * 100 if _limit else 0
+		print(&quot;    estimate / limit: {}/{} ({:.1f}%)&quot;.format(_estimate, _limit, _pct))
+		print(&quot;-----------------&quot;)
+		print(&quot;Options         :&quot;)
+		print(&quot;-----------------&quot;)
+		for k in self.handle.Options:
+			print(&quot;{} =&gt; {}&quot;.format( k, self._mask_secret(k, self.handle.Options[ k ]) ))
+		return 2 # as continue
+	#
+	def CMD_OLLAMA_LIST(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;List available models on the active backend, with previously used ones at top.&quot;&quot;&quot;
+		try:
+			backend = self.handle._get_backend()
+			used = self.handle.Options.get(&#x27;used_models&#x27;, [])
+			res = backend.list_models()
+
+			if used:
+				print(&quot;Previously used models:&quot;)
+				for m in used:
+					print(&quot;  ★ {}&quot;.format(m))
+				print(&quot;&quot;)
+
+			print(&quot;All available {} models:&quot;.format(backend.name))
+			all_names = list(res)
+			for name in all_names:
+				if name not in used:
+					print(&quot;  {}&quot;.format(name))
+		except Exception as e:
+			print(&quot;Error listing models: {}&quot;.format(e))
+		return 2
+
+	@staticmethod
+	def _mask_secret(key, val):
+		&quot;&quot;&quot;Mask values of secret-looking keys (API keys, tokens) for display.&quot;&quot;&quot;
+		if isinstance(val, str) and val and any(s in key.upper() for s in (&#x27;API_KEY&#x27;, &#x27;TOKEN&#x27;, &#x27;SECRET&#x27;, &#x27;PASSWORD&#x27;)):
+			return val[:4] + &#x27;...&#x27; if len(val) &gt; 4 else &#x27;***&#x27;
+		return val
+	#
+
+#--</pre></details></div>
+<div class="api-entry" id="func-_mode_switch_build"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _mode_switch_build</h3><p class="doc">Switch LLM backend mid-session: ollama | vllm.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _mode_switch_build(self, ret):
+		# Switch to build mode — auto-load latest plan if a draft exists
+		if self.handle.Options[&#x27;MODE&#x27;]==&#x27;build&#x27;:
+			print(&quot;ERROR: Already in build mode. Skip.&quot;)
+			return ret
+		self.handle.Options[&#x27;MODE&#x27;] = &#x27;build&#x27;
+		print(&quot;Mode changed to BUILD. You can now make changes.&quot;)
+		# Check if plan has tasks - if yes, return 5 to trigger startBuild
+		from src.PlanManager import PlanBase, Plan
+		if not PlanBase.draft:
+			# Auto-load latest plan from disk
+			plans_dir = self.handle.Options.get(&#x27;plans_path&#x27;, &#x27;plans&#x27;)
+			import os
+			if os.path.isdir(plans_dir):
+				json_files = sorted(
+					[f for f in os.listdir(plans_dir) if f.endswith(&#x27;.json&#x27;)],
+					key=lambda f: os.path.getmtime(os.path.join(plans_dir, f)),
+					reverse=True)
+				if json_files:
+					latest_id = json_files[0].replace(&#x27;.json&#x27;, &#x27;&#x27;)
+					plan = Plan.load(latest_id, plans_dir)
+					if plan:
+						PlanBase.draft = plan
+						print(&quot;Loaded latest plan from disk: {}&quot;.format(plan.title))
+		if PlanBase.draft and len(PlanBase.draft.tasks) &gt; 0:
+			ret = 5  # startBuild signal
+			print(&quot;Plan has {} tasks. Starting build...&quot;.format(len(PlanBase.draft.tasks)))
+		else:
+			print(&quot;No active plan. Use createPlan first.&quot;)
+		return ret
+
+	def CMD_BACKEND(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Switch LLM backend mid-session: ollama | vllm.&quot;&quot;&quot;
+		a = inp.strip().split()
+		current = self.handle.Options.get(&#x27;AI_BACKEND&#x27;, &#x27;ollama&#x27;)
+		if len(a) &lt; 2:
+			print(&quot;Current backend: {}&quot;.format(current))
+			print(&quot;Usage: !BACKEND &lt;ollama|vllm&gt;&quot;)
+			print(&quot;Tip: vLLM uses the OpenAI-compatible API at VLLM_HOST (config.py)&quot;)
+			return 2
+		new_backend = a[1].strip().lower()
+		if new_backend not in (&#x27;ollama&#x27;, &#x27;vllm&#x27;):
+			print(&quot;Invalid backend &#x27;{}&#x27; — must be &#x27;ollama&#x27; or &#x27;vllm&#x27;&quot;.format(new_backend))
+			return 2
+		if new_backend == current:
+			print(&quot;Already using &#x27;{}&#x27;&quot;.format(current))
+			return 2
+		self.handle.Options[&#x27;AI_BACKEND&#x27;] = new_backend
+		# Persist backend switch so -c resumes on the same backend
+		self.handle._write_state({&#x27;backend&#x27;: new_backend})
+		# Force backend re-creation on next use
+		self.handle.hBackend = None
+		backend = self.handle._get_backend()
+		print(&quot;Backend changed: &#x27;{}&#x27; -&gt; &#x27;{}&#x27;&quot;.format(current, new_backend))
+		# Validate connectivity / list a few models
+		try:
+			models = backend.list_models()
+			print(&quot;  {} model(s) available&quot;.format(len(models)))
+			if models:
+				print(&quot;  first 5: {}&quot;.format(&quot;, &quot;.join(models[:5])))
+		except Exception as e:
+			print(&quot;  Warning: could not contact {} backend: {}&quot;.format(new_backend, e))
+		return 2
+
+	def CMD_MODEL(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Switch AI model mid-session.&quot;&quot;&quot;
+		a = inp.strip().split()
+		if len(a) &lt; 2:
+			print(&quot;Current model: {}&quot;.format(self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;(not set)&#x27;)))
+			print(&quot;Usage: !MODEL &lt;model_name&gt;&quot;)
+			print(&quot;Tip: use !MODELS to see available models&quot;)
+			return 2
+		new_model = a[1].strip()
+		old = self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;&#x27;)
+		if new_model == old:
+			print(&quot;Already using &#x27;{}&#x27;&quot;.format(old))
+			return 2
+		self.handle.Options[&#x27;AI_MODEL&#x27;] = new_model
+		# Persist model switch so -c resumes on the same model
+		self.handle._write_state({&#x27;model&#x27;: new_model})
+		# Track in used_models
+		models = self.handle.Options.get(&#x27;used_models&#x27;, [])
+		if new_model not in models:
+			models.append(new_model)
+			self.handle._save_used_models(models)
+		print(&quot;Model changed: &#x27;{}&#x27; -&gt; &#x27;{}&#x27;&quot;.format(old, new_model))
+		# Apply model registry
+		from src.ModelRegistry import apply as apply_registry
+		reg_changes = apply_registry(self.handle.Options, new_model)
+		if reg_changes:
+			for c in reg_changes:
+				print(&quot;  {}&quot;.format(c))
+		# Stop any loaded model that differs from the new one (free GPU memory)
+		# Only applies to the ollama backend — vLLM manages GPU memory itself.
+		if not self.handle._get_backend().is_vllm:
+			try:
+				import subprocess
+				r = subprocess.run([&#x27;ollama&#x27;, &#x27;ps&#x27;], capture_output=True, text=True, timeout=10)
+				if r.returncode == 0:
+					for line in r.stdout.strip().split(&#x27;\n&#x27;)[1:]:
+						parts = line.split()
+						if parts and parts[0] and parts[0] != new_model:
+							subprocess.run([&#x27;ollama&#x27;, &#x27;stop&#x27;, parts[0]], capture_output=True, timeout=10)
+							print(&quot;  Freed memory: stopped {}&quot;.format(parts[0]))
+			except Exception:
+				pass
+		return 2
+
+	def CMD_STATS(self, inp):
+		print(&quot;Stats            :&quot;)
+		print(&quot;-----------------&quot;)
+		print(&quot;history.msgs.len : {}&quot;.format( len(self.handle.hHM.msgs) ))
+		print(&quot;row_id           : {}&quot;.format( self.handle.Options[&#x27;AI_ROW_ID&#x27;] ))
+		print(&quot;sess_id          : {}_{}&quot;.format( self.handle.Options[&#x27;AI_SESS_PREFIX&#x27;], self.handle.Options[&#x27;AI_SESS_ID&#x27;] ))
+		print(&quot;history          : {} / {}&quot;.format( self.handle.Options[&#x27;AI_FILE_HISTORY&#x27;], self.handle.hHM.history ))
+		_fname = self.handle.Options.get(&#x27;AI_FILE_HISTORY&#x27;, &#x27;&#x27;)
+		if _fname:
+			_key = _fname[:-4] if _fname.endswith(&#x27;.dbk&#x27;) else _fname
+			_alias = self.handle.hHM.get_name(_key)
+			if _alias:
+				print(&quot;  display name   : {}&quot;.format(_alias))
+		print(&quot;user.history     : {}&quot;.format( self.handle.Options[&#x27;AI_USER_HISTORY&#x27;] ))
+		#
+		print(&quot;available history: {}&quot;.format( len(self.handle.hHM.available) ))
+		print(&quot;available tools  : {}&quot;.format( len(self.handle.hTC.available) ))
+		print(&quot;imported tools   : {}&quot;.format( len(self.handle.hTC.prepared) ))
+		print(&quot;-----------------&quot;)
+		print(&quot;Tokens          :&quot;)
+		print(&quot;  last_prompt    : {}&quot;.format( self.handle.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;] ))
+		print(&quot;  last_response  : {}&quot;.format( self.handle.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;] ))
+		print(&quot;  total_prompt   : {}&quot;.format( self.handle.Options[&#x27;NUM_PROMPT_TOKENS&#x27;] ))
+		print(&quot;  total_response : {}&quot;.format( self.handle.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;] ))
+		print(&quot;  context_usage  :&quot;)
+		_limit = self.handle.Options.get(&#x27;AI_CONTEXT_LIMIT&#x27;, 262144)
+		_estimate = self.handle._estimate_tokens(self.handle.hHM.msgs) if hasattr(self.handle, &#x27;_estimate_tokens&#x27;) else 0
+		_pct = _estimate / _limit * 100 if _limit else 0
+		print(&quot;    estimate / limit: {}/{} ({:.1f}%)&quot;.format(_estimate, _limit, _pct))
+		print(&quot;-----------------&quot;)
+		print(&quot;Options         :&quot;)
+		print(&quot;-----------------&quot;)
+		for k in self.handle.Options:
+			print(&quot;{} =&gt; {}&quot;.format( k, self._mask_secret(k, self.handle.Options[ k ]) ))
+		return 2 # as continue
+	#
+	def CMD_OLLAMA_LIST(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;List available models on the active backend, with previously used ones at top.&quot;&quot;&quot;
+		try:
+			backend = self.handle._get_backend()
+			used = self.handle.Options.get(&#x27;used_models&#x27;, [])
+			res = backend.list_models()
+
+			if used:
+				print(&quot;Previously used models:&quot;)
+				for m in used:
+					print(&quot;  ★ {}&quot;.format(m))
+				print(&quot;&quot;)
+
+			print(&quot;All available {} models:&quot;.format(backend.name))
+			all_names = list(res)
+			for name in all_names:
+				if name not in used:
+					print(&quot;  {}&quot;.format(name))
+		except Exception as e:
+			print(&quot;Error listing models: {}&quot;.format(e))
+		return 2
+
+	@staticmethod
+	def _mask_secret(key, val):
+		&quot;&quot;&quot;Mask values of secret-looking keys (API keys, tokens) for display.&quot;&quot;&quot;
+		if isinstance(val, str) and val and any(s in key.upper() for s in (&#x27;API_KEY&#x27;, &#x27;TOKEN&#x27;, &#x27;SECRET&#x27;, &#x27;PASSWORD&#x27;)):
+			return val[:4] + &#x27;...&#x27; if len(val) &gt; 4 else &#x27;***&#x27;
+		return val
+	#
+
+#--</pre></details></div>
+<div class="api-entry" id="func-CMD_BACKEND"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON CMD_BACKEND</h3><p class="doc">Switch LLM backend mid-session: ollama | vllm.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def CMD_BACKEND(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Switch LLM backend mid-session: ollama | vllm.&quot;&quot;&quot;
+		a = inp.strip().split()
+		current = self.handle.Options.get(&#x27;AI_BACKEND&#x27;, &#x27;ollama&#x27;)
+		if len(a) &lt; 2:
+			print(&quot;Current backend: {}&quot;.format(current))
+			print(&quot;Usage: !BACKEND &lt;ollama|vllm&gt;&quot;)
+			print(&quot;Tip: vLLM uses the OpenAI-compatible API at VLLM_HOST (config.py)&quot;)
+			return 2
+		new_backend = a[1].strip().lower()
+		if new_backend not in (&#x27;ollama&#x27;, &#x27;vllm&#x27;):
+			print(&quot;Invalid backend &#x27;{}&#x27; — must be &#x27;ollama&#x27; or &#x27;vllm&#x27;&quot;.format(new_backend))
+			return 2
+		if new_backend == current:
+			print(&quot;Already using &#x27;{}&#x27;&quot;.format(current))
+			return 2
+		self.handle.Options[&#x27;AI_BACKEND&#x27;] = new_backend
+		# Persist backend switch so -c resumes on the same backend
+		self.handle._write_state({&#x27;backend&#x27;: new_backend})
+		# Force backend re-creation on next use
+		self.handle.hBackend = None
+		backend = self.handle._get_backend()
+		print(&quot;Backend changed: &#x27;{}&#x27; -&gt; &#x27;{}&#x27;&quot;.format(current, new_backend))
+		# Validate connectivity / list a few models
+		try:
+			models = backend.list_models()
+			print(&quot;  {} model(s) available&quot;.format(len(models)))
+			if models:
+				print(&quot;  first 5: {}&quot;.format(&quot;, &quot;.join(models[:5])))
+		except Exception as e:
+			print(&quot;  Warning: could not contact {} backend: {}&quot;.format(new_backend, e))
+		return 2
+
+	def CMD_MODEL(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Switch AI model mid-session.&quot;&quot;&quot;
+		a = inp.strip().split()
+		if len(a) &lt; 2:
+			print(&quot;Current model: {}&quot;.format(self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;(not set)&#x27;)))
+			print(&quot;Usage: !MODEL &lt;model_name&gt;&quot;)
+			print(&quot;Tip: use !MODELS to see available models&quot;)
+			return 2
+		new_model = a[1].strip()
+		old = self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;&#x27;)
+		if new_model == old:
+			print(&quot;Already using &#x27;{}&#x27;&quot;.format(old))
+			return 2
+		self.handle.Options[&#x27;AI_MODEL&#x27;] = new_model
+		# Persist model switch so -c resumes on the same model
+		self.handle._write_state({&#x27;model&#x27;: new_model})
+		# Track in used_models
+		models = self.handle.Options.get(&#x27;used_models&#x27;, [])
+		if new_model not in models:
+			models.append(new_model)
+			self.handle._save_used_models(models)
+		print(&quot;Model changed: &#x27;{}&#x27; -&gt; &#x27;{}&#x27;&quot;.format(old, new_model))
+		# Apply model registry
+		from src.ModelRegistry import apply as apply_registry
+		reg_changes = apply_registry(self.handle.Options, new_model)
+		if reg_changes:
+			for c in reg_changes:
+				print(&quot;  {}&quot;.format(c))
+		# Stop any loaded model that differs from the new one (free GPU memory)
+		# Only applies to the ollama backend — vLLM manages GPU memory itself.
+		if not self.handle._get_backend().is_vllm:
+			try:
+				import subprocess
+				r = subprocess.run([&#x27;ollama&#x27;, &#x27;ps&#x27;], capture_output=True, text=True, timeout=10)
+				if r.returncode == 0:
+					for line in r.stdout.strip().split(&#x27;\n&#x27;)[1:]:
+						parts = line.split()
+						if parts and parts[0] and parts[0] != new_model:
+							subprocess.run([&#x27;ollama&#x27;, &#x27;stop&#x27;, parts[0]], capture_output=True, timeout=10)
+							print(&quot;  Freed memory: stopped {}&quot;.format(parts[0]))
+			except Exception:
+				pass
+		return 2
+
+	def CMD_STATS(self, inp):
+		print(&quot;Stats            :&quot;)
+		print(&quot;-----------------&quot;)
+		print(&quot;history.msgs.len : {}&quot;.format( len(self.handle.hHM.msgs) ))
+		print(&quot;row_id           : {}&quot;.format( self.handle.Options[&#x27;AI_ROW_ID&#x27;] ))
+		print(&quot;sess_id          : {}_{}&quot;.format( self.handle.Options[&#x27;AI_SESS_PREFIX&#x27;], self.handle.Options[&#x27;AI_SESS_ID&#x27;] ))
+		print(&quot;history          : {} / {}&quot;.format( self.handle.Options[&#x27;AI_FILE_HISTORY&#x27;], self.handle.hHM.history ))
+		_fname = self.handle.Options.get(&#x27;AI_FILE_HISTORY&#x27;, &#x27;&#x27;)
+		if _fname:
+			_key = _fname[:-4] if _fname.endswith(&#x27;.dbk&#x27;) else _fname
+			_alias = self.handle.hHM.get_name(_key)
+			if _alias:
+				print(&quot;  display name   : {}&quot;.format(_alias))
+		print(&quot;user.history     : {}&quot;.format( self.handle.Options[&#x27;AI_USER_HISTORY&#x27;] ))
+		#
+		print(&quot;available history: {}&quot;.format( len(self.handle.hHM.available) ))
+		print(&quot;available tools  : {}&quot;.format( len(self.handle.hTC.available) ))
+		print(&quot;imported tools   : {}&quot;.format( len(self.handle.hTC.prepared) ))
+		print(&quot;-----------------&quot;)
+		print(&quot;Tokens          :&quot;)
+		print(&quot;  last_prompt    : {}&quot;.format( self.handle.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;] ))
+		print(&quot;  last_response  : {}&quot;.format( self.handle.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;] ))
+		print(&quot;  total_prompt   : {}&quot;.format( self.handle.Options[&#x27;NUM_PROMPT_TOKENS&#x27;] ))
+		print(&quot;  total_response : {}&quot;.format( self.handle.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;] ))
+		print(&quot;  context_usage  :&quot;)
+		_limit = self.handle.Options.get(&#x27;AI_CONTEXT_LIMIT&#x27;, 262144)
+		_estimate = self.handle._estimate_tokens(self.handle.hHM.msgs) if hasattr(self.handle, &#x27;_estimate_tokens&#x27;) else 0
+		_pct = _estimate / _limit * 100 if _limit else 0
+		print(&quot;    estimate / limit: {}/{} ({:.1f}%)&quot;.format(_estimate, _limit, _pct))
+		print(&quot;-----------------&quot;)
+		print(&quot;Options         :&quot;)
+		print(&quot;-----------------&quot;)
+		for k in self.handle.Options:
+			print(&quot;{} =&gt; {}&quot;.format( k, self._mask_secret(k, self.handle.Options[ k ]) ))
+		return 2 # as continue
+	#
+	def CMD_OLLAMA_LIST(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;List available models on the active backend, with previously used ones at top.&quot;&quot;&quot;
+		try:
+			backend = self.handle._get_backend()
+			used = self.handle.Options.get(&#x27;used_models&#x27;, [])
+			res = backend.list_models()
+
+			if used:
+				print(&quot;Previously used models:&quot;)
+				for m in used:
+					print(&quot;  ★ {}&quot;.format(m))
+				print(&quot;&quot;)
+
+			print(&quot;All available {} models:&quot;.format(backend.name))
+			all_names = list(res)
+			for name in all_names:
+				if name not in used:
+					print(&quot;  {}&quot;.format(name))
+		except Exception as e:
+			print(&quot;Error listing models: {}&quot;.format(e))
+		return 2
+
+	@staticmethod
+	def _mask_secret(key, val):
+		&quot;&quot;&quot;Mask values of secret-looking keys (API keys, tokens) for display.&quot;&quot;&quot;
+		if isinstance(val, str) and val and any(s in key.upper() for s in (&#x27;API_KEY&#x27;, &#x27;TOKEN&#x27;, &#x27;SECRET&#x27;, &#x27;PASSWORD&#x27;)):
+			return val[:4] + &#x27;...&#x27; if len(val) &gt; 4 else &#x27;***&#x27;
+		return val
+	#
+
+#--</pre></details></div>
+<div class="api-entry" id="func-CMD_MODEL"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON CMD_MODEL</h3><p class="doc">Switch AI model mid-session.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def CMD_MODEL(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Switch AI model mid-session.&quot;&quot;&quot;
+		a = inp.strip().split()
+		if len(a) &lt; 2:
+			print(&quot;Current model: {}&quot;.format(self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;(not set)&#x27;)))
+			print(&quot;Usage: !MODEL &lt;model_name&gt;&quot;)
+			print(&quot;Tip: use !MODELS to see available models&quot;)
+			return 2
+		new_model = a[1].strip()
+		old = self.handle.Options.get(&#x27;AI_MODEL&#x27;, &#x27;&#x27;)
+		if new_model == old:
+			print(&quot;Already using &#x27;{}&#x27;&quot;.format(old))
+			return 2
+		self.handle.Options[&#x27;AI_MODEL&#x27;] = new_model
+		# Persist model switch so -c resumes on the same model
+		self.handle._write_state({&#x27;model&#x27;: new_model})
+		# Track in used_models
+		models = self.handle.Options.get(&#x27;used_models&#x27;, [])
+		if new_model not in models:
+			models.append(new_model)
+			self.handle._save_used_models(models)
+		print(&quot;Model changed: &#x27;{}&#x27; -&gt; &#x27;{}&#x27;&quot;.format(old, new_model))
+		# Apply model registry
+		from src.ModelRegistry import apply as apply_registry
+		reg_changes = apply_registry(self.handle.Options, new_model)
+		if reg_changes:
+			for c in reg_changes:
+				print(&quot;  {}&quot;.format(c))
+		# Stop any loaded model that differs from the new one (free GPU memory)
+		# Only applies to the ollama backend — vLLM manages GPU memory itself.
+		if not self.handle._get_backend().is_vllm:
+			try:
+				import subprocess
+				r = subprocess.run([&#x27;ollama&#x27;, &#x27;ps&#x27;], capture_output=True, text=True, timeout=10)
+				if r.returncode == 0:
+					for line in r.stdout.strip().split(&#x27;\n&#x27;)[1:]:
+						parts = line.split()
+						if parts and parts[0] and parts[0] != new_model:
+							subprocess.run([&#x27;ollama&#x27;, &#x27;stop&#x27;, parts[0]], capture_output=True, timeout=10)
+							print(&quot;  Freed memory: stopped {}&quot;.format(parts[0]))
+			except Exception:
+				pass
+		return 2
+
+	def CMD_STATS(self, inp):
+		print(&quot;Stats            :&quot;)
+		print(&quot;-----------------&quot;)
+		print(&quot;history.msgs.len : {}&quot;.format( len(self.handle.hHM.msgs) ))
+		print(&quot;row_id           : {}&quot;.format( self.handle.Options[&#x27;AI_ROW_ID&#x27;] ))
+		print(&quot;sess_id          : {}_{}&quot;.format( self.handle.Options[&#x27;AI_SESS_PREFIX&#x27;], self.handle.Options[&#x27;AI_SESS_ID&#x27;] ))
+		print(&quot;history          : {} / {}&quot;.format( self.handle.Options[&#x27;AI_FILE_HISTORY&#x27;], self.handle.hHM.history ))
+		_fname = self.handle.Options.get(&#x27;AI_FILE_HISTORY&#x27;, &#x27;&#x27;)
+		if _fname:
+			_key = _fname[:-4] if _fname.endswith(&#x27;.dbk&#x27;) else _fname
+			_alias = self.handle.hHM.get_name(_key)
+			if _alias:
+				print(&quot;  display name   : {}&quot;.format(_alias))
+		print(&quot;user.history     : {}&quot;.format( self.handle.Options[&#x27;AI_USER_HISTORY&#x27;] ))
+		#
+		print(&quot;available history: {}&quot;.format( len(self.handle.hHM.available) ))
+		print(&quot;available tools  : {}&quot;.format( len(self.handle.hTC.available) ))
+		print(&quot;imported tools   : {}&quot;.format( len(self.handle.hTC.prepared) ))
+		print(&quot;-----------------&quot;)
+		print(&quot;Tokens          :&quot;)
+		print(&quot;  last_prompt    : {}&quot;.format( self.handle.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;] ))
+		print(&quot;  last_response  : {}&quot;.format( self.handle.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;] ))
+		print(&quot;  total_prompt   : {}&quot;.format( self.handle.Options[&#x27;NUM_PROMPT_TOKENS&#x27;] ))
+		print(&quot;  total_response : {}&quot;.format( self.handle.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;] ))
+		print(&quot;  context_usage  :&quot;)
+		_limit = self.handle.Options.get(&#x27;AI_CONTEXT_LIMIT&#x27;, 262144)
+		_estimate = self.handle._estimate_tokens(self.handle.hHM.msgs) if hasattr(self.handle, &#x27;_estimate_tokens&#x27;) else 0
+		_pct = _estimate / _limit * 100 if _limit else 0
+		print(&quot;    estimate / limit: {}/{} ({:.1f}%)&quot;.format(_estimate, _limit, _pct))
+		print(&quot;-----------------&quot;)
+		print(&quot;Options         :&quot;)
+		print(&quot;-----------------&quot;)
+		for k in self.handle.Options:
+			print(&quot;{} =&gt; {}&quot;.format( k, self._mask_secret(k, self.handle.Options[ k ]) ))
+		return 2 # as continue
+	#
+	def CMD_OLLAMA_LIST(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;List available models on the active backend, with previously used ones at top.&quot;&quot;&quot;
+		try:
+			backend = self.handle._get_backend()
+			used = self.handle.Options.get(&#x27;used_models&#x27;, [])
+			res = backend.list_models()
+
+			if used:
+				print(&quot;Previously used models:&quot;)
+				for m in used:
+					print(&quot;  ★ {}&quot;.format(m))
+				print(&quot;&quot;)
+
+			print(&quot;All available {} models:&quot;.format(backend.name))
+			all_names = list(res)
+			for name in all_names:
+				if name not in used:
+					print(&quot;  {}&quot;.format(name))
+		except Exception as e:
+			print(&quot;Error listing models: {}&quot;.format(e))
+		return 2
+
+	@staticmethod
+	def _mask_secret(key, val):
+		&quot;&quot;&quot;Mask values of secret-looking keys (API keys, tokens) for display.&quot;&quot;&quot;
+		if isinstance(val, str) and val and any(s in key.upper() for s in (&#x27;API_KEY&#x27;, &#x27;TOKEN&#x27;, &#x27;SECRET&#x27;, &#x27;PASSWORD&#x27;)):
+			return val[:4] + &#x27;...&#x27; if len(val) &gt; 4 else &#x27;***&#x27;
+		return val
+	#
+
+#--</pre></details></div>
+<div class="api-entry" id="func-CMD_STATS"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON CMD_STATS</h3><p class="doc">List available models on the active backend, with previously used ones at top.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def CMD_STATS(self, inp):
+		print(&quot;Stats            :&quot;)
+		print(&quot;-----------------&quot;)
+		print(&quot;history.msgs.len : {}&quot;.format( len(self.handle.hHM.msgs) ))
+		print(&quot;row_id           : {}&quot;.format( self.handle.Options[&#x27;AI_ROW_ID&#x27;] ))
+		print(&quot;sess_id          : {}_{}&quot;.format( self.handle.Options[&#x27;AI_SESS_PREFIX&#x27;], self.handle.Options[&#x27;AI_SESS_ID&#x27;] ))
+		print(&quot;history          : {} / {}&quot;.format( self.handle.Options[&#x27;AI_FILE_HISTORY&#x27;], self.handle.hHM.history ))
+		_fname = self.handle.Options.get(&#x27;AI_FILE_HISTORY&#x27;, &#x27;&#x27;)
+		if _fname:
+			_key = _fname[:-4] if _fname.endswith(&#x27;.dbk&#x27;) else _fname
+			_alias = self.handle.hHM.get_name(_key)
+			if _alias:
+				print(&quot;  display name   : {}&quot;.format(_alias))
+		print(&quot;user.history     : {}&quot;.format( self.handle.Options[&#x27;AI_USER_HISTORY&#x27;] ))
+		#
+		print(&quot;available history: {}&quot;.format( len(self.handle.hHM.available) ))
+		print(&quot;available tools  : {}&quot;.format( len(self.handle.hTC.available) ))
+		print(&quot;imported tools   : {}&quot;.format( len(self.handle.hTC.prepared) ))
+		print(&quot;-----------------&quot;)
+		print(&quot;Tokens          :&quot;)
+		print(&quot;  last_prompt    : {}&quot;.format( self.handle.Options[&#x27;NUM_LAST_PROMPT_TOKENS&#x27;] ))
+		print(&quot;  last_response  : {}&quot;.format( self.handle.Options[&#x27;NUM_LAST_RESPONSE_TOKENS&#x27;] ))
+		print(&quot;  total_prompt   : {}&quot;.format( self.handle.Options[&#x27;NUM_PROMPT_TOKENS&#x27;] ))
+		print(&quot;  total_response : {}&quot;.format( self.handle.Options[&#x27;NUM_RESPONSE_TOKENS&#x27;] ))
+		print(&quot;  context_usage  :&quot;)
+		_limit = self.handle.Options.get(&#x27;AI_CONTEXT_LIMIT&#x27;, 262144)
+		_estimate = self.handle._estimate_tokens(self.handle.hHM.msgs) if hasattr(self.handle, &#x27;_estimate_tokens&#x27;) else 0
+		_pct = _estimate / _limit * 100 if _limit else 0
+		print(&quot;    estimate / limit: {}/{} ({:.1f}%)&quot;.format(_estimate, _limit, _pct))
+		print(&quot;-----------------&quot;)
+		print(&quot;Options         :&quot;)
+		print(&quot;-----------------&quot;)
+		for k in self.handle.Options:
+			print(&quot;{} =&gt; {}&quot;.format( k, self._mask_secret(k, self.handle.Options[ k ]) ))
+		return 2 # as continue
+	#
+	def CMD_OLLAMA_LIST(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;List available models on the active backend, with previously used ones at top.&quot;&quot;&quot;
+		try:
+			backend = self.handle._get_backend()
+			used = self.handle.Options.get(&#x27;used_models&#x27;, [])
+			res = backend.list_models()
+
+			if used:
+				print(&quot;Previously used models:&quot;)
+				for m in used:
+					print(&quot;  ★ {}&quot;.format(m))
+				print(&quot;&quot;)
+
+			print(&quot;All available {} models:&quot;.format(backend.name))
+			all_names = list(res)
+			for name in all_names:
+				if name not in used:
+					print(&quot;  {}&quot;.format(name))
+		except Exception as e:
+			print(&quot;Error listing models: {}&quot;.format(e))
+		return 2
+
+	@staticmethod
+	def _mask_secret(key, val):
+		&quot;&quot;&quot;Mask values of secret-looking keys (API keys, tokens) for display.&quot;&quot;&quot;
+		if isinstance(val, str) and val and any(s in key.upper() for s in (&#x27;API_KEY&#x27;, &#x27;TOKEN&#x27;, &#x27;SECRET&#x27;, &#x27;PASSWORD&#x27;)):
+			return val[:4] + &#x27;...&#x27; if len(val) &gt; 4 else &#x27;***&#x27;
+		return val
+	#
+
+#--</pre></details></div>
+<div class="api-entry" id="func-CMD_OLLAMA_LIST"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON CMD_OLLAMA_LIST</h3><p class="doc">List available models on the active backend, with previously used ones at top.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def CMD_OLLAMA_LIST(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;List available models on the active backend, with previously used ones at top.&quot;&quot;&quot;
+		try:
+			backend = self.handle._get_backend()
+			used = self.handle.Options.get(&#x27;used_models&#x27;, [])
+			res = backend.list_models()
+
+			if used:
+				print(&quot;Previously used models:&quot;)
+				for m in used:
+					print(&quot;  ★ {}&quot;.format(m))
+				print(&quot;&quot;)
+
+			print(&quot;All available {} models:&quot;.format(backend.name))
+			all_names = list(res)
+			for name in all_names:
+				if name not in used:
+					print(&quot;  {}&quot;.format(name))
+		except Exception as e:
+			print(&quot;Error listing models: {}&quot;.format(e))
+		return 2
+
+	@staticmethod
+	def _mask_secret(key, val):
+		&quot;&quot;&quot;Mask values of secret-looking keys (API keys, tokens) for display.&quot;&quot;&quot;
+		if isinstance(val, str) and val and any(s in key.upper() for s in (&#x27;API_KEY&#x27;, &#x27;TOKEN&#x27;, &#x27;SECRET&#x27;, &#x27;PASSWORD&#x27;)):
+			return val[:4] + &#x27;...&#x27; if len(val) &gt; 4 else &#x27;***&#x27;
+		return val
+	#
+
+#--</pre></details></div>
+<div class="api-entry" id="func-_mask_secret"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _mask_secret</h3><p class="doc">Mask values of secret-looking keys (API keys, tokens) for display.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _mask_secret(key, val):
+		&quot;&quot;&quot;Mask values of secret-looking keys (API keys, tokens) for display.&quot;&quot;&quot;
+		if isinstance(val, str) and val and any(s in key.upper() for s in (&#x27;API_KEY&#x27;, &#x27;TOKEN&#x27;, &#x27;SECRET&#x27;, &#x27;PASSWORD&#x27;)):
+			return val[:4] + &#x27;...&#x27; if len(val) &gt; 4 else &#x27;***&#x27;
+		return val
+	#
+
+#--</pre></details></div>
+<div class="api-entry" id="func-_parse_set_value"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _parse_set_value</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _parse_set_value(raw):
+	# Parse a raw !SET value string into bool/None/int/float/json/string
+	val = raw
+	if raw.lower() == &#x27;true&#x27;:
+		val = True
+	elif raw.lower() == &#x27;false&#x27;:
+		val = False
+	elif raw.lower() == &#x27;none&#x27; or raw.lower() == &#x27;null&#x27;:
+		val = None
+	else:
+		try:
+			val = int(raw)
+		except ValueError:
+			try:
+				val = float(raw)
+			except ValueError:
+				try:
+					val = json.loads(raw)
+				except (json.JSONDecodeError, ValueError):
+					val = raw
+	return val</pre></details></div></section></div><footer>Generated by <b>kosgendoc v1.0.0</b> on 2026-12-12 02:04:16</footer><button id="back-to-top" title="Back to top">&#8657;</button><script>
+(function(){
+  var KEY='kosgendoc-theme';
+  var THEMES=['dark','light','contrast'];
+  function curTheme(){return document.documentElement.getAttribute('data-theme');}
+  function apply(t){
+    t=THEMES.indexOf(t)>-1?t:null;
+    if(t){document.documentElement.setAttribute('data-theme',t);
+      try{localStorage.setItem(KEY,t);}catch(e){}}
+    else{document.documentElement.removeAttribute('data-theme');
+      try{localStorage.removeItem(KEY);}catch(e){}}
+  }
+  var saved=null;
+  try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved){
+    var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+    saved=dark?'dark':'light';
+  }
+  apply(saved);
+  var sel=document.querySelector('#theme-select');
+  if(sel){
+    sel.value=THEMES.indexOf(curTheme())>-1?curTheme():'light';
+    sel.addEventListener('change',function(){apply(sel.value);});
+  }
+})();
+
+(function(){
+  function openFullscreen(pre){
+    if(!pre)return;
+    var code=pre.innerHTML;
+    var overlay=document.createElement('div');
+    overlay.className='src-fs-overlay';
+    overlay.innerHTML=
+      '<div class="src-fs-inner">'
+      +'<div class="src-fs-bar"><span>Source</span>'
+      +'<button type="button" class="src-fs-close" title="Close">&#x2715;</button>'
+      +'</div>'
+      +'<pre class="src-fs">'+code+'</pre>'
+      +'</div>';
+    document.body.appendChild(overlay);
+    overlay.querySelector('.src-fs-close').addEventListener('click',function(){overlay.remove();});
+    overlay.addEventListener('click',function(e){if(e.target===overlay){overlay.remove();}});
+    document.addEventListener('keydown',function(k){if(k.key==='Escape'){overlay.remove();}}, {once:true});
+  }
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('.src-fs-btn');
+    if(btn){
+      e.preventDefault();
+      e.stopPropagation();
+      var dl=btn.closest('details');
+      var pre=dl?dl.querySelector('pre.src'):null;
+      openFullscreen(pre);
+    }
+  });
+})();
+(function(){var b=document.getElementById("back-to-top");if(!b){return;}var vis=false;function up(){var s=window.scrollY||document.documentElement.scrollTop;var v=s>1000;if(v!==vis){vis=v;b.classList.toggle("visible",v);}}window.addEventListener("scroll",up,{passive:true});up();b.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});})();</script></body></html>

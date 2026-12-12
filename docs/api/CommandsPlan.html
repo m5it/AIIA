@@ -1,0 +1,2355 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Module: CommandsPlan</title><style>
+:root{--bg:#111827;--card:#1f2937;--bar:#374151;--tx:#e5e7eb;--mut:#9ca3af;
+--hl:#f59e0b;--code:#0d1117;--search:#1e293b;--add:#86efac;--rem:#fca5a5;--upd:#facc15;
+--src-tx:#d1d5db;--diff-before-bg:#3b1f1f;--diff-before-tx:#fca5a5;--diff-after-bg:#123b26;--diff-after-tx:#86efac}
+[data-theme="light"]{--bg:#f9fafb;--card:#ffffff;--bar:#e5e7eb;--tx:#111827;
+--mut:#6b7280;--hl:#b45309;--code:#f3f4f6;--search:#f3f4f6;--add:#15803d;--rem:#b91c1c;--upd:#92400e;
+--src-tx:#374151;--diff-before-bg:#fee2e2;--diff-before-tx:#b91c1c;--diff-after-bg:#dcfce7;--diff-after-tx:#15803d}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{font:16px/1.6 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx)}
+.wrap{max-width:960px;margin:0 auto;padding:0 1.5rem 4rem}
+nav{position:sticky;top:0;background:var(--card);padding:.6rem 1.5rem;
+display:flex;gap:1.2rem;z-index:10;border-bottom:1px solid var(--bar)}
+nav a{color:var(--mut);text-decoration:none;font-weight:600}
+nav a:hover{color:var(--hl)}
+nav a.nav-home{color:var(--hl);font-weight:700}
+header{text-align:center;padding:2rem 0 1.5rem}
+header h1{font-size:2.4rem;color:var(--hl)}
+header p{color:var(--mut);margin-top:.4rem}
+.badge{display:inline-block;padding:.2rem .7rem;border-radius:999px;
+font-size:.78rem;margin:.2rem .15rem 0;font-weight:600;color:#111}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem 1.4rem;
+ margin:.9rem 0 0}
+.stat{text-align:center}
+.stat b{display:block;font-size:1.5rem;color:var(--hl);font-weight:700}
+.stat span{font-size:.7rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}.stat a{display:block;font-size:1.5rem;color:var(--hl);font-weight:700;text-decoration:none}.stat a:hover{color:#fbbf24}
+.section-label{font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.4rem}.link-grid{display:flex;flex-wrap:wrap;gap:.4rem}.link-badge{display:inline-block;padding:.2rem .6rem;border:1px solid var(--bar);border-radius:6px;background:var(--card);color:var(--tx);text-decoration:none;font-size:.85em}.link-badge:hover{border-color:var(--hl);color:var(--hl)}
+section{margin:2.2rem 0}
+h2{font-size:1.35rem;margin-bottom:.9rem}
+h3{font-size:1.1rem;margin:.8rem 0 .3rem}
+pre,code{background:var(--code);padding:.35rem .55rem;border-radius:6px;
+font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+code{color:var(--hl)}
+table{width:100%;border-collapse:collapse;margin:.6rem 0}
+th,td{padding:.55rem .8rem;text-align:left;border-bottom:1px solid var(--bar)}
+th{background:var(--bar)}
+.tree{background:var(--code);padding:1rem;border-radius:6px;
+font:.88em ui-monospace,monospace;white-space:pre;max-height:30vh;overflow:auto}
+.api-entry{border:1px solid var(--bar);border-radius:8px;
+padding:1rem 1.2rem;margin:1rem 0;background:var(--card)}
+.search-box{max-width:640px;margin:1.5rem auto}
+.search-input{position:relative}
+.search-input input{width:100%;display:block;padding:.7rem 1rem .7rem 3.3rem;
+background:var(--search);border:1px solid var(--bar);border-radius:8px;
+color:var(--tx);font-size:1rem;outline:none}
+.search-input input:focus{border-color:var(--hl)}
+.search-input .search-ico{position:absolute;left:.7rem;top:50%;
+transform:translateY(-50%);color:var(--mut);font-size:.85em;
+pointer-events:none;white-space:nowrap}
+.search-results{color:var(--mut);font-size:.85rem;margin-top:.4rem}
+/* icon & results handled above */
+.hidden{display:none}
+.lang-dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;
+margin-right:.4rem;vertical-align:middle}
+.change-banner{background:var(--card);border:1px solid var(--bar);
+border-radius:8px;padding:1rem 1.2rem;margin:1.2rem auto;max-width:760px}
+.change-list{list-style:none;padding:0}
+.change{display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;background:var(--card);
+border:1px solid var(--bar);border-radius:8px;margin:.4rem 0;font-size:.95em;flex-wrap:wrap}
+.change-icon{min-width:1ch}
+.change-kind{font-weight:700;min-width:11ch}
+.change-path{color:var(--mut);font:.8em ui-monospace,monospace}
+.change-symbol{color:var(--tx);font-weight:600}
+.change-detail{color:var(--mut);font-size:.9em}
+.change-group{font-weight:700;margin:.4rem 0}
+.change-group b{color:var(--hl)}.vrow{border:1px solid var(--bar);border-radius:8px;background:var(--card);padding:.6rem .8rem;margin:.4rem 0}.vrow-top{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.vrow-delta{color:var(--mut);font-size:.85em;margin-top:.2rem}.v-badge{display:inline-block;padding:.1rem .5rem;border-radius:999px;font-size:.75em;font-weight:700}.v-link{color:var(--hl);font-size:.85em;text-decoration:none}.v-link:hover{color:#fbbf24}
+.diff{margin-top:.35rem}
+.diff-row{font:.85em ui-monospace,monospace;padding:.2rem .5rem;border-radius:6px;
+overflow-x:auto;max-width:100%}
+.diff-row.before{background:var(--diff-before-bg);color:var(--diff-before-tx)}
+.diff-row.after{background:var(--diff-after-bg);color:var(--diff-after-tx)}
+/* Source blocks */
+.src-details{border:1px solid var(--bar);border-radius:8px;background:var(--card)}
+.src-details summary{padding:.4rem .8rem;font-size:.95em}
+.src{margin:0;max-height:40vh;overflow:auto;background:var(--code);color:var(--src-tx)}
+.src-index{border:1px solid var(--bar);border-radius:8px;background:var(--card);
+ margin:.4rem 0;max-width:100%}
+.src-index summary{padding:.4rem .8rem;font-size:.95em;cursor:pointer;
+ font-weight:600;color:var(--hl);user-select:none}
+.src-fs-btn{background:var(--bar);color:var(--hl);border:1px solid var(--bar);border-radius:6px;padding:0 .4rem;font-size:.8em;cursor:pointer;margin-left:.5rem}
+.src-fs-btn:hover{background:var(--hl);color:#111}
+.src-fs-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:flex;padding:1rem}
+.src-fs-inner{position:relative;width:100%;height:100%;background:var(--card);border:1px solid var(--bar);border-radius:8px;display:flex;flex-direction:column;overflow:hidden}
+.src-fs-bar{display:flex;justify-content:space-between;align-items:center;padding:.4rem .8rem;border-bottom:1px solid var(--bar)}
+.src-fs-close{cursor:pointer;background:var(--bar);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.2rem .7rem;font-size:.9em}
+.src-fs-close:hover{background:var(--hl);color:#111}
+ .src-fs{flex:1;overflow:auto;background:var(--code);color:var(--src-tx);margin:0;padding:.6rem;font:.9em ui-monospace,Menlo,monospace}
+ footer{text-align:center;color:var(--mut);font-size:.72rem;padding:1.4rem 0 1.6rem;letter-spacing:.04em}
+ footer b{color:var(--hl);font-weight:700}
+#back-to-top{position:fixed;right:1.2rem;bottom:1.2rem;z-index:1000;width:42px;height:42px;border-radius:50%;border:1px solid var(--bar);background:var(--card);color:var(--tx);font-size:1.1em;line-height:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,.25);opacity:0;transform:translateY(20px);transition:opacity .25s,transform .25s;pointer-events:none}#back-to-top.visible{opacity:1;transform:translateY(0);pointer-events:auto}#back-to-top:hover{color:var(--hl);border-color:var(--hl)}</style></head><body><nav><a href="/" class="nav-home">Home</a><a href="../index.html">← Index</a><a href="../api.html">API</a><a href="../readme.html">README</a><a href="../changes.html">Changes</a><a href="../versions.html">Versions</a><select id="theme-select" title="Theme" style="background:var(--card);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.25rem .4rem;font-size:.85em;margin-left:.4rem;"><option value="dark">Dark</option><option value="light">Light</option><option value="contrast">Contrast</option></select></nav><div class="wrap"><header><h1><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON CommandsPlan</h1><p>src/CommandsPlan.py</p><p class="doc">Create a new plan from the user side: !PLAN NEW / !PLAN_CREATE &lt;title&gt; [:: instructions].</p></header><section><div class="section-label">Types (1)</div><div class="api-entry" id="class-CommandsPlan"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: CommandsPlan</h3><p class="doc">Create a new plan from the user side: !PLAN NEW / !PLAN_CREATE <title> [:: instructions].</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>CMD_PLAN_NEW((self, inp=&quot;&quot;))</code></td><td>Create a new plan from the user side: !PLAN NEW / !PLAN_CREATE <title> [:: instructions].</td></tr><tr><td><code>CMD_TASK_ADD((self, inp=&quot;&quot;))</code></td><td>Add a task to the current plan: !ADD / !TASK_ADD / !TASK ADD / !PLAN ADD <instruction>.</td></tr><tr><td><code>CMD_START_BUILD((self, inp=&quot;&quot;))</code></td><td>Split 'title :: instructions' or 'title | goal' into (title, instructions).</td></tr><tr><td><code>CMD_PLAN((self, inp=&quot;&quot;))</code></td><td>Split 'title :: instructions' or 'title | goal' into (title, instructions).</td></tr><tr><td><code>_plan_preview((self))</code></td><td>Split 'title :: instructions' or 'title | goal' into (title, instructions).</td></tr><tr><td><code>_plan_view((self))</code></td><td>Split 'title :: instructions' or 'title | goal' into (title, instructions).</td></tr><tr><td><code>_plan_status((self))</code></td><td>Split 'title :: instructions' or 'title | goal' into (title, instructions).</td></tr><tr><td><code>_plan_list((self, plans_path))</code></td><td>Split 'title :: instructions' or 'title | goal' into (title, instructions).</td></tr><tr><td><code>_plan_clear((self, plans_path))</code></td><td>Split 'title :: instructions' or 'title | goal' into (title, instructions).</td></tr><tr><td><code>_plan_delete((self, plans_path))</code></td><td>Split 'title :: instructions' or 'title | goal' into (title, instructions).</td></tr><tr><td><code>_plan_done((self, plans_path, working_dir))</code></td><td>Split 'title :: instructions' or 'title | goal' into (title, instructions).</td></tr><tr><td><code>_plan_next((self, plans_path, working_dir))</code></td><td>Split 'title :: instructions' or 'title | goal' into (title, instructions).</td></tr><tr><td><code>_plan_usage((self))</code></td><td>Split 'title :: instructions' or 'title | goal' into (title, instructions).</td></tr><tr><td><code>_plan_add_draft((all_plans, datetime, PlanBase))</code></td><td>Split 'title :: instructions' or 'title | goal' into (title, instructions).</td></tr><tr><td><code>_plan_add_done((all_plans, datetime, PlanBase))</code></td><td>Split 'title :: instructions' or 'title | goal' into (title, instructions).</td></tr><tr><td><code>_plan_add_disk((all_plans, datetime, plans_path, PlanBase, Plan))</code></td><td>Split 'title :: instructions' or 'title | goal' into (title, instructions).</td></tr><tr><td><code>_split_plan_title_instructions((raw))</code></td><td>Split 'title :: instructions' or 'title | goal' into (title, instructions).</td></tr><tr><td><code>_split_task_title_instruction((raw))</code></td><td>Split 'title :: instruction' into (title, instruction); fallback title from instruction.</td></tr><tr><td><code>_plan_render((all_plans))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class CommandsPlan():
+	#
+	def CMD_PLAN_NEW(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Create a new plan from the user side: !PLAN NEW / !PLAN_CREATE &lt;title&gt; [:: instructions].&quot;&quot;&quot;
+		import re
+		from src.PlanManager import PlanBase
+		from src.PlanSaver import PlanSaver
+		plans_path = self.handle.Options.get(&#x27;plans_path&#x27;, &#x27;plans&#x27;)
+		working_dir = self.handle.Options.get(&#x27;working_dir&#x27;)
+		m = re.match(r&#x27;^!PLAN[_\s]+(?:NEW|CREATE)\s*(.*)$&#x27;, inp, re.I | re.S)
+		raw = (m.group(1) if m else &#x27;&#x27;).strip() if m else &#x27;&#x27;
+		# Also accept !CREATE_PLAN / !NEW_PLAN / !PLAN_CREATE aliases
+		if not m or (m and raw == &#x27;&#x27; and &#x27;CREATE&#x27; not in inp.upper() and &#x27;NEW&#x27; not in inp.upper()):
+			m2 = re.match(r&#x27;^!(?:CREATE_PLAN|NEW_PLAN|PLAN_CREATE|PLAN_NEW)\s*(.*)$&#x27;, inp, re.I | re.S)
+			if m2:
+				raw = (m2.group(1) or &#x27;&#x27;).strip()
+		if not raw:
+			print(&quot;Usage: !PLAN NEW &lt;title&gt; [:: instructions]&quot;)
+			print(&quot;  Example: !PLAN NEW Build JWT auth :: Create login endpoint with JWT&quot;)
+			print(&quot;  Delimiters for title/instructions:  ::  |  --&quot;)
+			return 2
+		title, instructions = _split_plan_title_instructions(raw)
+		if not title:
+			print(&quot;Title required. Usage: !PLAN NEW &lt;title&gt; [:: instructions]&quot;)
+			return 2
+		# If a draft already exists, replace it — user explicitly asked for NEW.
+		if PlanBase.draft:
+			old_id = PlanBase.draft.id
+			old_title = PlanBase.draft.title
+			try:
+				PlanBase.Delete(old_id, plans_path)
+			except Exception:
+				pass
+			PlanBase.draft = None
+			print(&quot;Replaced existing draft &#x27;{}&#x27; ({}).&quot;.format(old_title or old_id, old_id))
+		plan = PlanBase.Create(title, instructions, plans_path)
+		PlanSaver.save_plan(plan, working_dir)
+		print(&quot;\nPlan created: &#x27;{}&#x27;&quot;.format(plan.title))
+		print(&quot;  ID: {}&quot;.format(plan.id))
+		if instructions:
+			print(&quot;  Goal: {}&quot;.format(instructions[:200] + (&#x27;...&#x27; if len(instructions) &gt; 200 else &#x27;&#x27;)))
+		print(&quot;  Add tasks with:  !ADD &lt;instruction&gt;  or  !TASK ADD &lt;title&gt; :: &lt;instruction&gt;&quot;)
+		print(&quot;  View with:       !PLAN VIEW&quot;)
+		return 2
+
+	def CMD_TASK_ADD(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Add a task to the current plan: !ADD / !TASK_ADD / !TASK ADD / !PLAN ADD &lt;instruction&gt;.&quot;&quot;&quot;
+		import re
+		from src.PlanManager import PlanBase
+		from src.PlanSaver import PlanSaver
+		plans_path = self.handle.Options.get(&#x27;plans_path&#x27;, &#x27;plans&#x27;)
+		working_dir = self.handle.Options.get(&#x27;working_dir&#x27;)
+		# Strip the command prefix: !ADD | !TASK_ADD | !TASK ADD | !PLAN ADD | !PLAN_ADD
+		m = re.match(r&#x27;^!(?:TASK[_\s]+ADD|PLAN[_\s]+ADD|ADD)\s*(.*)$&#x27;, inp, re.I | re.S)
+		raw = (m.group(1) if m else &#x27;&#x27;).strip() if m else &#x27;&#x27;
+		if not raw:
+			print(&quot;Usage: !ADD &lt;instruction&gt;  |  !TASK ADD &lt;title&gt; :: &lt;instruction&gt;&quot;)
+			print(&quot;  Examples:&quot;)
+			print(&quot;    !ADD Implement login endpoint with JWT&quot;)
+			print(&quot;    !TASK ADD Login :: Create POST /login that returns JWT&quot;)
+			print(&quot;    !PLAN ADD Logout :: Destroy session and clear cookie&quot;)
+			return 2
+		if not PlanBase.draft:
+			print(&quot;No active plan. Create one first: !PLAN NEW &lt;title&gt;&quot;)
+			return 2
+		title, instruction = _split_task_title_instruction(raw)
+		if not instruction:
+			print(&quot;Task instruction required.&quot;)
+			return 2
+		task = PlanBase.draft.createTask(instruction, title)
+		PlanBase.draft.save(plans_path)
+		PlanSaver.save_plan(PlanBase.draft, working_dir)
+		short_inst = instruction[:80] + (&#x27;...&#x27; if len(instruction) &gt; 80 else &#x27;&#x27;)
+		print(&quot;\nTask added to &#x27;{}&#x27;:&quot;.format(PlanBase.draft.title or PlanBase.draft.id))
+		print(&quot;  ID: {}&quot;.format(task.id))
+		if title and title != instruction[:len(title)]:
+			print(&quot;  Title: {}&quot;.format(title))
+		print(&quot;  Instruction: {}&quot;.format(short_inst))
+		print(&quot;  Total tasks: {}&quot;.format(len(PlanBase.draft.tasks)))
+		return 2
+
+	def CMD_START_BUILD(self, inp=&quot;&quot;):
+		from src.PlanManager import PlanBase, Plan
+		parts = inp.strip().split()
+		plan_id = parts[1] if len(parts) &gt; 1 and not parts[1].startswith(&#x27;!&#x27;) else None
+		if plan_id:
+			self.handle.hLG.echo(&quot;Loading plan {} and starting build...&quot;.format(plan_id), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+		# Switch mode to build if currently in plan mode
+		if self.handle.Options.get(&#x27;MODE&#x27;) == &#x27;plan&#x27;:
+			self.handle.Options[&#x27;MODE&#x27;] = &#x27;build&#x27;
+			self.handle._write_state({&#x27;mode&#x27;: &#x27;build&#x27;})
+			self.handle._set_mode_instructions(&#x27;build&#x27;)
+		self.handle.StartBuild(plan_id)
+		return 0
+
+	def CMD_PLAN(self, inp=&quot;&quot;):
+		plans_path = self.handle.Options.get(&#x27;plans_path&#x27;, &#x27;plans&#x27;)
+		working_dir = self.handle.Options.get(&#x27;working_dir&#x27;)
+
+		# Parse command
+		parts = inp.strip().split()
+		action = parts[1].upper() if len(parts) &gt; 1 else &#x27;PREVIEW&#x27;
+		task_id = parts[2] if len(parts) &gt; 2 else None
+
+		if action == &#x27;PREVIEW&#x27; or action == &#x27;&#x27;:
+			self._plan_preview()
+		elif action == &#x27;VIEW&#x27; or action == &#x27;TASKS&#x27;:
+			self._plan_view()
+		elif action == &#x27;STATUS&#x27;:
+			self._plan_status()
+		elif action == &#x27;LIST&#x27;:
+			self._plan_list(plans_path)
+		elif action == &#x27;CLEAR&#x27;:
+			self._plan_clear(plans_path)
+		elif action == &#x27;DELETE&#x27; or action == &#x27;RESET&#x27;:
+			self._plan_delete(plans_path)
+		elif action == &#x27;DONE&#x27;:
+			self._plan_done(plans_path, working_dir)
+		elif action == &#x27;NEXT&#x27;:
+			return self._plan_next(plans_path, working_dir)
+		else:
+			self._plan_usage()
+
+		return 2
+
+	def _plan_preview(self):
+		from src.PlanManager import PlanBase
+		# Show current plan overview
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			print(&quot;\n=== CURRENT PLAN ===&quot;)
+			print(&quot;Plan ID: {}&quot;.format(plan.id))
+			print(&quot;Title: {}&quot;.format(plan.title))
+			print(&quot;Status: {}&quot;.format(&quot;DRAFT (in progress)&quot; if plan.endTimestamp is None else &quot;COMPLETED&quot;))
+			print(&quot;\n--- TASKS ---&quot;)
+			pending = completed = blocked = 0
+			for tid, task in plan.tasks.items():
+				status = task.status
+				if status == &#x27;pending&#x27;: pending += 1
+				elif status == &#x27;completed&#x27;: completed += 1
+				elif status == &#x27;blocked&#x27;: blocked += 1
+			print(&quot;Pending: {} | Completed: {} | Blocked: {}&quot;.format(pending, completed, blocked))
+			if pending &gt; 0:
+				for tid, task in plan.tasks.items():
+					if task.status == &#x27;pending&#x27;:
+						print(&quot;\nNEXT TASK:&quot;)
+						print(&quot;  ID: {}&quot;.format(tid))
+						print(&quot;  Instruction: {}&quot;.format(task.instruction[:100] + &quot;...&quot; if len(task.instruction) &gt; 100 else task.instruction))
+						break
+		else:
+			print(&quot;\nNo active plan.&quot;)
+			print(&quot;Plans in history: {}&quot;.format(len(PlanBase.done)))
+
+	def _plan_view(self):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			print(&quot;\n=== PLAN TASKS ===&quot;)
+			for tid, task in plan.tasks.items():
+				status_icon = {&#x27;pending&#x27;: &#x27;⏳&#x27;, &#x27;completed&#x27;: &#x27;✓&#x27;, &#x27;blocked&#x27;: &#x27;✗&#x27;}.get(task.status, &#x27;?&#x27;)
+				print(&quot;\n{} Task ID: {}&quot;.format(status_icon, tid))
+				print(&quot;   Status: {}&quot;.format(task.status))
+				print(&quot;   Instruction: {}&quot;.format(task.instruction[:80] + &quot;...&quot; if len(task.instruction) &gt; 80 else task.instruction))
+				if task.log:
+					print(&quot;   Log entries: {}&quot;.format(len(task.log)))
+		else:
+			print(&quot;\nNo active plan.&quot;)
+
+	def _plan_status(self):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			print(&quot;\n=== PLAN STATUS ===&quot;)
+			print(&quot;MODE: {}&quot;.format(self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)))
+			print(&quot;Plan ID: {}&quot;.format(plan.id))
+			print(&quot;Tasks: {} total&quot;.format(len(plan.tasks)))
+			for tid, task in plan.tasks.items():
+				if task.status == &#x27;pending&#x27;:
+					print(&quot;- [PENDING] {}&quot;.format(tid))
+				elif task.status == &#x27;completed&#x27;:
+					print(&quot;- [DONE] {}&quot;.format(tid))
+				elif task.status == &#x27;blocked&#x27;:
+					print(&quot;- [BLOCKED] {}&quot;.format(tid))
+		else:
+			print(&quot;\nNo active plan.&quot;)
+
+	def _plan_list(self, plans_path):
+		from datetime import datetime
+		from src.PlanManager import PlanBase, Plan
+		all_plans = []
+		# Active draft
+		_plan_add_draft(all_plans, datetime, PlanBase)
+		# Completed plans from done dict
+		_plan_add_done(all_plans, datetime, PlanBase)
+		# Scan plans/ dir for any not in done dict
+		_plan_add_disk(all_plans, datetime, plans_path, PlanBase, Plan)
+		_plan_render(all_plans)
+
+	def _plan_clear(self, plans_path):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			count = len(PlanBase.draft.tasks)
+			PlanBase.draft.tasks = {}
+			PlanBase.draft.save(plans_path)
+			print(&quot;Cleared {} tasks from current plan.&quot;.format(count))
+		else:
+			print(&quot;No active plan.&quot;)
+
+	def _plan_delete(self, plans_path):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			plan_id = PlanBase.draft.id
+			PlanBase.draft = None
+			PlanBase.Delete(plan_id, plans_path)
+			print(&quot;Plan {} deleted.&quot;.format(plan_id))
+		else:
+			print(&quot;No active plan.&quot;)
+
+	def _plan_done(self, plans_path, working_dir):
+		from src.PlanManager import PlanBase
+		from src.PlanSaver import PlanSaver
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			plan_id = plan.id
+			plan.endTimestamp = time.time()
+			PlanBase.done[str(plan_id)] = plan.to_dict()
+			PlanBase.draft = None
+			plan.save(plans_path)
+			PlanSaver.save_plan(plan, working_dir)
+			print(&quot;\nPlan &#x27;{}&#x27; marked as DONE and saved.&quot;.format(plan.title or plan_id))
+		else:
+			print(&quot;\nNo active plan to mark as done.&quot;)
+
+	def _plan_next(self, plans_path, working_dir):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft is None:
+			print(&quot;No active plan.&quot;)
+			return 2
+		if self.handle.Options.get(&#x27;MODE&#x27;) != &#x27;build&#x27;:
+			print(&quot;Plan not started. Use !START_BUILD first.&quot;)
+			return 2
+		if not any(t.status == &#x27;in_progress&#x27; for t in PlanBase.draft.tasks.values()):
+			print(&quot;No task in progress.&quot;)
+			return 2
+
+		# Let the model see the user triggered the command
+		self.handle.Response(&#x27;user&#x27;, {
+			&#x27;content&#x27;: &#x27;User called &lt;nextTask&gt;completed&lt;/nextTask&gt;. Proceed to the next task.&#x27;
+		})
+
+		# Advance the plan via the existing tool handler
+		result_str = self.handle.hTP.HandlePlanTool(&#x27;nextTask&#x27;, {&#x27;status&#x27;: &#x27;completed&#x27;})
+		result_str = str(result_str) if result_str else &quot;&quot;
+
+		# Replicate the normal nextTask prompt injection from HandleParse
+		if result_str.startswith(&#x27;NEXT_TASK|&#x27;):
+			parts = result_str[10:].split(&#x27;|&#x27;, 1)
+			if len(parts) == 2:
+				task_id, next_instruction = parts
+			else:
+				task_id, next_instruction = parts[0] if parts else &quot;&quot;, &quot;&quot;
+			self.handle.Response(&#x27;user&#x27;, {
+				&#x27;content&#x27;: &quot;&lt;nextTask&gt;\n\nTask ID: {}\nStatus: in_progress\n\nYour task:\n{}&quot;.format(task_id, next_instruction)
+			})
+			print(&quot;Advanced to next task: {}&quot;.format(task_id))
+		elif result_str.startswith(&#x27;ALL_COMPLETED:&#x27;):
+			print(result_str)
+		elif result_str.startswith(&#x27;DONE_WITH_BLOCKED:&#x27;):
+			print(result_str)
+
+		if hasattr(self.handle, &#x27;_write_current_task&#x27;):
+			self.handle._write_current_task()
+
+		return 0
+
+	def _plan_usage(self):
+		print(&quot;\nUsage: !PLAN [PREVIEW|VIEW|TASKS|STATUS|LIST|NEXT|CLEAR|DELETE|RESET|DONE]&quot;)
+		print(&quot;  PREVIEW  - Show plan overview (default)&quot;)
+		print(&quot;  VIEW     - Show all tasks with details&quot;)
+		print(&quot;  TASKS    - Same as VIEW&quot;)
+		print(&quot;  STATUS   - Show quick status&quot;)
+		print(&quot;  LIST     - Show all plans (active + completed)&quot;)
+		print(&quot;  NEXT     - Manually advance to the next task (like &lt;nextTask&gt;completed&lt;/nextTask&gt;)&quot;)
+		print(&quot;  CLEAR    - Remove all tasks from current plan&quot;)
+		print(&quot;  DELETE   - Delete current plan entirely&quot;)
+		print(&quot;  RESET    - Same as DELETE&quot;)
+		print(&quot;  DONE     - Mark current plan as completed and save (keeps plan)&quot;)
+		print(&quot;\nCreate/add (also standalone):&quot;)
+		print(&quot;  !PLAN NEW &lt;title&gt; [:: goal]  - Create new plan (aliases: !PLAN_CREATE, !CREATE_PLAN)&quot;)
+		print(&quot;  !ADD &lt;task&gt;                  - Add task (aliases: !TASK ADD, !PLAN ADD, !TASK_ADD)&quot;)
+
+#--</pre></details></div></section><section><div class="section-label">Functions (19)</div><div class="api-entry" id="func-CMD_PLAN_NEW"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON CMD_PLAN_NEW</h3><p class="doc">Create a new plan from the user side: !PLAN NEW / !PLAN_CREATE <title> [:: instructions].</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def CMD_PLAN_NEW(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Create a new plan from the user side: !PLAN NEW / !PLAN_CREATE &lt;title&gt; [:: instructions].&quot;&quot;&quot;
+		import re
+		from src.PlanManager import PlanBase
+		from src.PlanSaver import PlanSaver
+		plans_path = self.handle.Options.get(&#x27;plans_path&#x27;, &#x27;plans&#x27;)
+		working_dir = self.handle.Options.get(&#x27;working_dir&#x27;)
+		m = re.match(r&#x27;^!PLAN[_\s]+(?:NEW|CREATE)\s*(.*)$&#x27;, inp, re.I | re.S)
+		raw = (m.group(1) if m else &#x27;&#x27;).strip() if m else &#x27;&#x27;
+		# Also accept !CREATE_PLAN / !NEW_PLAN / !PLAN_CREATE aliases
+		if not m or (m and raw == &#x27;&#x27; and &#x27;CREATE&#x27; not in inp.upper() and &#x27;NEW&#x27; not in inp.upper()):
+			m2 = re.match(r&#x27;^!(?:CREATE_PLAN|NEW_PLAN|PLAN_CREATE|PLAN_NEW)\s*(.*)$&#x27;, inp, re.I | re.S)
+			if m2:
+				raw = (m2.group(1) or &#x27;&#x27;).strip()
+		if not raw:
+			print(&quot;Usage: !PLAN NEW &lt;title&gt; [:: instructions]&quot;)
+			print(&quot;  Example: !PLAN NEW Build JWT auth :: Create login endpoint with JWT&quot;)
+			print(&quot;  Delimiters for title/instructions:  ::  |  --&quot;)
+			return 2
+		title, instructions = _split_plan_title_instructions(raw)
+		if not title:
+			print(&quot;Title required. Usage: !PLAN NEW &lt;title&gt; [:: instructions]&quot;)
+			return 2
+		# If a draft already exists, replace it — user explicitly asked for NEW.
+		if PlanBase.draft:
+			old_id = PlanBase.draft.id
+			old_title = PlanBase.draft.title
+			try:
+				PlanBase.Delete(old_id, plans_path)
+			except Exception:
+				pass
+			PlanBase.draft = None
+			print(&quot;Replaced existing draft &#x27;{}&#x27; ({}).&quot;.format(old_title or old_id, old_id))
+		plan = PlanBase.Create(title, instructions, plans_path)
+		PlanSaver.save_plan(plan, working_dir)
+		print(&quot;\nPlan created: &#x27;{}&#x27;&quot;.format(plan.title))
+		print(&quot;  ID: {}&quot;.format(plan.id))
+		if instructions:
+			print(&quot;  Goal: {}&quot;.format(instructions[:200] + (&#x27;...&#x27; if len(instructions) &gt; 200 else &#x27;&#x27;)))
+		print(&quot;  Add tasks with:  !ADD &lt;instruction&gt;  or  !TASK ADD &lt;title&gt; :: &lt;instruction&gt;&quot;)
+		print(&quot;  View with:       !PLAN VIEW&quot;)
+		return 2
+
+	def CMD_TASK_ADD(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Add a task to the current plan: !ADD / !TASK_ADD / !TASK ADD / !PLAN ADD &lt;instruction&gt;.&quot;&quot;&quot;
+		import re
+		from src.PlanManager import PlanBase
+		from src.PlanSaver import PlanSaver
+		plans_path = self.handle.Options.get(&#x27;plans_path&#x27;, &#x27;plans&#x27;)
+		working_dir = self.handle.Options.get(&#x27;working_dir&#x27;)
+		# Strip the command prefix: !ADD | !TASK_ADD | !TASK ADD | !PLAN ADD | !PLAN_ADD
+		m = re.match(r&#x27;^!(?:TASK[_\s]+ADD|PLAN[_\s]+ADD|ADD)\s*(.*)$&#x27;, inp, re.I | re.S)
+		raw = (m.group(1) if m else &#x27;&#x27;).strip() if m else &#x27;&#x27;
+		if not raw:
+			print(&quot;Usage: !ADD &lt;instruction&gt;  |  !TASK ADD &lt;title&gt; :: &lt;instruction&gt;&quot;)
+			print(&quot;  Examples:&quot;)
+			print(&quot;    !ADD Implement login endpoint with JWT&quot;)
+			print(&quot;    !TASK ADD Login :: Create POST /login that returns JWT&quot;)
+			print(&quot;    !PLAN ADD Logout :: Destroy session and clear cookie&quot;)
+			return 2
+		if not PlanBase.draft:
+			print(&quot;No active plan. Create one first: !PLAN NEW &lt;title&gt;&quot;)
+			return 2
+		title, instruction = _split_task_title_instruction(raw)
+		if not instruction:
+			print(&quot;Task instruction required.&quot;)
+			return 2
+		task = PlanBase.draft.createTask(instruction, title)
+		PlanBase.draft.save(plans_path)
+		PlanSaver.save_plan(PlanBase.draft, working_dir)
+		short_inst = instruction[:80] + (&#x27;...&#x27; if len(instruction) &gt; 80 else &#x27;&#x27;)
+		print(&quot;\nTask added to &#x27;{}&#x27;:&quot;.format(PlanBase.draft.title or PlanBase.draft.id))
+		print(&quot;  ID: {}&quot;.format(task.id))
+		if title and title != instruction[:len(title)]:
+			print(&quot;  Title: {}&quot;.format(title))
+		print(&quot;  Instruction: {}&quot;.format(short_inst))
+		print(&quot;  Total tasks: {}&quot;.format(len(PlanBase.draft.tasks)))
+		return 2
+
+	def CMD_START_BUILD(self, inp=&quot;&quot;):
+		from src.PlanManager import PlanBase, Plan
+		parts = inp.strip().split()
+		plan_id = parts[1] if len(parts) &gt; 1 and not parts[1].startswith(&#x27;!&#x27;) else None
+		if plan_id:
+			self.handle.hLG.echo(&quot;Loading plan {} and starting build...&quot;.format(plan_id), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+		# Switch mode to build if currently in plan mode
+		if self.handle.Options.get(&#x27;MODE&#x27;) == &#x27;plan&#x27;:
+			self.handle.Options[&#x27;MODE&#x27;] = &#x27;build&#x27;
+			self.handle._write_state({&#x27;mode&#x27;: &#x27;build&#x27;})
+			self.handle._set_mode_instructions(&#x27;build&#x27;)
+		self.handle.StartBuild(plan_id)
+		return 0
+
+	def CMD_PLAN(self, inp=&quot;&quot;):
+		plans_path = self.handle.Options.get(&#x27;plans_path&#x27;, &#x27;plans&#x27;)
+		working_dir = self.handle.Options.get(&#x27;working_dir&#x27;)
+
+		# Parse command
+		parts = inp.strip().split()
+		action = parts[1].upper() if len(parts) &gt; 1 else &#x27;PREVIEW&#x27;
+		task_id = parts[2] if len(parts) &gt; 2 else None
+
+		if action == &#x27;PREVIEW&#x27; or action == &#x27;&#x27;:
+			self._plan_preview()
+		elif action == &#x27;VIEW&#x27; or action == &#x27;TASKS&#x27;:
+			self._plan_view()
+		elif action == &#x27;STATUS&#x27;:
+			self._plan_status()
+		elif action == &#x27;LIST&#x27;:
+			self._plan_list(plans_path)
+		elif action == &#x27;CLEAR&#x27;:
+			self._plan_clear(plans_path)
+		elif action == &#x27;DELETE&#x27; or action == &#x27;RESET&#x27;:
+			self._plan_delete(plans_path)
+		elif action == &#x27;DONE&#x27;:
+			self._plan_done(plans_path, working_dir)
+		elif action == &#x27;NEXT&#x27;:
+			return self._plan_next(plans_path, working_dir)
+		else:
+			self._plan_usage()
+
+		return 2
+
+	def _plan_preview(self):
+		from src.PlanManager import PlanBase
+		# Show current plan overview
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			print(&quot;\n=== CURRENT PLAN ===&quot;)
+			print(&quot;Plan ID: {}&quot;.format(plan.id))
+			print(&quot;Title: {}&quot;.format(plan.title))
+			print(&quot;Status: {}&quot;.format(&quot;DRAFT (in progress)&quot; if plan.endTimestamp is None else &quot;COMPLETED&quot;))
+			print(&quot;\n--- TASKS ---&quot;)
+			pending = completed = blocked = 0
+			for tid, task in plan.tasks.items():
+				status = task.status
+				if status == &#x27;pending&#x27;: pending += 1
+				elif status == &#x27;completed&#x27;: completed += 1
+				elif status == &#x27;blocked&#x27;: blocked += 1
+			print(&quot;Pending: {} | Completed: {} | Blocked: {}&quot;.format(pending, completed, blocked))
+			if pending &gt; 0:
+				for tid, task in plan.tasks.items():
+					if task.status == &#x27;pending&#x27;:
+						print(&quot;\nNEXT TASK:&quot;)
+						print(&quot;  ID: {}&quot;.format(tid))
+						print(&quot;  Instruction: {}&quot;.format(task.instruction[:100] + &quot;...&quot; if len(task.instruction) &gt; 100 else task.instruction))
+						break
+		else:
+			print(&quot;\nNo active plan.&quot;)
+			print(&quot;Plans in history: {}&quot;.format(len(PlanBase.done)))
+
+	def _plan_view(self):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			print(&quot;\n=== PLAN TASKS ===&quot;)
+			for tid, task in plan.tasks.items():
+				status_icon = {&#x27;pending&#x27;: &#x27;⏳&#x27;, &#x27;completed&#x27;: &#x27;✓&#x27;, &#x27;blocked&#x27;: &#x27;✗&#x27;}.get(task.status, &#x27;?&#x27;)
+				print(&quot;\n{} Task ID: {}&quot;.format(status_icon, tid))
+				print(&quot;   Status: {}&quot;.format(task.status))
+				print(&quot;   Instruction: {}&quot;.format(task.instruction[:80] + &quot;...&quot; if len(task.instruction) &gt; 80 else task.instruction))
+				if task.log:
+					print(&quot;   Log entries: {}&quot;.format(len(task.log)))
+		else:
+			print(&quot;\nNo active plan.&quot;)
+
+	def _plan_status(self):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			print(&quot;\n=== PLAN STATUS ===&quot;)
+			print(&quot;MODE: {}&quot;.format(self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)))
+			print(&quot;Plan ID: {}&quot;.format(plan.id))
+			print(&quot;Tasks: {} total&quot;.format(len(plan.tasks)))
+			for tid, task in plan.tasks.items():
+				if task.status == &#x27;pending&#x27;:
+					print(&quot;- [PENDING] {}&quot;.format(tid))
+				elif task.status == &#x27;completed&#x27;:
+					print(&quot;- [DONE] {}&quot;.format(tid))
+				elif task.status == &#x27;blocked&#x27;:
+					print(&quot;- [BLOCKED] {}&quot;.format(tid))
+		else:
+			print(&quot;\nNo active plan.&quot;)
+
+	def _plan_list(self, plans_path):
+		from datetime import datetime
+		from src.PlanManager import PlanBase, Plan
+		all_plans = []
+		# Active draft
+		_plan_add_draft(all_plans, datetime, PlanBase)
+		# Completed plans from done dict
+		_plan_add_done(all_plans, datetime, PlanBase)
+		# Scan plans/ dir for any not in done dict
+		_plan_add_disk(all_plans, datetime, plans_path, PlanBase, Plan)
+		_plan_render(all_plans)
+
+	def _plan_clear(self, plans_path):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			count = len(PlanBase.draft.tasks)
+			PlanBase.draft.tasks = {}
+			PlanBase.draft.save(plans_path)
+			print(&quot;Cleared {} tasks from current plan.&quot;.format(count))
+		else:
+			print(&quot;No active plan.&quot;)
+
+	def _plan_delete(self, plans_path):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			plan_id = PlanBase.draft.id
+			PlanBase.draft = None
+			PlanBase.Delete(plan_id, plans_path)
+			print(&quot;Plan {} deleted.&quot;.format(plan_id))
+		else:
+			print(&quot;No active plan.&quot;)
+
+	def _plan_done(self, plans_path, working_dir):
+		from src.PlanManager import PlanBase
+		from src.PlanSaver import PlanSaver
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			plan_id = plan.id
+			plan.endTimestamp = time.time()
+			PlanBase.done[str(plan_id)] = plan.to_dict()
+			PlanBase.draft = None
+			plan.save(plans_path)
+			PlanSaver.save_plan(plan, working_dir)
+			print(&quot;\nPlan &#x27;{}&#x27; marked as DONE and saved.&quot;.format(plan.title or plan_id))
+		else:
+			print(&quot;\nNo active plan to mark as done.&quot;)
+
+	def _plan_next(self, plans_path, working_dir):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft is None:
+			print(&quot;No active plan.&quot;)
+			return 2
+		if self.handle.Options.get(&#x27;MODE&#x27;) != &#x27;build&#x27;:
+			print(&quot;Plan not started. Use !START_BUILD first.&quot;)
+			return 2
+		if not any(t.status == &#x27;in_progress&#x27; for t in PlanBase.draft.tasks.values()):
+			print(&quot;No task in progress.&quot;)
+			return 2
+
+		# Let the model see the user triggered the command
+		self.handle.Response(&#x27;user&#x27;, {
+			&#x27;content&#x27;: &#x27;User called &lt;nextTask&gt;completed&lt;/nextTask&gt;. Proceed to the next task.&#x27;
+		})
+
+		# Advance the plan via the existing tool handler
+		result_str = self.handle.hTP.HandlePlanTool(&#x27;nextTask&#x27;, {&#x27;status&#x27;: &#x27;completed&#x27;})
+		result_str = str(result_str) if result_str else &quot;&quot;
+
+		# Replicate the normal nextTask prompt injection from HandleParse
+		if result_str.startswith(&#x27;NEXT_TASK|&#x27;):
+			parts = result_str[10:].split(&#x27;|&#x27;, 1)
+			if len(parts) == 2:
+				task_id, next_instruction = parts
+			else:
+				task_id, next_instruction = parts[0] if parts else &quot;&quot;, &quot;&quot;
+			self.handle.Response(&#x27;user&#x27;, {
+				&#x27;content&#x27;: &quot;&lt;nextTask&gt;\n\nTask ID: {}\nStatus: in_progress\n\nYour task:\n{}&quot;.format(task_id, next_instruction)
+			})
+			print(&quot;Advanced to next task: {}&quot;.format(task_id))
+		elif result_str.startswith(&#x27;ALL_COMPLETED:&#x27;):
+			print(result_str)
+		elif result_str.startswith(&#x27;DONE_WITH_BLOCKED:&#x27;):
+			print(result_str)
+
+		if hasattr(self.handle, &#x27;_write_current_task&#x27;):
+			self.handle._write_current_task()
+
+		return 0
+
+	def _plan_usage(self):
+		print(&quot;\nUsage: !PLAN [PREVIEW|VIEW|TASKS|STATUS|LIST|NEXT|CLEAR|DELETE|RESET|DONE]&quot;)
+		print(&quot;  PREVIEW  - Show plan overview (default)&quot;)
+		print(&quot;  VIEW     - Show all tasks with details&quot;)
+		print(&quot;  TASKS    - Same as VIEW&quot;)
+		print(&quot;  STATUS   - Show quick status&quot;)
+		print(&quot;  LIST     - Show all plans (active + completed)&quot;)
+		print(&quot;  NEXT     - Manually advance to the next task (like &lt;nextTask&gt;completed&lt;/nextTask&gt;)&quot;)
+		print(&quot;  CLEAR    - Remove all tasks from current plan&quot;)
+		print(&quot;  DELETE   - Delete current plan entirely&quot;)
+		print(&quot;  RESET    - Same as DELETE&quot;)
+		print(&quot;  DONE     - Mark current plan as completed and save (keeps plan)&quot;)
+		print(&quot;\nCreate/add (also standalone):&quot;)
+		print(&quot;  !PLAN NEW &lt;title&gt; [:: goal]  - Create new plan (aliases: !PLAN_CREATE, !CREATE_PLAN)&quot;)
+		print(&quot;  !ADD &lt;task&gt;                  - Add task (aliases: !TASK ADD, !PLAN ADD, !TASK_ADD)&quot;)
+
+#--</pre></details></div>
+<div class="api-entry" id="func-CMD_TASK_ADD"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON CMD_TASK_ADD</h3><p class="doc">Add a task to the current plan: !ADD / !TASK_ADD / !TASK ADD / !PLAN ADD <instruction>.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def CMD_TASK_ADD(self, inp=&quot;&quot;):
+		&quot;&quot;&quot;Add a task to the current plan: !ADD / !TASK_ADD / !TASK ADD / !PLAN ADD &lt;instruction&gt;.&quot;&quot;&quot;
+		import re
+		from src.PlanManager import PlanBase
+		from src.PlanSaver import PlanSaver
+		plans_path = self.handle.Options.get(&#x27;plans_path&#x27;, &#x27;plans&#x27;)
+		working_dir = self.handle.Options.get(&#x27;working_dir&#x27;)
+		# Strip the command prefix: !ADD | !TASK_ADD | !TASK ADD | !PLAN ADD | !PLAN_ADD
+		m = re.match(r&#x27;^!(?:TASK[_\s]+ADD|PLAN[_\s]+ADD|ADD)\s*(.*)$&#x27;, inp, re.I | re.S)
+		raw = (m.group(1) if m else &#x27;&#x27;).strip() if m else &#x27;&#x27;
+		if not raw:
+			print(&quot;Usage: !ADD &lt;instruction&gt;  |  !TASK ADD &lt;title&gt; :: &lt;instruction&gt;&quot;)
+			print(&quot;  Examples:&quot;)
+			print(&quot;    !ADD Implement login endpoint with JWT&quot;)
+			print(&quot;    !TASK ADD Login :: Create POST /login that returns JWT&quot;)
+			print(&quot;    !PLAN ADD Logout :: Destroy session and clear cookie&quot;)
+			return 2
+		if not PlanBase.draft:
+			print(&quot;No active plan. Create one first: !PLAN NEW &lt;title&gt;&quot;)
+			return 2
+		title, instruction = _split_task_title_instruction(raw)
+		if not instruction:
+			print(&quot;Task instruction required.&quot;)
+			return 2
+		task = PlanBase.draft.createTask(instruction, title)
+		PlanBase.draft.save(plans_path)
+		PlanSaver.save_plan(PlanBase.draft, working_dir)
+		short_inst = instruction[:80] + (&#x27;...&#x27; if len(instruction) &gt; 80 else &#x27;&#x27;)
+		print(&quot;\nTask added to &#x27;{}&#x27;:&quot;.format(PlanBase.draft.title or PlanBase.draft.id))
+		print(&quot;  ID: {}&quot;.format(task.id))
+		if title and title != instruction[:len(title)]:
+			print(&quot;  Title: {}&quot;.format(title))
+		print(&quot;  Instruction: {}&quot;.format(short_inst))
+		print(&quot;  Total tasks: {}&quot;.format(len(PlanBase.draft.tasks)))
+		return 2
+
+	def CMD_START_BUILD(self, inp=&quot;&quot;):
+		from src.PlanManager import PlanBase, Plan
+		parts = inp.strip().split()
+		plan_id = parts[1] if len(parts) &gt; 1 and not parts[1].startswith(&#x27;!&#x27;) else None
+		if plan_id:
+			self.handle.hLG.echo(&quot;Loading plan {} and starting build...&quot;.format(plan_id), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+		# Switch mode to build if currently in plan mode
+		if self.handle.Options.get(&#x27;MODE&#x27;) == &#x27;plan&#x27;:
+			self.handle.Options[&#x27;MODE&#x27;] = &#x27;build&#x27;
+			self.handle._write_state({&#x27;mode&#x27;: &#x27;build&#x27;})
+			self.handle._set_mode_instructions(&#x27;build&#x27;)
+		self.handle.StartBuild(plan_id)
+		return 0
+
+	def CMD_PLAN(self, inp=&quot;&quot;):
+		plans_path = self.handle.Options.get(&#x27;plans_path&#x27;, &#x27;plans&#x27;)
+		working_dir = self.handle.Options.get(&#x27;working_dir&#x27;)
+
+		# Parse command
+		parts = inp.strip().split()
+		action = parts[1].upper() if len(parts) &gt; 1 else &#x27;PREVIEW&#x27;
+		task_id = parts[2] if len(parts) &gt; 2 else None
+
+		if action == &#x27;PREVIEW&#x27; or action == &#x27;&#x27;:
+			self._plan_preview()
+		elif action == &#x27;VIEW&#x27; or action == &#x27;TASKS&#x27;:
+			self._plan_view()
+		elif action == &#x27;STATUS&#x27;:
+			self._plan_status()
+		elif action == &#x27;LIST&#x27;:
+			self._plan_list(plans_path)
+		elif action == &#x27;CLEAR&#x27;:
+			self._plan_clear(plans_path)
+		elif action == &#x27;DELETE&#x27; or action == &#x27;RESET&#x27;:
+			self._plan_delete(plans_path)
+		elif action == &#x27;DONE&#x27;:
+			self._plan_done(plans_path, working_dir)
+		elif action == &#x27;NEXT&#x27;:
+			return self._plan_next(plans_path, working_dir)
+		else:
+			self._plan_usage()
+
+		return 2
+
+	def _plan_preview(self):
+		from src.PlanManager import PlanBase
+		# Show current plan overview
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			print(&quot;\n=== CURRENT PLAN ===&quot;)
+			print(&quot;Plan ID: {}&quot;.format(plan.id))
+			print(&quot;Title: {}&quot;.format(plan.title))
+			print(&quot;Status: {}&quot;.format(&quot;DRAFT (in progress)&quot; if plan.endTimestamp is None else &quot;COMPLETED&quot;))
+			print(&quot;\n--- TASKS ---&quot;)
+			pending = completed = blocked = 0
+			for tid, task in plan.tasks.items():
+				status = task.status
+				if status == &#x27;pending&#x27;: pending += 1
+				elif status == &#x27;completed&#x27;: completed += 1
+				elif status == &#x27;blocked&#x27;: blocked += 1
+			print(&quot;Pending: {} | Completed: {} | Blocked: {}&quot;.format(pending, completed, blocked))
+			if pending &gt; 0:
+				for tid, task in plan.tasks.items():
+					if task.status == &#x27;pending&#x27;:
+						print(&quot;\nNEXT TASK:&quot;)
+						print(&quot;  ID: {}&quot;.format(tid))
+						print(&quot;  Instruction: {}&quot;.format(task.instruction[:100] + &quot;...&quot; if len(task.instruction) &gt; 100 else task.instruction))
+						break
+		else:
+			print(&quot;\nNo active plan.&quot;)
+			print(&quot;Plans in history: {}&quot;.format(len(PlanBase.done)))
+
+	def _plan_view(self):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			print(&quot;\n=== PLAN TASKS ===&quot;)
+			for tid, task in plan.tasks.items():
+				status_icon = {&#x27;pending&#x27;: &#x27;⏳&#x27;, &#x27;completed&#x27;: &#x27;✓&#x27;, &#x27;blocked&#x27;: &#x27;✗&#x27;}.get(task.status, &#x27;?&#x27;)
+				print(&quot;\n{} Task ID: {}&quot;.format(status_icon, tid))
+				print(&quot;   Status: {}&quot;.format(task.status))
+				print(&quot;   Instruction: {}&quot;.format(task.instruction[:80] + &quot;...&quot; if len(task.instruction) &gt; 80 else task.instruction))
+				if task.log:
+					print(&quot;   Log entries: {}&quot;.format(len(task.log)))
+		else:
+			print(&quot;\nNo active plan.&quot;)
+
+	def _plan_status(self):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			print(&quot;\n=== PLAN STATUS ===&quot;)
+			print(&quot;MODE: {}&quot;.format(self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)))
+			print(&quot;Plan ID: {}&quot;.format(plan.id))
+			print(&quot;Tasks: {} total&quot;.format(len(plan.tasks)))
+			for tid, task in plan.tasks.items():
+				if task.status == &#x27;pending&#x27;:
+					print(&quot;- [PENDING] {}&quot;.format(tid))
+				elif task.status == &#x27;completed&#x27;:
+					print(&quot;- [DONE] {}&quot;.format(tid))
+				elif task.status == &#x27;blocked&#x27;:
+					print(&quot;- [BLOCKED] {}&quot;.format(tid))
+		else:
+			print(&quot;\nNo active plan.&quot;)
+
+	def _plan_list(self, plans_path):
+		from datetime import datetime
+		from src.PlanManager import PlanBase, Plan
+		all_plans = []
+		# Active draft
+		_plan_add_draft(all_plans, datetime, PlanBase)
+		# Completed plans from done dict
+		_plan_add_done(all_plans, datetime, PlanBase)
+		# Scan plans/ dir for any not in done dict
+		_plan_add_disk(all_plans, datetime, plans_path, PlanBase, Plan)
+		_plan_render(all_plans)
+
+	def _plan_clear(self, plans_path):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			count = len(PlanBase.draft.tasks)
+			PlanBase.draft.tasks = {}
+			PlanBase.draft.save(plans_path)
+			print(&quot;Cleared {} tasks from current plan.&quot;.format(count))
+		else:
+			print(&quot;No active plan.&quot;)
+
+	def _plan_delete(self, plans_path):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			plan_id = PlanBase.draft.id
+			PlanBase.draft = None
+			PlanBase.Delete(plan_id, plans_path)
+			print(&quot;Plan {} deleted.&quot;.format(plan_id))
+		else:
+			print(&quot;No active plan.&quot;)
+
+	def _plan_done(self, plans_path, working_dir):
+		from src.PlanManager import PlanBase
+		from src.PlanSaver import PlanSaver
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			plan_id = plan.id
+			plan.endTimestamp = time.time()
+			PlanBase.done[str(plan_id)] = plan.to_dict()
+			PlanBase.draft = None
+			plan.save(plans_path)
+			PlanSaver.save_plan(plan, working_dir)
+			print(&quot;\nPlan &#x27;{}&#x27; marked as DONE and saved.&quot;.format(plan.title or plan_id))
+		else:
+			print(&quot;\nNo active plan to mark as done.&quot;)
+
+	def _plan_next(self, plans_path, working_dir):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft is None:
+			print(&quot;No active plan.&quot;)
+			return 2
+		if self.handle.Options.get(&#x27;MODE&#x27;) != &#x27;build&#x27;:
+			print(&quot;Plan not started. Use !START_BUILD first.&quot;)
+			return 2
+		if not any(t.status == &#x27;in_progress&#x27; for t in PlanBase.draft.tasks.values()):
+			print(&quot;No task in progress.&quot;)
+			return 2
+
+		# Let the model see the user triggered the command
+		self.handle.Response(&#x27;user&#x27;, {
+			&#x27;content&#x27;: &#x27;User called &lt;nextTask&gt;completed&lt;/nextTask&gt;. Proceed to the next task.&#x27;
+		})
+
+		# Advance the plan via the existing tool handler
+		result_str = self.handle.hTP.HandlePlanTool(&#x27;nextTask&#x27;, {&#x27;status&#x27;: &#x27;completed&#x27;})
+		result_str = str(result_str) if result_str else &quot;&quot;
+
+		# Replicate the normal nextTask prompt injection from HandleParse
+		if result_str.startswith(&#x27;NEXT_TASK|&#x27;):
+			parts = result_str[10:].split(&#x27;|&#x27;, 1)
+			if len(parts) == 2:
+				task_id, next_instruction = parts
+			else:
+				task_id, next_instruction = parts[0] if parts else &quot;&quot;, &quot;&quot;
+			self.handle.Response(&#x27;user&#x27;, {
+				&#x27;content&#x27;: &quot;&lt;nextTask&gt;\n\nTask ID: {}\nStatus: in_progress\n\nYour task:\n{}&quot;.format(task_id, next_instruction)
+			})
+			print(&quot;Advanced to next task: {}&quot;.format(task_id))
+		elif result_str.startswith(&#x27;ALL_COMPLETED:&#x27;):
+			print(result_str)
+		elif result_str.startswith(&#x27;DONE_WITH_BLOCKED:&#x27;):
+			print(result_str)
+
+		if hasattr(self.handle, &#x27;_write_current_task&#x27;):
+			self.handle._write_current_task()
+
+		return 0
+
+	def _plan_usage(self):
+		print(&quot;\nUsage: !PLAN [PREVIEW|VIEW|TASKS|STATUS|LIST|NEXT|CLEAR|DELETE|RESET|DONE]&quot;)
+		print(&quot;  PREVIEW  - Show plan overview (default)&quot;)
+		print(&quot;  VIEW     - Show all tasks with details&quot;)
+		print(&quot;  TASKS    - Same as VIEW&quot;)
+		print(&quot;  STATUS   - Show quick status&quot;)
+		print(&quot;  LIST     - Show all plans (active + completed)&quot;)
+		print(&quot;  NEXT     - Manually advance to the next task (like &lt;nextTask&gt;completed&lt;/nextTask&gt;)&quot;)
+		print(&quot;  CLEAR    - Remove all tasks from current plan&quot;)
+		print(&quot;  DELETE   - Delete current plan entirely&quot;)
+		print(&quot;  RESET    - Same as DELETE&quot;)
+		print(&quot;  DONE     - Mark current plan as completed and save (keeps plan)&quot;)
+		print(&quot;\nCreate/add (also standalone):&quot;)
+		print(&quot;  !PLAN NEW &lt;title&gt; [:: goal]  - Create new plan (aliases: !PLAN_CREATE, !CREATE_PLAN)&quot;)
+		print(&quot;  !ADD &lt;task&gt;                  - Add task (aliases: !TASK ADD, !PLAN ADD, !TASK_ADD)&quot;)
+
+#--</pre></details></div>
+<div class="api-entry" id="func-CMD_START_BUILD"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON CMD_START_BUILD</h3><p class="doc">Split 'title :: instructions' or 'title | goal' into (title, instructions).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def CMD_START_BUILD(self, inp=&quot;&quot;):
+		from src.PlanManager import PlanBase, Plan
+		parts = inp.strip().split()
+		plan_id = parts[1] if len(parts) &gt; 1 and not parts[1].startswith(&#x27;!&#x27;) else None
+		if plan_id:
+			self.handle.hLG.echo(&quot;Loading plan {} and starting build...&quot;.format(plan_id), {&#x27;color&#x27;:True, &#x27;colorValue&#x27;:&#x27;cyan&#x27;})
+		# Switch mode to build if currently in plan mode
+		if self.handle.Options.get(&#x27;MODE&#x27;) == &#x27;plan&#x27;:
+			self.handle.Options[&#x27;MODE&#x27;] = &#x27;build&#x27;
+			self.handle._write_state({&#x27;mode&#x27;: &#x27;build&#x27;})
+			self.handle._set_mode_instructions(&#x27;build&#x27;)
+		self.handle.StartBuild(plan_id)
+		return 0
+
+	def CMD_PLAN(self, inp=&quot;&quot;):
+		plans_path = self.handle.Options.get(&#x27;plans_path&#x27;, &#x27;plans&#x27;)
+		working_dir = self.handle.Options.get(&#x27;working_dir&#x27;)
+
+		# Parse command
+		parts = inp.strip().split()
+		action = parts[1].upper() if len(parts) &gt; 1 else &#x27;PREVIEW&#x27;
+		task_id = parts[2] if len(parts) &gt; 2 else None
+
+		if action == &#x27;PREVIEW&#x27; or action == &#x27;&#x27;:
+			self._plan_preview()
+		elif action == &#x27;VIEW&#x27; or action == &#x27;TASKS&#x27;:
+			self._plan_view()
+		elif action == &#x27;STATUS&#x27;:
+			self._plan_status()
+		elif action == &#x27;LIST&#x27;:
+			self._plan_list(plans_path)
+		elif action == &#x27;CLEAR&#x27;:
+			self._plan_clear(plans_path)
+		elif action == &#x27;DELETE&#x27; or action == &#x27;RESET&#x27;:
+			self._plan_delete(plans_path)
+		elif action == &#x27;DONE&#x27;:
+			self._plan_done(plans_path, working_dir)
+		elif action == &#x27;NEXT&#x27;:
+			return self._plan_next(plans_path, working_dir)
+		else:
+			self._plan_usage()
+
+		return 2
+
+	def _plan_preview(self):
+		from src.PlanManager import PlanBase
+		# Show current plan overview
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			print(&quot;\n=== CURRENT PLAN ===&quot;)
+			print(&quot;Plan ID: {}&quot;.format(plan.id))
+			print(&quot;Title: {}&quot;.format(plan.title))
+			print(&quot;Status: {}&quot;.format(&quot;DRAFT (in progress)&quot; if plan.endTimestamp is None else &quot;COMPLETED&quot;))
+			print(&quot;\n--- TASKS ---&quot;)
+			pending = completed = blocked = 0
+			for tid, task in plan.tasks.items():
+				status = task.status
+				if status == &#x27;pending&#x27;: pending += 1
+				elif status == &#x27;completed&#x27;: completed += 1
+				elif status == &#x27;blocked&#x27;: blocked += 1
+			print(&quot;Pending: {} | Completed: {} | Blocked: {}&quot;.format(pending, completed, blocked))
+			if pending &gt; 0:
+				for tid, task in plan.tasks.items():
+					if task.status == &#x27;pending&#x27;:
+						print(&quot;\nNEXT TASK:&quot;)
+						print(&quot;  ID: {}&quot;.format(tid))
+						print(&quot;  Instruction: {}&quot;.format(task.instruction[:100] + &quot;...&quot; if len(task.instruction) &gt; 100 else task.instruction))
+						break
+		else:
+			print(&quot;\nNo active plan.&quot;)
+			print(&quot;Plans in history: {}&quot;.format(len(PlanBase.done)))
+
+	def _plan_view(self):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			print(&quot;\n=== PLAN TASKS ===&quot;)
+			for tid, task in plan.tasks.items():
+				status_icon = {&#x27;pending&#x27;: &#x27;⏳&#x27;, &#x27;completed&#x27;: &#x27;✓&#x27;, &#x27;blocked&#x27;: &#x27;✗&#x27;}.get(task.status, &#x27;?&#x27;)
+				print(&quot;\n{} Task ID: {}&quot;.format(status_icon, tid))
+				print(&quot;   Status: {}&quot;.format(task.status))
+				print(&quot;   Instruction: {}&quot;.format(task.instruction[:80] + &quot;...&quot; if len(task.instruction) &gt; 80 else task.instruction))
+				if task.log:
+					print(&quot;   Log entries: {}&quot;.format(len(task.log)))
+		else:
+			print(&quot;\nNo active plan.&quot;)
+
+	def _plan_status(self):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			print(&quot;\n=== PLAN STATUS ===&quot;)
+			print(&quot;MODE: {}&quot;.format(self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)))
+			print(&quot;Plan ID: {}&quot;.format(plan.id))
+			print(&quot;Tasks: {} total&quot;.format(len(plan.tasks)))
+			for tid, task in plan.tasks.items():
+				if task.status == &#x27;pending&#x27;:
+					print(&quot;- [PENDING] {}&quot;.format(tid))
+				elif task.status == &#x27;completed&#x27;:
+					print(&quot;- [DONE] {}&quot;.format(tid))
+				elif task.status == &#x27;blocked&#x27;:
+					print(&quot;- [BLOCKED] {}&quot;.format(tid))
+		else:
+			print(&quot;\nNo active plan.&quot;)
+
+	def _plan_list(self, plans_path):
+		from datetime import datetime
+		from src.PlanManager import PlanBase, Plan
+		all_plans = []
+		# Active draft
+		_plan_add_draft(all_plans, datetime, PlanBase)
+		# Completed plans from done dict
+		_plan_add_done(all_plans, datetime, PlanBase)
+		# Scan plans/ dir for any not in done dict
+		_plan_add_disk(all_plans, datetime, plans_path, PlanBase, Plan)
+		_plan_render(all_plans)
+
+	def _plan_clear(self, plans_path):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			count = len(PlanBase.draft.tasks)
+			PlanBase.draft.tasks = {}
+			PlanBase.draft.save(plans_path)
+			print(&quot;Cleared {} tasks from current plan.&quot;.format(count))
+		else:
+			print(&quot;No active plan.&quot;)
+
+	def _plan_delete(self, plans_path):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			plan_id = PlanBase.draft.id
+			PlanBase.draft = None
+			PlanBase.Delete(plan_id, plans_path)
+			print(&quot;Plan {} deleted.&quot;.format(plan_id))
+		else:
+			print(&quot;No active plan.&quot;)
+
+	def _plan_done(self, plans_path, working_dir):
+		from src.PlanManager import PlanBase
+		from src.PlanSaver import PlanSaver
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			plan_id = plan.id
+			plan.endTimestamp = time.time()
+			PlanBase.done[str(plan_id)] = plan.to_dict()
+			PlanBase.draft = None
+			plan.save(plans_path)
+			PlanSaver.save_plan(plan, working_dir)
+			print(&quot;\nPlan &#x27;{}&#x27; marked as DONE and saved.&quot;.format(plan.title or plan_id))
+		else:
+			print(&quot;\nNo active plan to mark as done.&quot;)
+
+	def _plan_next(self, plans_path, working_dir):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft is None:
+			print(&quot;No active plan.&quot;)
+			return 2
+		if self.handle.Options.get(&#x27;MODE&#x27;) != &#x27;build&#x27;:
+			print(&quot;Plan not started. Use !START_BUILD first.&quot;)
+			return 2
+		if not any(t.status == &#x27;in_progress&#x27; for t in PlanBase.draft.tasks.values()):
+			print(&quot;No task in progress.&quot;)
+			return 2
+
+		# Let the model see the user triggered the command
+		self.handle.Response(&#x27;user&#x27;, {
+			&#x27;content&#x27;: &#x27;User called &lt;nextTask&gt;completed&lt;/nextTask&gt;. Proceed to the next task.&#x27;
+		})
+
+		# Advance the plan via the existing tool handler
+		result_str = self.handle.hTP.HandlePlanTool(&#x27;nextTask&#x27;, {&#x27;status&#x27;: &#x27;completed&#x27;})
+		result_str = str(result_str) if result_str else &quot;&quot;
+
+		# Replicate the normal nextTask prompt injection from HandleParse
+		if result_str.startswith(&#x27;NEXT_TASK|&#x27;):
+			parts = result_str[10:].split(&#x27;|&#x27;, 1)
+			if len(parts) == 2:
+				task_id, next_instruction = parts
+			else:
+				task_id, next_instruction = parts[0] if parts else &quot;&quot;, &quot;&quot;
+			self.handle.Response(&#x27;user&#x27;, {
+				&#x27;content&#x27;: &quot;&lt;nextTask&gt;\n\nTask ID: {}\nStatus: in_progress\n\nYour task:\n{}&quot;.format(task_id, next_instruction)
+			})
+			print(&quot;Advanced to next task: {}&quot;.format(task_id))
+		elif result_str.startswith(&#x27;ALL_COMPLETED:&#x27;):
+			print(result_str)
+		elif result_str.startswith(&#x27;DONE_WITH_BLOCKED:&#x27;):
+			print(result_str)
+
+		if hasattr(self.handle, &#x27;_write_current_task&#x27;):
+			self.handle._write_current_task()
+
+		return 0
+
+	def _plan_usage(self):
+		print(&quot;\nUsage: !PLAN [PREVIEW|VIEW|TASKS|STATUS|LIST|NEXT|CLEAR|DELETE|RESET|DONE]&quot;)
+		print(&quot;  PREVIEW  - Show plan overview (default)&quot;)
+		print(&quot;  VIEW     - Show all tasks with details&quot;)
+		print(&quot;  TASKS    - Same as VIEW&quot;)
+		print(&quot;  STATUS   - Show quick status&quot;)
+		print(&quot;  LIST     - Show all plans (active + completed)&quot;)
+		print(&quot;  NEXT     - Manually advance to the next task (like &lt;nextTask&gt;completed&lt;/nextTask&gt;)&quot;)
+		print(&quot;  CLEAR    - Remove all tasks from current plan&quot;)
+		print(&quot;  DELETE   - Delete current plan entirely&quot;)
+		print(&quot;  RESET    - Same as DELETE&quot;)
+		print(&quot;  DONE     - Mark current plan as completed and save (keeps plan)&quot;)
+		print(&quot;\nCreate/add (also standalone):&quot;)
+		print(&quot;  !PLAN NEW &lt;title&gt; [:: goal]  - Create new plan (aliases: !PLAN_CREATE, !CREATE_PLAN)&quot;)
+		print(&quot;  !ADD &lt;task&gt;                  - Add task (aliases: !TASK ADD, !PLAN ADD, !TASK_ADD)&quot;)
+
+#--</pre></details></div>
+<div class="api-entry" id="func-CMD_PLAN"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON CMD_PLAN</h3><p class="doc">Split 'title :: instructions' or 'title | goal' into (title, instructions).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def CMD_PLAN(self, inp=&quot;&quot;):
+		plans_path = self.handle.Options.get(&#x27;plans_path&#x27;, &#x27;plans&#x27;)
+		working_dir = self.handle.Options.get(&#x27;working_dir&#x27;)
+
+		# Parse command
+		parts = inp.strip().split()
+		action = parts[1].upper() if len(parts) &gt; 1 else &#x27;PREVIEW&#x27;
+		task_id = parts[2] if len(parts) &gt; 2 else None
+
+		if action == &#x27;PREVIEW&#x27; or action == &#x27;&#x27;:
+			self._plan_preview()
+		elif action == &#x27;VIEW&#x27; or action == &#x27;TASKS&#x27;:
+			self._plan_view()
+		elif action == &#x27;STATUS&#x27;:
+			self._plan_status()
+		elif action == &#x27;LIST&#x27;:
+			self._plan_list(plans_path)
+		elif action == &#x27;CLEAR&#x27;:
+			self._plan_clear(plans_path)
+		elif action == &#x27;DELETE&#x27; or action == &#x27;RESET&#x27;:
+			self._plan_delete(plans_path)
+		elif action == &#x27;DONE&#x27;:
+			self._plan_done(plans_path, working_dir)
+		elif action == &#x27;NEXT&#x27;:
+			return self._plan_next(plans_path, working_dir)
+		else:
+			self._plan_usage()
+
+		return 2
+
+	def _plan_preview(self):
+		from src.PlanManager import PlanBase
+		# Show current plan overview
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			print(&quot;\n=== CURRENT PLAN ===&quot;)
+			print(&quot;Plan ID: {}&quot;.format(plan.id))
+			print(&quot;Title: {}&quot;.format(plan.title))
+			print(&quot;Status: {}&quot;.format(&quot;DRAFT (in progress)&quot; if plan.endTimestamp is None else &quot;COMPLETED&quot;))
+			print(&quot;\n--- TASKS ---&quot;)
+			pending = completed = blocked = 0
+			for tid, task in plan.tasks.items():
+				status = task.status
+				if status == &#x27;pending&#x27;: pending += 1
+				elif status == &#x27;completed&#x27;: completed += 1
+				elif status == &#x27;blocked&#x27;: blocked += 1
+			print(&quot;Pending: {} | Completed: {} | Blocked: {}&quot;.format(pending, completed, blocked))
+			if pending &gt; 0:
+				for tid, task in plan.tasks.items():
+					if task.status == &#x27;pending&#x27;:
+						print(&quot;\nNEXT TASK:&quot;)
+						print(&quot;  ID: {}&quot;.format(tid))
+						print(&quot;  Instruction: {}&quot;.format(task.instruction[:100] + &quot;...&quot; if len(task.instruction) &gt; 100 else task.instruction))
+						break
+		else:
+			print(&quot;\nNo active plan.&quot;)
+			print(&quot;Plans in history: {}&quot;.format(len(PlanBase.done)))
+
+	def _plan_view(self):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			print(&quot;\n=== PLAN TASKS ===&quot;)
+			for tid, task in plan.tasks.items():
+				status_icon = {&#x27;pending&#x27;: &#x27;⏳&#x27;, &#x27;completed&#x27;: &#x27;✓&#x27;, &#x27;blocked&#x27;: &#x27;✗&#x27;}.get(task.status, &#x27;?&#x27;)
+				print(&quot;\n{} Task ID: {}&quot;.format(status_icon, tid))
+				print(&quot;   Status: {}&quot;.format(task.status))
+				print(&quot;   Instruction: {}&quot;.format(task.instruction[:80] + &quot;...&quot; if len(task.instruction) &gt; 80 else task.instruction))
+				if task.log:
+					print(&quot;   Log entries: {}&quot;.format(len(task.log)))
+		else:
+			print(&quot;\nNo active plan.&quot;)
+
+	def _plan_status(self):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			print(&quot;\n=== PLAN STATUS ===&quot;)
+			print(&quot;MODE: {}&quot;.format(self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)))
+			print(&quot;Plan ID: {}&quot;.format(plan.id))
+			print(&quot;Tasks: {} total&quot;.format(len(plan.tasks)))
+			for tid, task in plan.tasks.items():
+				if task.status == &#x27;pending&#x27;:
+					print(&quot;- [PENDING] {}&quot;.format(tid))
+				elif task.status == &#x27;completed&#x27;:
+					print(&quot;- [DONE] {}&quot;.format(tid))
+				elif task.status == &#x27;blocked&#x27;:
+					print(&quot;- [BLOCKED] {}&quot;.format(tid))
+		else:
+			print(&quot;\nNo active plan.&quot;)
+
+	def _plan_list(self, plans_path):
+		from datetime import datetime
+		from src.PlanManager import PlanBase, Plan
+		all_plans = []
+		# Active draft
+		_plan_add_draft(all_plans, datetime, PlanBase)
+		# Completed plans from done dict
+		_plan_add_done(all_plans, datetime, PlanBase)
+		# Scan plans/ dir for any not in done dict
+		_plan_add_disk(all_plans, datetime, plans_path, PlanBase, Plan)
+		_plan_render(all_plans)
+
+	def _plan_clear(self, plans_path):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			count = len(PlanBase.draft.tasks)
+			PlanBase.draft.tasks = {}
+			PlanBase.draft.save(plans_path)
+			print(&quot;Cleared {} tasks from current plan.&quot;.format(count))
+		else:
+			print(&quot;No active plan.&quot;)
+
+	def _plan_delete(self, plans_path):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			plan_id = PlanBase.draft.id
+			PlanBase.draft = None
+			PlanBase.Delete(plan_id, plans_path)
+			print(&quot;Plan {} deleted.&quot;.format(plan_id))
+		else:
+			print(&quot;No active plan.&quot;)
+
+	def _plan_done(self, plans_path, working_dir):
+		from src.PlanManager import PlanBase
+		from src.PlanSaver import PlanSaver
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			plan_id = plan.id
+			plan.endTimestamp = time.time()
+			PlanBase.done[str(plan_id)] = plan.to_dict()
+			PlanBase.draft = None
+			plan.save(plans_path)
+			PlanSaver.save_plan(plan, working_dir)
+			print(&quot;\nPlan &#x27;{}&#x27; marked as DONE and saved.&quot;.format(plan.title or plan_id))
+		else:
+			print(&quot;\nNo active plan to mark as done.&quot;)
+
+	def _plan_next(self, plans_path, working_dir):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft is None:
+			print(&quot;No active plan.&quot;)
+			return 2
+		if self.handle.Options.get(&#x27;MODE&#x27;) != &#x27;build&#x27;:
+			print(&quot;Plan not started. Use !START_BUILD first.&quot;)
+			return 2
+		if not any(t.status == &#x27;in_progress&#x27; for t in PlanBase.draft.tasks.values()):
+			print(&quot;No task in progress.&quot;)
+			return 2
+
+		# Let the model see the user triggered the command
+		self.handle.Response(&#x27;user&#x27;, {
+			&#x27;content&#x27;: &#x27;User called &lt;nextTask&gt;completed&lt;/nextTask&gt;. Proceed to the next task.&#x27;
+		})
+
+		# Advance the plan via the existing tool handler
+		result_str = self.handle.hTP.HandlePlanTool(&#x27;nextTask&#x27;, {&#x27;status&#x27;: &#x27;completed&#x27;})
+		result_str = str(result_str) if result_str else &quot;&quot;
+
+		# Replicate the normal nextTask prompt injection from HandleParse
+		if result_str.startswith(&#x27;NEXT_TASK|&#x27;):
+			parts = result_str[10:].split(&#x27;|&#x27;, 1)
+			if len(parts) == 2:
+				task_id, next_instruction = parts
+			else:
+				task_id, next_instruction = parts[0] if parts else &quot;&quot;, &quot;&quot;
+			self.handle.Response(&#x27;user&#x27;, {
+				&#x27;content&#x27;: &quot;&lt;nextTask&gt;\n\nTask ID: {}\nStatus: in_progress\n\nYour task:\n{}&quot;.format(task_id, next_instruction)
+			})
+			print(&quot;Advanced to next task: {}&quot;.format(task_id))
+		elif result_str.startswith(&#x27;ALL_COMPLETED:&#x27;):
+			print(result_str)
+		elif result_str.startswith(&#x27;DONE_WITH_BLOCKED:&#x27;):
+			print(result_str)
+
+		if hasattr(self.handle, &#x27;_write_current_task&#x27;):
+			self.handle._write_current_task()
+
+		return 0
+
+	def _plan_usage(self):
+		print(&quot;\nUsage: !PLAN [PREVIEW|VIEW|TASKS|STATUS|LIST|NEXT|CLEAR|DELETE|RESET|DONE]&quot;)
+		print(&quot;  PREVIEW  - Show plan overview (default)&quot;)
+		print(&quot;  VIEW     - Show all tasks with details&quot;)
+		print(&quot;  TASKS    - Same as VIEW&quot;)
+		print(&quot;  STATUS   - Show quick status&quot;)
+		print(&quot;  LIST     - Show all plans (active + completed)&quot;)
+		print(&quot;  NEXT     - Manually advance to the next task (like &lt;nextTask&gt;completed&lt;/nextTask&gt;)&quot;)
+		print(&quot;  CLEAR    - Remove all tasks from current plan&quot;)
+		print(&quot;  DELETE   - Delete current plan entirely&quot;)
+		print(&quot;  RESET    - Same as DELETE&quot;)
+		print(&quot;  DONE     - Mark current plan as completed and save (keeps plan)&quot;)
+		print(&quot;\nCreate/add (also standalone):&quot;)
+		print(&quot;  !PLAN NEW &lt;title&gt; [:: goal]  - Create new plan (aliases: !PLAN_CREATE, !CREATE_PLAN)&quot;)
+		print(&quot;  !ADD &lt;task&gt;                  - Add task (aliases: !TASK ADD, !PLAN ADD, !TASK_ADD)&quot;)
+
+#--</pre></details></div>
+<div class="api-entry" id="func-_plan_preview"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _plan_preview</h3><p class="doc">Split 'title :: instructions' or 'title | goal' into (title, instructions).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _plan_preview(self):
+		from src.PlanManager import PlanBase
+		# Show current plan overview
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			print(&quot;\n=== CURRENT PLAN ===&quot;)
+			print(&quot;Plan ID: {}&quot;.format(plan.id))
+			print(&quot;Title: {}&quot;.format(plan.title))
+			print(&quot;Status: {}&quot;.format(&quot;DRAFT (in progress)&quot; if plan.endTimestamp is None else &quot;COMPLETED&quot;))
+			print(&quot;\n--- TASKS ---&quot;)
+			pending = completed = blocked = 0
+			for tid, task in plan.tasks.items():
+				status = task.status
+				if status == &#x27;pending&#x27;: pending += 1
+				elif status == &#x27;completed&#x27;: completed += 1
+				elif status == &#x27;blocked&#x27;: blocked += 1
+			print(&quot;Pending: {} | Completed: {} | Blocked: {}&quot;.format(pending, completed, blocked))
+			if pending &gt; 0:
+				for tid, task in plan.tasks.items():
+					if task.status == &#x27;pending&#x27;:
+						print(&quot;\nNEXT TASK:&quot;)
+						print(&quot;  ID: {}&quot;.format(tid))
+						print(&quot;  Instruction: {}&quot;.format(task.instruction[:100] + &quot;...&quot; if len(task.instruction) &gt; 100 else task.instruction))
+						break
+		else:
+			print(&quot;\nNo active plan.&quot;)
+			print(&quot;Plans in history: {}&quot;.format(len(PlanBase.done)))
+
+	def _plan_view(self):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			print(&quot;\n=== PLAN TASKS ===&quot;)
+			for tid, task in plan.tasks.items():
+				status_icon = {&#x27;pending&#x27;: &#x27;⏳&#x27;, &#x27;completed&#x27;: &#x27;✓&#x27;, &#x27;blocked&#x27;: &#x27;✗&#x27;}.get(task.status, &#x27;?&#x27;)
+				print(&quot;\n{} Task ID: {}&quot;.format(status_icon, tid))
+				print(&quot;   Status: {}&quot;.format(task.status))
+				print(&quot;   Instruction: {}&quot;.format(task.instruction[:80] + &quot;...&quot; if len(task.instruction) &gt; 80 else task.instruction))
+				if task.log:
+					print(&quot;   Log entries: {}&quot;.format(len(task.log)))
+		else:
+			print(&quot;\nNo active plan.&quot;)
+
+	def _plan_status(self):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			print(&quot;\n=== PLAN STATUS ===&quot;)
+			print(&quot;MODE: {}&quot;.format(self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)))
+			print(&quot;Plan ID: {}&quot;.format(plan.id))
+			print(&quot;Tasks: {} total&quot;.format(len(plan.tasks)))
+			for tid, task in plan.tasks.items():
+				if task.status == &#x27;pending&#x27;:
+					print(&quot;- [PENDING] {}&quot;.format(tid))
+				elif task.status == &#x27;completed&#x27;:
+					print(&quot;- [DONE] {}&quot;.format(tid))
+				elif task.status == &#x27;blocked&#x27;:
+					print(&quot;- [BLOCKED] {}&quot;.format(tid))
+		else:
+			print(&quot;\nNo active plan.&quot;)
+
+	def _plan_list(self, plans_path):
+		from datetime import datetime
+		from src.PlanManager import PlanBase, Plan
+		all_plans = []
+		# Active draft
+		_plan_add_draft(all_plans, datetime, PlanBase)
+		# Completed plans from done dict
+		_plan_add_done(all_plans, datetime, PlanBase)
+		# Scan plans/ dir for any not in done dict
+		_plan_add_disk(all_plans, datetime, plans_path, PlanBase, Plan)
+		_plan_render(all_plans)
+
+	def _plan_clear(self, plans_path):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			count = len(PlanBase.draft.tasks)
+			PlanBase.draft.tasks = {}
+			PlanBase.draft.save(plans_path)
+			print(&quot;Cleared {} tasks from current plan.&quot;.format(count))
+		else:
+			print(&quot;No active plan.&quot;)
+
+	def _plan_delete(self, plans_path):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			plan_id = PlanBase.draft.id
+			PlanBase.draft = None
+			PlanBase.Delete(plan_id, plans_path)
+			print(&quot;Plan {} deleted.&quot;.format(plan_id))
+		else:
+			print(&quot;No active plan.&quot;)
+
+	def _plan_done(self, plans_path, working_dir):
+		from src.PlanManager import PlanBase
+		from src.PlanSaver import PlanSaver
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			plan_id = plan.id
+			plan.endTimestamp = time.time()
+			PlanBase.done[str(plan_id)] = plan.to_dict()
+			PlanBase.draft = None
+			plan.save(plans_path)
+			PlanSaver.save_plan(plan, working_dir)
+			print(&quot;\nPlan &#x27;{}&#x27; marked as DONE and saved.&quot;.format(plan.title or plan_id))
+		else:
+			print(&quot;\nNo active plan to mark as done.&quot;)
+
+	def _plan_next(self, plans_path, working_dir):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft is None:
+			print(&quot;No active plan.&quot;)
+			return 2
+		if self.handle.Options.get(&#x27;MODE&#x27;) != &#x27;build&#x27;:
+			print(&quot;Plan not started. Use !START_BUILD first.&quot;)
+			return 2
+		if not any(t.status == &#x27;in_progress&#x27; for t in PlanBase.draft.tasks.values()):
+			print(&quot;No task in progress.&quot;)
+			return 2
+
+		# Let the model see the user triggered the command
+		self.handle.Response(&#x27;user&#x27;, {
+			&#x27;content&#x27;: &#x27;User called &lt;nextTask&gt;completed&lt;/nextTask&gt;. Proceed to the next task.&#x27;
+		})
+
+		# Advance the plan via the existing tool handler
+		result_str = self.handle.hTP.HandlePlanTool(&#x27;nextTask&#x27;, {&#x27;status&#x27;: &#x27;completed&#x27;})
+		result_str = str(result_str) if result_str else &quot;&quot;
+
+		# Replicate the normal nextTask prompt injection from HandleParse
+		if result_str.startswith(&#x27;NEXT_TASK|&#x27;):
+			parts = result_str[10:].split(&#x27;|&#x27;, 1)
+			if len(parts) == 2:
+				task_id, next_instruction = parts
+			else:
+				task_id, next_instruction = parts[0] if parts else &quot;&quot;, &quot;&quot;
+			self.handle.Response(&#x27;user&#x27;, {
+				&#x27;content&#x27;: &quot;&lt;nextTask&gt;\n\nTask ID: {}\nStatus: in_progress\n\nYour task:\n{}&quot;.format(task_id, next_instruction)
+			})
+			print(&quot;Advanced to next task: {}&quot;.format(task_id))
+		elif result_str.startswith(&#x27;ALL_COMPLETED:&#x27;):
+			print(result_str)
+		elif result_str.startswith(&#x27;DONE_WITH_BLOCKED:&#x27;):
+			print(result_str)
+
+		if hasattr(self.handle, &#x27;_write_current_task&#x27;):
+			self.handle._write_current_task()
+
+		return 0
+
+	def _plan_usage(self):
+		print(&quot;\nUsage: !PLAN [PREVIEW|VIEW|TASKS|STATUS|LIST|NEXT|CLEAR|DELETE|RESET|DONE]&quot;)
+		print(&quot;  PREVIEW  - Show plan overview (default)&quot;)
+		print(&quot;  VIEW     - Show all tasks with details&quot;)
+		print(&quot;  TASKS    - Same as VIEW&quot;)
+		print(&quot;  STATUS   - Show quick status&quot;)
+		print(&quot;  LIST     - Show all plans (active + completed)&quot;)
+		print(&quot;  NEXT     - Manually advance to the next task (like &lt;nextTask&gt;completed&lt;/nextTask&gt;)&quot;)
+		print(&quot;  CLEAR    - Remove all tasks from current plan&quot;)
+		print(&quot;  DELETE   - Delete current plan entirely&quot;)
+		print(&quot;  RESET    - Same as DELETE&quot;)
+		print(&quot;  DONE     - Mark current plan as completed and save (keeps plan)&quot;)
+		print(&quot;\nCreate/add (also standalone):&quot;)
+		print(&quot;  !PLAN NEW &lt;title&gt; [:: goal]  - Create new plan (aliases: !PLAN_CREATE, !CREATE_PLAN)&quot;)
+		print(&quot;  !ADD &lt;task&gt;                  - Add task (aliases: !TASK ADD, !PLAN ADD, !TASK_ADD)&quot;)
+
+#--</pre></details></div>
+<div class="api-entry" id="func-_plan_view"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _plan_view</h3><p class="doc">Split 'title :: instructions' or 'title | goal' into (title, instructions).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _plan_view(self):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			print(&quot;\n=== PLAN TASKS ===&quot;)
+			for tid, task in plan.tasks.items():
+				status_icon = {&#x27;pending&#x27;: &#x27;⏳&#x27;, &#x27;completed&#x27;: &#x27;✓&#x27;, &#x27;blocked&#x27;: &#x27;✗&#x27;}.get(task.status, &#x27;?&#x27;)
+				print(&quot;\n{} Task ID: {}&quot;.format(status_icon, tid))
+				print(&quot;   Status: {}&quot;.format(task.status))
+				print(&quot;   Instruction: {}&quot;.format(task.instruction[:80] + &quot;...&quot; if len(task.instruction) &gt; 80 else task.instruction))
+				if task.log:
+					print(&quot;   Log entries: {}&quot;.format(len(task.log)))
+		else:
+			print(&quot;\nNo active plan.&quot;)
+
+	def _plan_status(self):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			print(&quot;\n=== PLAN STATUS ===&quot;)
+			print(&quot;MODE: {}&quot;.format(self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)))
+			print(&quot;Plan ID: {}&quot;.format(plan.id))
+			print(&quot;Tasks: {} total&quot;.format(len(plan.tasks)))
+			for tid, task in plan.tasks.items():
+				if task.status == &#x27;pending&#x27;:
+					print(&quot;- [PENDING] {}&quot;.format(tid))
+				elif task.status == &#x27;completed&#x27;:
+					print(&quot;- [DONE] {}&quot;.format(tid))
+				elif task.status == &#x27;blocked&#x27;:
+					print(&quot;- [BLOCKED] {}&quot;.format(tid))
+		else:
+			print(&quot;\nNo active plan.&quot;)
+
+	def _plan_list(self, plans_path):
+		from datetime import datetime
+		from src.PlanManager import PlanBase, Plan
+		all_plans = []
+		# Active draft
+		_plan_add_draft(all_plans, datetime, PlanBase)
+		# Completed plans from done dict
+		_plan_add_done(all_plans, datetime, PlanBase)
+		# Scan plans/ dir for any not in done dict
+		_plan_add_disk(all_plans, datetime, plans_path, PlanBase, Plan)
+		_plan_render(all_plans)
+
+	def _plan_clear(self, plans_path):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			count = len(PlanBase.draft.tasks)
+			PlanBase.draft.tasks = {}
+			PlanBase.draft.save(plans_path)
+			print(&quot;Cleared {} tasks from current plan.&quot;.format(count))
+		else:
+			print(&quot;No active plan.&quot;)
+
+	def _plan_delete(self, plans_path):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			plan_id = PlanBase.draft.id
+			PlanBase.draft = None
+			PlanBase.Delete(plan_id, plans_path)
+			print(&quot;Plan {} deleted.&quot;.format(plan_id))
+		else:
+			print(&quot;No active plan.&quot;)
+
+	def _plan_done(self, plans_path, working_dir):
+		from src.PlanManager import PlanBase
+		from src.PlanSaver import PlanSaver
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			plan_id = plan.id
+			plan.endTimestamp = time.time()
+			PlanBase.done[str(plan_id)] = plan.to_dict()
+			PlanBase.draft = None
+			plan.save(plans_path)
+			PlanSaver.save_plan(plan, working_dir)
+			print(&quot;\nPlan &#x27;{}&#x27; marked as DONE and saved.&quot;.format(plan.title or plan_id))
+		else:
+			print(&quot;\nNo active plan to mark as done.&quot;)
+
+	def _plan_next(self, plans_path, working_dir):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft is None:
+			print(&quot;No active plan.&quot;)
+			return 2
+		if self.handle.Options.get(&#x27;MODE&#x27;) != &#x27;build&#x27;:
+			print(&quot;Plan not started. Use !START_BUILD first.&quot;)
+			return 2
+		if not any(t.status == &#x27;in_progress&#x27; for t in PlanBase.draft.tasks.values()):
+			print(&quot;No task in progress.&quot;)
+			return 2
+
+		# Let the model see the user triggered the command
+		self.handle.Response(&#x27;user&#x27;, {
+			&#x27;content&#x27;: &#x27;User called &lt;nextTask&gt;completed&lt;/nextTask&gt;. Proceed to the next task.&#x27;
+		})
+
+		# Advance the plan via the existing tool handler
+		result_str = self.handle.hTP.HandlePlanTool(&#x27;nextTask&#x27;, {&#x27;status&#x27;: &#x27;completed&#x27;})
+		result_str = str(result_str) if result_str else &quot;&quot;
+
+		# Replicate the normal nextTask prompt injection from HandleParse
+		if result_str.startswith(&#x27;NEXT_TASK|&#x27;):
+			parts = result_str[10:].split(&#x27;|&#x27;, 1)
+			if len(parts) == 2:
+				task_id, next_instruction = parts
+			else:
+				task_id, next_instruction = parts[0] if parts else &quot;&quot;, &quot;&quot;
+			self.handle.Response(&#x27;user&#x27;, {
+				&#x27;content&#x27;: &quot;&lt;nextTask&gt;\n\nTask ID: {}\nStatus: in_progress\n\nYour task:\n{}&quot;.format(task_id, next_instruction)
+			})
+			print(&quot;Advanced to next task: {}&quot;.format(task_id))
+		elif result_str.startswith(&#x27;ALL_COMPLETED:&#x27;):
+			print(result_str)
+		elif result_str.startswith(&#x27;DONE_WITH_BLOCKED:&#x27;):
+			print(result_str)
+
+		if hasattr(self.handle, &#x27;_write_current_task&#x27;):
+			self.handle._write_current_task()
+
+		return 0
+
+	def _plan_usage(self):
+		print(&quot;\nUsage: !PLAN [PREVIEW|VIEW|TASKS|STATUS|LIST|NEXT|CLEAR|DELETE|RESET|DONE]&quot;)
+		print(&quot;  PREVIEW  - Show plan overview (default)&quot;)
+		print(&quot;  VIEW     - Show all tasks with details&quot;)
+		print(&quot;  TASKS    - Same as VIEW&quot;)
+		print(&quot;  STATUS   - Show quick status&quot;)
+		print(&quot;  LIST     - Show all plans (active + completed)&quot;)
+		print(&quot;  NEXT     - Manually advance to the next task (like &lt;nextTask&gt;completed&lt;/nextTask&gt;)&quot;)
+		print(&quot;  CLEAR    - Remove all tasks from current plan&quot;)
+		print(&quot;  DELETE   - Delete current plan entirely&quot;)
+		print(&quot;  RESET    - Same as DELETE&quot;)
+		print(&quot;  DONE     - Mark current plan as completed and save (keeps plan)&quot;)
+		print(&quot;\nCreate/add (also standalone):&quot;)
+		print(&quot;  !PLAN NEW &lt;title&gt; [:: goal]  - Create new plan (aliases: !PLAN_CREATE, !CREATE_PLAN)&quot;)
+		print(&quot;  !ADD &lt;task&gt;                  - Add task (aliases: !TASK ADD, !PLAN ADD, !TASK_ADD)&quot;)
+
+#--</pre></details></div>
+<div class="api-entry" id="func-_plan_status"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _plan_status</h3><p class="doc">Split 'title :: instructions' or 'title | goal' into (title, instructions).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _plan_status(self):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			print(&quot;\n=== PLAN STATUS ===&quot;)
+			print(&quot;MODE: {}&quot;.format(self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)))
+			print(&quot;Plan ID: {}&quot;.format(plan.id))
+			print(&quot;Tasks: {} total&quot;.format(len(plan.tasks)))
+			for tid, task in plan.tasks.items():
+				if task.status == &#x27;pending&#x27;:
+					print(&quot;- [PENDING] {}&quot;.format(tid))
+				elif task.status == &#x27;completed&#x27;:
+					print(&quot;- [DONE] {}&quot;.format(tid))
+				elif task.status == &#x27;blocked&#x27;:
+					print(&quot;- [BLOCKED] {}&quot;.format(tid))
+		else:
+			print(&quot;\nNo active plan.&quot;)
+
+	def _plan_list(self, plans_path):
+		from datetime import datetime
+		from src.PlanManager import PlanBase, Plan
+		all_plans = []
+		# Active draft
+		_plan_add_draft(all_plans, datetime, PlanBase)
+		# Completed plans from done dict
+		_plan_add_done(all_plans, datetime, PlanBase)
+		# Scan plans/ dir for any not in done dict
+		_plan_add_disk(all_plans, datetime, plans_path, PlanBase, Plan)
+		_plan_render(all_plans)
+
+	def _plan_clear(self, plans_path):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			count = len(PlanBase.draft.tasks)
+			PlanBase.draft.tasks = {}
+			PlanBase.draft.save(plans_path)
+			print(&quot;Cleared {} tasks from current plan.&quot;.format(count))
+		else:
+			print(&quot;No active plan.&quot;)
+
+	def _plan_delete(self, plans_path):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			plan_id = PlanBase.draft.id
+			PlanBase.draft = None
+			PlanBase.Delete(plan_id, plans_path)
+			print(&quot;Plan {} deleted.&quot;.format(plan_id))
+		else:
+			print(&quot;No active plan.&quot;)
+
+	def _plan_done(self, plans_path, working_dir):
+		from src.PlanManager import PlanBase
+		from src.PlanSaver import PlanSaver
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			plan_id = plan.id
+			plan.endTimestamp = time.time()
+			PlanBase.done[str(plan_id)] = plan.to_dict()
+			PlanBase.draft = None
+			plan.save(plans_path)
+			PlanSaver.save_plan(plan, working_dir)
+			print(&quot;\nPlan &#x27;{}&#x27; marked as DONE and saved.&quot;.format(plan.title or plan_id))
+		else:
+			print(&quot;\nNo active plan to mark as done.&quot;)
+
+	def _plan_next(self, plans_path, working_dir):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft is None:
+			print(&quot;No active plan.&quot;)
+			return 2
+		if self.handle.Options.get(&#x27;MODE&#x27;) != &#x27;build&#x27;:
+			print(&quot;Plan not started. Use !START_BUILD first.&quot;)
+			return 2
+		if not any(t.status == &#x27;in_progress&#x27; for t in PlanBase.draft.tasks.values()):
+			print(&quot;No task in progress.&quot;)
+			return 2
+
+		# Let the model see the user triggered the command
+		self.handle.Response(&#x27;user&#x27;, {
+			&#x27;content&#x27;: &#x27;User called &lt;nextTask&gt;completed&lt;/nextTask&gt;. Proceed to the next task.&#x27;
+		})
+
+		# Advance the plan via the existing tool handler
+		result_str = self.handle.hTP.HandlePlanTool(&#x27;nextTask&#x27;, {&#x27;status&#x27;: &#x27;completed&#x27;})
+		result_str = str(result_str) if result_str else &quot;&quot;
+
+		# Replicate the normal nextTask prompt injection from HandleParse
+		if result_str.startswith(&#x27;NEXT_TASK|&#x27;):
+			parts = result_str[10:].split(&#x27;|&#x27;, 1)
+			if len(parts) == 2:
+				task_id, next_instruction = parts
+			else:
+				task_id, next_instruction = parts[0] if parts else &quot;&quot;, &quot;&quot;
+			self.handle.Response(&#x27;user&#x27;, {
+				&#x27;content&#x27;: &quot;&lt;nextTask&gt;\n\nTask ID: {}\nStatus: in_progress\n\nYour task:\n{}&quot;.format(task_id, next_instruction)
+			})
+			print(&quot;Advanced to next task: {}&quot;.format(task_id))
+		elif result_str.startswith(&#x27;ALL_COMPLETED:&#x27;):
+			print(result_str)
+		elif result_str.startswith(&#x27;DONE_WITH_BLOCKED:&#x27;):
+			print(result_str)
+
+		if hasattr(self.handle, &#x27;_write_current_task&#x27;):
+			self.handle._write_current_task()
+
+		return 0
+
+	def _plan_usage(self):
+		print(&quot;\nUsage: !PLAN [PREVIEW|VIEW|TASKS|STATUS|LIST|NEXT|CLEAR|DELETE|RESET|DONE]&quot;)
+		print(&quot;  PREVIEW  - Show plan overview (default)&quot;)
+		print(&quot;  VIEW     - Show all tasks with details&quot;)
+		print(&quot;  TASKS    - Same as VIEW&quot;)
+		print(&quot;  STATUS   - Show quick status&quot;)
+		print(&quot;  LIST     - Show all plans (active + completed)&quot;)
+		print(&quot;  NEXT     - Manually advance to the next task (like &lt;nextTask&gt;completed&lt;/nextTask&gt;)&quot;)
+		print(&quot;  CLEAR    - Remove all tasks from current plan&quot;)
+		print(&quot;  DELETE   - Delete current plan entirely&quot;)
+		print(&quot;  RESET    - Same as DELETE&quot;)
+		print(&quot;  DONE     - Mark current plan as completed and save (keeps plan)&quot;)
+		print(&quot;\nCreate/add (also standalone):&quot;)
+		print(&quot;  !PLAN NEW &lt;title&gt; [:: goal]  - Create new plan (aliases: !PLAN_CREATE, !CREATE_PLAN)&quot;)
+		print(&quot;  !ADD &lt;task&gt;                  - Add task (aliases: !TASK ADD, !PLAN ADD, !TASK_ADD)&quot;)
+
+#--</pre></details></div>
+<div class="api-entry" id="func-_plan_list"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _plan_list</h3><p class="doc">Split 'title :: instructions' or 'title | goal' into (title, instructions).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _plan_list(self, plans_path):
+		from datetime import datetime
+		from src.PlanManager import PlanBase, Plan
+		all_plans = []
+		# Active draft
+		_plan_add_draft(all_plans, datetime, PlanBase)
+		# Completed plans from done dict
+		_plan_add_done(all_plans, datetime, PlanBase)
+		# Scan plans/ dir for any not in done dict
+		_plan_add_disk(all_plans, datetime, plans_path, PlanBase, Plan)
+		_plan_render(all_plans)
+
+	def _plan_clear(self, plans_path):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			count = len(PlanBase.draft.tasks)
+			PlanBase.draft.tasks = {}
+			PlanBase.draft.save(plans_path)
+			print(&quot;Cleared {} tasks from current plan.&quot;.format(count))
+		else:
+			print(&quot;No active plan.&quot;)
+
+	def _plan_delete(self, plans_path):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			plan_id = PlanBase.draft.id
+			PlanBase.draft = None
+			PlanBase.Delete(plan_id, plans_path)
+			print(&quot;Plan {} deleted.&quot;.format(plan_id))
+		else:
+			print(&quot;No active plan.&quot;)
+
+	def _plan_done(self, plans_path, working_dir):
+		from src.PlanManager import PlanBase
+		from src.PlanSaver import PlanSaver
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			plan_id = plan.id
+			plan.endTimestamp = time.time()
+			PlanBase.done[str(plan_id)] = plan.to_dict()
+			PlanBase.draft = None
+			plan.save(plans_path)
+			PlanSaver.save_plan(plan, working_dir)
+			print(&quot;\nPlan &#x27;{}&#x27; marked as DONE and saved.&quot;.format(plan.title or plan_id))
+		else:
+			print(&quot;\nNo active plan to mark as done.&quot;)
+
+	def _plan_next(self, plans_path, working_dir):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft is None:
+			print(&quot;No active plan.&quot;)
+			return 2
+		if self.handle.Options.get(&#x27;MODE&#x27;) != &#x27;build&#x27;:
+			print(&quot;Plan not started. Use !START_BUILD first.&quot;)
+			return 2
+		if not any(t.status == &#x27;in_progress&#x27; for t in PlanBase.draft.tasks.values()):
+			print(&quot;No task in progress.&quot;)
+			return 2
+
+		# Let the model see the user triggered the command
+		self.handle.Response(&#x27;user&#x27;, {
+			&#x27;content&#x27;: &#x27;User called &lt;nextTask&gt;completed&lt;/nextTask&gt;. Proceed to the next task.&#x27;
+		})
+
+		# Advance the plan via the existing tool handler
+		result_str = self.handle.hTP.HandlePlanTool(&#x27;nextTask&#x27;, {&#x27;status&#x27;: &#x27;completed&#x27;})
+		result_str = str(result_str) if result_str else &quot;&quot;
+
+		# Replicate the normal nextTask prompt injection from HandleParse
+		if result_str.startswith(&#x27;NEXT_TASK|&#x27;):
+			parts = result_str[10:].split(&#x27;|&#x27;, 1)
+			if len(parts) == 2:
+				task_id, next_instruction = parts
+			else:
+				task_id, next_instruction = parts[0] if parts else &quot;&quot;, &quot;&quot;
+			self.handle.Response(&#x27;user&#x27;, {
+				&#x27;content&#x27;: &quot;&lt;nextTask&gt;\n\nTask ID: {}\nStatus: in_progress\n\nYour task:\n{}&quot;.format(task_id, next_instruction)
+			})
+			print(&quot;Advanced to next task: {}&quot;.format(task_id))
+		elif result_str.startswith(&#x27;ALL_COMPLETED:&#x27;):
+			print(result_str)
+		elif result_str.startswith(&#x27;DONE_WITH_BLOCKED:&#x27;):
+			print(result_str)
+
+		if hasattr(self.handle, &#x27;_write_current_task&#x27;):
+			self.handle._write_current_task()
+
+		return 0
+
+	def _plan_usage(self):
+		print(&quot;\nUsage: !PLAN [PREVIEW|VIEW|TASKS|STATUS|LIST|NEXT|CLEAR|DELETE|RESET|DONE]&quot;)
+		print(&quot;  PREVIEW  - Show plan overview (default)&quot;)
+		print(&quot;  VIEW     - Show all tasks with details&quot;)
+		print(&quot;  TASKS    - Same as VIEW&quot;)
+		print(&quot;  STATUS   - Show quick status&quot;)
+		print(&quot;  LIST     - Show all plans (active + completed)&quot;)
+		print(&quot;  NEXT     - Manually advance to the next task (like &lt;nextTask&gt;completed&lt;/nextTask&gt;)&quot;)
+		print(&quot;  CLEAR    - Remove all tasks from current plan&quot;)
+		print(&quot;  DELETE   - Delete current plan entirely&quot;)
+		print(&quot;  RESET    - Same as DELETE&quot;)
+		print(&quot;  DONE     - Mark current plan as completed and save (keeps plan)&quot;)
+		print(&quot;\nCreate/add (also standalone):&quot;)
+		print(&quot;  !PLAN NEW &lt;title&gt; [:: goal]  - Create new plan (aliases: !PLAN_CREATE, !CREATE_PLAN)&quot;)
+		print(&quot;  !ADD &lt;task&gt;                  - Add task (aliases: !TASK ADD, !PLAN ADD, !TASK_ADD)&quot;)
+
+#--</pre></details></div>
+<div class="api-entry" id="func-_plan_clear"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _plan_clear</h3><p class="doc">Split 'title :: instructions' or 'title | goal' into (title, instructions).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _plan_clear(self, plans_path):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			count = len(PlanBase.draft.tasks)
+			PlanBase.draft.tasks = {}
+			PlanBase.draft.save(plans_path)
+			print(&quot;Cleared {} tasks from current plan.&quot;.format(count))
+		else:
+			print(&quot;No active plan.&quot;)
+
+	def _plan_delete(self, plans_path):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			plan_id = PlanBase.draft.id
+			PlanBase.draft = None
+			PlanBase.Delete(plan_id, plans_path)
+			print(&quot;Plan {} deleted.&quot;.format(plan_id))
+		else:
+			print(&quot;No active plan.&quot;)
+
+	def _plan_done(self, plans_path, working_dir):
+		from src.PlanManager import PlanBase
+		from src.PlanSaver import PlanSaver
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			plan_id = plan.id
+			plan.endTimestamp = time.time()
+			PlanBase.done[str(plan_id)] = plan.to_dict()
+			PlanBase.draft = None
+			plan.save(plans_path)
+			PlanSaver.save_plan(plan, working_dir)
+			print(&quot;\nPlan &#x27;{}&#x27; marked as DONE and saved.&quot;.format(plan.title or plan_id))
+		else:
+			print(&quot;\nNo active plan to mark as done.&quot;)
+
+	def _plan_next(self, plans_path, working_dir):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft is None:
+			print(&quot;No active plan.&quot;)
+			return 2
+		if self.handle.Options.get(&#x27;MODE&#x27;) != &#x27;build&#x27;:
+			print(&quot;Plan not started. Use !START_BUILD first.&quot;)
+			return 2
+		if not any(t.status == &#x27;in_progress&#x27; for t in PlanBase.draft.tasks.values()):
+			print(&quot;No task in progress.&quot;)
+			return 2
+
+		# Let the model see the user triggered the command
+		self.handle.Response(&#x27;user&#x27;, {
+			&#x27;content&#x27;: &#x27;User called &lt;nextTask&gt;completed&lt;/nextTask&gt;. Proceed to the next task.&#x27;
+		})
+
+		# Advance the plan via the existing tool handler
+		result_str = self.handle.hTP.HandlePlanTool(&#x27;nextTask&#x27;, {&#x27;status&#x27;: &#x27;completed&#x27;})
+		result_str = str(result_str) if result_str else &quot;&quot;
+
+		# Replicate the normal nextTask prompt injection from HandleParse
+		if result_str.startswith(&#x27;NEXT_TASK|&#x27;):
+			parts = result_str[10:].split(&#x27;|&#x27;, 1)
+			if len(parts) == 2:
+				task_id, next_instruction = parts
+			else:
+				task_id, next_instruction = parts[0] if parts else &quot;&quot;, &quot;&quot;
+			self.handle.Response(&#x27;user&#x27;, {
+				&#x27;content&#x27;: &quot;&lt;nextTask&gt;\n\nTask ID: {}\nStatus: in_progress\n\nYour task:\n{}&quot;.format(task_id, next_instruction)
+			})
+			print(&quot;Advanced to next task: {}&quot;.format(task_id))
+		elif result_str.startswith(&#x27;ALL_COMPLETED:&#x27;):
+			print(result_str)
+		elif result_str.startswith(&#x27;DONE_WITH_BLOCKED:&#x27;):
+			print(result_str)
+
+		if hasattr(self.handle, &#x27;_write_current_task&#x27;):
+			self.handle._write_current_task()
+
+		return 0
+
+	def _plan_usage(self):
+		print(&quot;\nUsage: !PLAN [PREVIEW|VIEW|TASKS|STATUS|LIST|NEXT|CLEAR|DELETE|RESET|DONE]&quot;)
+		print(&quot;  PREVIEW  - Show plan overview (default)&quot;)
+		print(&quot;  VIEW     - Show all tasks with details&quot;)
+		print(&quot;  TASKS    - Same as VIEW&quot;)
+		print(&quot;  STATUS   - Show quick status&quot;)
+		print(&quot;  LIST     - Show all plans (active + completed)&quot;)
+		print(&quot;  NEXT     - Manually advance to the next task (like &lt;nextTask&gt;completed&lt;/nextTask&gt;)&quot;)
+		print(&quot;  CLEAR    - Remove all tasks from current plan&quot;)
+		print(&quot;  DELETE   - Delete current plan entirely&quot;)
+		print(&quot;  RESET    - Same as DELETE&quot;)
+		print(&quot;  DONE     - Mark current plan as completed and save (keeps plan)&quot;)
+		print(&quot;\nCreate/add (also standalone):&quot;)
+		print(&quot;  !PLAN NEW &lt;title&gt; [:: goal]  - Create new plan (aliases: !PLAN_CREATE, !CREATE_PLAN)&quot;)
+		print(&quot;  !ADD &lt;task&gt;                  - Add task (aliases: !TASK ADD, !PLAN ADD, !TASK_ADD)&quot;)
+
+#--</pre></details></div>
+<div class="api-entry" id="func-_plan_delete"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _plan_delete</h3><p class="doc">Split 'title :: instructions' or 'title | goal' into (title, instructions).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _plan_delete(self, plans_path):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft:
+			plan_id = PlanBase.draft.id
+			PlanBase.draft = None
+			PlanBase.Delete(plan_id, plans_path)
+			print(&quot;Plan {} deleted.&quot;.format(plan_id))
+		else:
+			print(&quot;No active plan.&quot;)
+
+	def _plan_done(self, plans_path, working_dir):
+		from src.PlanManager import PlanBase
+		from src.PlanSaver import PlanSaver
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			plan_id = plan.id
+			plan.endTimestamp = time.time()
+			PlanBase.done[str(plan_id)] = plan.to_dict()
+			PlanBase.draft = None
+			plan.save(plans_path)
+			PlanSaver.save_plan(plan, working_dir)
+			print(&quot;\nPlan &#x27;{}&#x27; marked as DONE and saved.&quot;.format(plan.title or plan_id))
+		else:
+			print(&quot;\nNo active plan to mark as done.&quot;)
+
+	def _plan_next(self, plans_path, working_dir):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft is None:
+			print(&quot;No active plan.&quot;)
+			return 2
+		if self.handle.Options.get(&#x27;MODE&#x27;) != &#x27;build&#x27;:
+			print(&quot;Plan not started. Use !START_BUILD first.&quot;)
+			return 2
+		if not any(t.status == &#x27;in_progress&#x27; for t in PlanBase.draft.tasks.values()):
+			print(&quot;No task in progress.&quot;)
+			return 2
+
+		# Let the model see the user triggered the command
+		self.handle.Response(&#x27;user&#x27;, {
+			&#x27;content&#x27;: &#x27;User called &lt;nextTask&gt;completed&lt;/nextTask&gt;. Proceed to the next task.&#x27;
+		})
+
+		# Advance the plan via the existing tool handler
+		result_str = self.handle.hTP.HandlePlanTool(&#x27;nextTask&#x27;, {&#x27;status&#x27;: &#x27;completed&#x27;})
+		result_str = str(result_str) if result_str else &quot;&quot;
+
+		# Replicate the normal nextTask prompt injection from HandleParse
+		if result_str.startswith(&#x27;NEXT_TASK|&#x27;):
+			parts = result_str[10:].split(&#x27;|&#x27;, 1)
+			if len(parts) == 2:
+				task_id, next_instruction = parts
+			else:
+				task_id, next_instruction = parts[0] if parts else &quot;&quot;, &quot;&quot;
+			self.handle.Response(&#x27;user&#x27;, {
+				&#x27;content&#x27;: &quot;&lt;nextTask&gt;\n\nTask ID: {}\nStatus: in_progress\n\nYour task:\n{}&quot;.format(task_id, next_instruction)
+			})
+			print(&quot;Advanced to next task: {}&quot;.format(task_id))
+		elif result_str.startswith(&#x27;ALL_COMPLETED:&#x27;):
+			print(result_str)
+		elif result_str.startswith(&#x27;DONE_WITH_BLOCKED:&#x27;):
+			print(result_str)
+
+		if hasattr(self.handle, &#x27;_write_current_task&#x27;):
+			self.handle._write_current_task()
+
+		return 0
+
+	def _plan_usage(self):
+		print(&quot;\nUsage: !PLAN [PREVIEW|VIEW|TASKS|STATUS|LIST|NEXT|CLEAR|DELETE|RESET|DONE]&quot;)
+		print(&quot;  PREVIEW  - Show plan overview (default)&quot;)
+		print(&quot;  VIEW     - Show all tasks with details&quot;)
+		print(&quot;  TASKS    - Same as VIEW&quot;)
+		print(&quot;  STATUS   - Show quick status&quot;)
+		print(&quot;  LIST     - Show all plans (active + completed)&quot;)
+		print(&quot;  NEXT     - Manually advance to the next task (like &lt;nextTask&gt;completed&lt;/nextTask&gt;)&quot;)
+		print(&quot;  CLEAR    - Remove all tasks from current plan&quot;)
+		print(&quot;  DELETE   - Delete current plan entirely&quot;)
+		print(&quot;  RESET    - Same as DELETE&quot;)
+		print(&quot;  DONE     - Mark current plan as completed and save (keeps plan)&quot;)
+		print(&quot;\nCreate/add (also standalone):&quot;)
+		print(&quot;  !PLAN NEW &lt;title&gt; [:: goal]  - Create new plan (aliases: !PLAN_CREATE, !CREATE_PLAN)&quot;)
+		print(&quot;  !ADD &lt;task&gt;                  - Add task (aliases: !TASK ADD, !PLAN ADD, !TASK_ADD)&quot;)
+
+#--</pre></details></div>
+<div class="api-entry" id="func-_plan_done"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _plan_done</h3><p class="doc">Split 'title :: instructions' or 'title | goal' into (title, instructions).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _plan_done(self, plans_path, working_dir):
+		from src.PlanManager import PlanBase
+		from src.PlanSaver import PlanSaver
+		if PlanBase.draft:
+			plan = PlanBase.draft
+			plan_id = plan.id
+			plan.endTimestamp = time.time()
+			PlanBase.done[str(plan_id)] = plan.to_dict()
+			PlanBase.draft = None
+			plan.save(plans_path)
+			PlanSaver.save_plan(plan, working_dir)
+			print(&quot;\nPlan &#x27;{}&#x27; marked as DONE and saved.&quot;.format(plan.title or plan_id))
+		else:
+			print(&quot;\nNo active plan to mark as done.&quot;)
+
+	def _plan_next(self, plans_path, working_dir):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft is None:
+			print(&quot;No active plan.&quot;)
+			return 2
+		if self.handle.Options.get(&#x27;MODE&#x27;) != &#x27;build&#x27;:
+			print(&quot;Plan not started. Use !START_BUILD first.&quot;)
+			return 2
+		if not any(t.status == &#x27;in_progress&#x27; for t in PlanBase.draft.tasks.values()):
+			print(&quot;No task in progress.&quot;)
+			return 2
+
+		# Let the model see the user triggered the command
+		self.handle.Response(&#x27;user&#x27;, {
+			&#x27;content&#x27;: &#x27;User called &lt;nextTask&gt;completed&lt;/nextTask&gt;. Proceed to the next task.&#x27;
+		})
+
+		# Advance the plan via the existing tool handler
+		result_str = self.handle.hTP.HandlePlanTool(&#x27;nextTask&#x27;, {&#x27;status&#x27;: &#x27;completed&#x27;})
+		result_str = str(result_str) if result_str else &quot;&quot;
+
+		# Replicate the normal nextTask prompt injection from HandleParse
+		if result_str.startswith(&#x27;NEXT_TASK|&#x27;):
+			parts = result_str[10:].split(&#x27;|&#x27;, 1)
+			if len(parts) == 2:
+				task_id, next_instruction = parts
+			else:
+				task_id, next_instruction = parts[0] if parts else &quot;&quot;, &quot;&quot;
+			self.handle.Response(&#x27;user&#x27;, {
+				&#x27;content&#x27;: &quot;&lt;nextTask&gt;\n\nTask ID: {}\nStatus: in_progress\n\nYour task:\n{}&quot;.format(task_id, next_instruction)
+			})
+			print(&quot;Advanced to next task: {}&quot;.format(task_id))
+		elif result_str.startswith(&#x27;ALL_COMPLETED:&#x27;):
+			print(result_str)
+		elif result_str.startswith(&#x27;DONE_WITH_BLOCKED:&#x27;):
+			print(result_str)
+
+		if hasattr(self.handle, &#x27;_write_current_task&#x27;):
+			self.handle._write_current_task()
+
+		return 0
+
+	def _plan_usage(self):
+		print(&quot;\nUsage: !PLAN [PREVIEW|VIEW|TASKS|STATUS|LIST|NEXT|CLEAR|DELETE|RESET|DONE]&quot;)
+		print(&quot;  PREVIEW  - Show plan overview (default)&quot;)
+		print(&quot;  VIEW     - Show all tasks with details&quot;)
+		print(&quot;  TASKS    - Same as VIEW&quot;)
+		print(&quot;  STATUS   - Show quick status&quot;)
+		print(&quot;  LIST     - Show all plans (active + completed)&quot;)
+		print(&quot;  NEXT     - Manually advance to the next task (like &lt;nextTask&gt;completed&lt;/nextTask&gt;)&quot;)
+		print(&quot;  CLEAR    - Remove all tasks from current plan&quot;)
+		print(&quot;  DELETE   - Delete current plan entirely&quot;)
+		print(&quot;  RESET    - Same as DELETE&quot;)
+		print(&quot;  DONE     - Mark current plan as completed and save (keeps plan)&quot;)
+		print(&quot;\nCreate/add (also standalone):&quot;)
+		print(&quot;  !PLAN NEW &lt;title&gt; [:: goal]  - Create new plan (aliases: !PLAN_CREATE, !CREATE_PLAN)&quot;)
+		print(&quot;  !ADD &lt;task&gt;                  - Add task (aliases: !TASK ADD, !PLAN ADD, !TASK_ADD)&quot;)
+
+#--</pre></details></div>
+<div class="api-entry" id="func-_plan_next"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _plan_next</h3><p class="doc">Split 'title :: instructions' or 'title | goal' into (title, instructions).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _plan_next(self, plans_path, working_dir):
+		from src.PlanManager import PlanBase
+		if PlanBase.draft is None:
+			print(&quot;No active plan.&quot;)
+			return 2
+		if self.handle.Options.get(&#x27;MODE&#x27;) != &#x27;build&#x27;:
+			print(&quot;Plan not started. Use !START_BUILD first.&quot;)
+			return 2
+		if not any(t.status == &#x27;in_progress&#x27; for t in PlanBase.draft.tasks.values()):
+			print(&quot;No task in progress.&quot;)
+			return 2
+
+		# Let the model see the user triggered the command
+		self.handle.Response(&#x27;user&#x27;, {
+			&#x27;content&#x27;: &#x27;User called &lt;nextTask&gt;completed&lt;/nextTask&gt;. Proceed to the next task.&#x27;
+		})
+
+		# Advance the plan via the existing tool handler
+		result_str = self.handle.hTP.HandlePlanTool(&#x27;nextTask&#x27;, {&#x27;status&#x27;: &#x27;completed&#x27;})
+		result_str = str(result_str) if result_str else &quot;&quot;
+
+		# Replicate the normal nextTask prompt injection from HandleParse
+		if result_str.startswith(&#x27;NEXT_TASK|&#x27;):
+			parts = result_str[10:].split(&#x27;|&#x27;, 1)
+			if len(parts) == 2:
+				task_id, next_instruction = parts
+			else:
+				task_id, next_instruction = parts[0] if parts else &quot;&quot;, &quot;&quot;
+			self.handle.Response(&#x27;user&#x27;, {
+				&#x27;content&#x27;: &quot;&lt;nextTask&gt;\n\nTask ID: {}\nStatus: in_progress\n\nYour task:\n{}&quot;.format(task_id, next_instruction)
+			})
+			print(&quot;Advanced to next task: {}&quot;.format(task_id))
+		elif result_str.startswith(&#x27;ALL_COMPLETED:&#x27;):
+			print(result_str)
+		elif result_str.startswith(&#x27;DONE_WITH_BLOCKED:&#x27;):
+			print(result_str)
+
+		if hasattr(self.handle, &#x27;_write_current_task&#x27;):
+			self.handle._write_current_task()
+
+		return 0
+
+	def _plan_usage(self):
+		print(&quot;\nUsage: !PLAN [PREVIEW|VIEW|TASKS|STATUS|LIST|NEXT|CLEAR|DELETE|RESET|DONE]&quot;)
+		print(&quot;  PREVIEW  - Show plan overview (default)&quot;)
+		print(&quot;  VIEW     - Show all tasks with details&quot;)
+		print(&quot;  TASKS    - Same as VIEW&quot;)
+		print(&quot;  STATUS   - Show quick status&quot;)
+		print(&quot;  LIST     - Show all plans (active + completed)&quot;)
+		print(&quot;  NEXT     - Manually advance to the next task (like &lt;nextTask&gt;completed&lt;/nextTask&gt;)&quot;)
+		print(&quot;  CLEAR    - Remove all tasks from current plan&quot;)
+		print(&quot;  DELETE   - Delete current plan entirely&quot;)
+		print(&quot;  RESET    - Same as DELETE&quot;)
+		print(&quot;  DONE     - Mark current plan as completed and save (keeps plan)&quot;)
+		print(&quot;\nCreate/add (also standalone):&quot;)
+		print(&quot;  !PLAN NEW &lt;title&gt; [:: goal]  - Create new plan (aliases: !PLAN_CREATE, !CREATE_PLAN)&quot;)
+		print(&quot;  !ADD &lt;task&gt;                  - Add task (aliases: !TASK ADD, !PLAN ADD, !TASK_ADD)&quot;)
+
+#--</pre></details></div>
+<div class="api-entry" id="func-_plan_usage"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _plan_usage</h3><p class="doc">Split 'title :: instructions' or 'title | goal' into (title, instructions).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _plan_usage(self):
+		print(&quot;\nUsage: !PLAN [PREVIEW|VIEW|TASKS|STATUS|LIST|NEXT|CLEAR|DELETE|RESET|DONE]&quot;)
+		print(&quot;  PREVIEW  - Show plan overview (default)&quot;)
+		print(&quot;  VIEW     - Show all tasks with details&quot;)
+		print(&quot;  TASKS    - Same as VIEW&quot;)
+		print(&quot;  STATUS   - Show quick status&quot;)
+		print(&quot;  LIST     - Show all plans (active + completed)&quot;)
+		print(&quot;  NEXT     - Manually advance to the next task (like &lt;nextTask&gt;completed&lt;/nextTask&gt;)&quot;)
+		print(&quot;  CLEAR    - Remove all tasks from current plan&quot;)
+		print(&quot;  DELETE   - Delete current plan entirely&quot;)
+		print(&quot;  RESET    - Same as DELETE&quot;)
+		print(&quot;  DONE     - Mark current plan as completed and save (keeps plan)&quot;)
+		print(&quot;\nCreate/add (also standalone):&quot;)
+		print(&quot;  !PLAN NEW &lt;title&gt; [:: goal]  - Create new plan (aliases: !PLAN_CREATE, !CREATE_PLAN)&quot;)
+		print(&quot;  !ADD &lt;task&gt;                  - Add task (aliases: !TASK ADD, !PLAN ADD, !TASK_ADD)&quot;)
+
+#--</pre></details></div>
+<div class="api-entry" id="func-_plan_add_draft"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _plan_add_draft</h3><p class="doc">Split 'title :: instructions' or 'title | goal' into (title, instructions).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _plan_add_draft(all_plans, datetime, PlanBase):
+	# Active draft
+	if not PlanBase.draft:
+		return
+	p = PlanBase.draft
+	pending = sum(1 for t in p.tasks.values() if t.status == &#x27;pending&#x27;)
+	completed = sum(1 for t in p.tasks.values() if t.status == &#x27;completed&#x27;)
+	blocked = sum(1 for t in p.tasks.values() if t.status == &#x27;blocked&#x27;)
+	in_prog = sum(1 for t in p.tasks.values() if t.status == &#x27;in_progress&#x27;)
+	total = len(p.tasks)
+	parts = []
+	if completed: parts.append(&quot;{} done&quot;.format(completed))
+	if in_prog: parts.append(&quot;{} active&quot;.format(in_prog))
+	if pending: parts.append(&quot;{} pending&quot;.format(pending))
+	if blocked: parts.append(&quot;{} blocked&quot;.format(blocked))
+	counts = &quot; ({} tasks: {})&quot;.format(total, &quot;, &quot;.join(parts)) if total else &quot;&quot;
+	created = datetime.fromtimestamp(p.startTimestamp).strftime(&#x27;%Y-%m-%d %H:%M&#x27;) if p.startTimestamp else &quot;?&quot;
+	all_plans.append((&quot;draft&quot;, p.id, p.title or &quot;(untitled)&quot;, counts, created, None))
+
+#--</pre></details></div>
+<div class="api-entry" id="func-_plan_add_done"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _plan_add_done</h3><p class="doc">Split 'title :: instructions' or 'title | goal' into (title, instructions).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _plan_add_done(all_plans, datetime, PlanBase):
+	# Completed plans from done dict
+	for pid, pdata in PlanBase.done.items():
+		tasks = pdata.get(&quot;tasks&quot;, {})
+		total = len(tasks)
+		done_count = sum(1 for t in tasks.values() if t.get(&quot;status&quot;) == &quot;completed&quot;)
+		parts = [&quot;{} done&quot;.format(done_count)] if done_count else []
+		remaining = total - done_count
+		if remaining: parts.append(&quot;{} other&quot;.format(remaining))
+		counts = &quot; ({} tasks: {})&quot;.format(total, &quot;, &quot;.join(parts)) if total else &quot;&quot;
+		created = datetime.fromtimestamp(pdata.get(&quot;startTimestamp&quot;, 0)).strftime(&#x27;%Y-%m-%d %H:%M&#x27;) if pdata.get(&quot;startTimestamp&quot;) else &quot;?&quot;
+		completed_at = datetime.fromtimestamp(pdata.get(&quot;endTimestamp&quot;, 0)).strftime(&#x27;%Y-%m-%d %H:%M&#x27;) if pdata.get(&quot;endTimestamp&quot;) else None
+		all_plans.append((&quot;done&quot;, pid, pdata.get(&quot;title&quot;, &quot;(untitled)&quot;), counts, created, completed_at))
+
+#--</pre></details></div>
+<div class="api-entry" id="func-_plan_add_disk"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _plan_add_disk</h3><p class="doc">Split 'title :: instructions' or 'title | goal' into (title, instructions).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _plan_add_disk(all_plans, datetime, plans_path, PlanBase, Plan):
+	# Scan plans/ dir for any not in done dict
+	if not os.path.exists(plans_path):
+		return
+	for f in os.listdir(plans_path):
+		if not f.endswith(&quot;.json&quot;):
+			continue
+		plan_id = f[:-5]
+		if plan_id in PlanBase.done or (PlanBase.draft and PlanBase.draft.id == plan_id):
+			continue
+		try:
+			plan = Plan.load(plan_id, plans_path)
+			if not plan:
+				continue
+			tasks = plan.tasks
+			total = len(tasks)
+			done_count = sum(1 for t in tasks.values() if t.status == &quot;completed&quot;)
+			parts = [&quot;{} done&quot;.format(done_count)] if done_count else []
+			remaining = total - done_count
+			if remaining: parts.append(&quot;{} other&quot;.format(remaining))
+			counts = &quot; ({} tasks: {})&quot;.format(total, &quot;, &quot;.join(parts)) if total else &quot;&quot;
+			created = datetime.fromtimestamp(plan.startTimestamp).strftime(&#x27;%Y-%m-%d %H:%M&#x27;) if plan.startTimestamp else &quot;?&quot;
+			status = &quot;done&quot; if plan.endTimestamp else &quot;archived&quot;
+			all_plans.append((status, plan.id, plan.title or &quot;(untitled)&quot;, counts, created, None))
+		except Exception:
+			pass
+
+#--</pre></details></div>
+<div class="api-entry" id="func-_split_plan_title_instructions"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _split_plan_title_instructions</h3><p class="doc">Split 'title :: instructions' or 'title | goal' into (title, instructions).</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _split_plan_title_instructions(raw):
+	&quot;&quot;&quot;Split &#x27;title :: instructions&#x27; or &#x27;title | goal&#x27; into (title, instructions).&quot;&quot;&quot;
+	raw = (raw or &#x27;&#x27;).strip()
+	if not raw:
+		return &#x27;&#x27;, &#x27;&#x27;
+	for sep in (&#x27; :: &#x27;, &#x27;::&#x27;, &#x27; | &#x27;, &#x27;|&#x27;, &#x27; -- &#x27;):
+		if sep in raw:
+			parts = raw.split(sep, 1)
+			return parts[0].strip(), parts[1].strip()
+	return raw, &#x27;&#x27;</pre></details></div>
+<div class="api-entry" id="func-_split_task_title_instruction"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _split_task_title_instruction</h3><p class="doc">Split 'title :: instruction' into (title, instruction); fallback title from instruction.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _split_task_title_instruction(raw):
+	&quot;&quot;&quot;Split &#x27;title :: instruction&#x27; into (title, instruction); fallback title from instruction.&quot;&quot;&quot;
+	raw = (raw or &#x27;&#x27;).strip()
+	if not raw:
+		return &#x27;&#x27;, &#x27;&#x27;
+	for sep in (&#x27; :: &#x27;, &#x27;::&#x27;, &#x27; | &#x27;, &#x27;|&#x27;, &#x27; -- &#x27;):
+		if sep in raw:
+			parts = raw.split(sep, 1)
+			title = parts[0].strip()
+			inst = parts[1].strip()
+			if title and inst:
+				return title, inst
+	# No delimiter — instruction is the whole text, title auto-generated
+	inst = raw
+	title = inst[:60] + (&#x27;...&#x27; if len(inst) &gt; 60 else &#x27;&#x27;)
+	return title, inst</pre></details></div>
+<div class="api-entry" id="func-_plan_render"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _plan_render</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _plan_render(all_plans):
+	if not all_plans:
+		print(&quot;\nNo plans found.&quot;)
+		return
+	print(&quot;\n=== ALL PLANS ({}) ===\n&quot;.format(len(all_plans)))
+	G = &#x27;\033[1;32m&#x27;  # green
+	C = &#x27;\033[1;36m&#x27;  # cyan
+	Y = &#x27;\033[1;33m&#x27;  # yellow/orange
+	R = &#x27;\033[0m&#x27;     # reset
+	for status, pid, title, counts, created, completed_at in all_plans:
+		if status == &quot;draft&quot;:
+			label = &quot;{}[DRAFT]{}{}&quot;.format(C, R, title)
+		elif status == &quot;done&quot;:
+			label = &quot;{}[DONE]{}{}&quot;.format(G, R, title)
+		else:
+			label = &quot;{}[{}]{}{}&quot;.format(Y, status.upper(), R, title)
+		print(&quot;  {}{}&quot;.format(label, counts))
+		date_str = &quot;    Created: {}&quot;.format(created)
+		if completed_at:
+			date_str += &quot; | Completed: {}&quot;.format(completed_at)
+		print(date_str)
+		print(&quot;    ID: {}&quot;.format(pid))
+		print()</pre></details></div></section></div><footer>Generated by <b>kosgendoc v1.0.0</b> on 2026-12-12 02:04:16</footer><button id="back-to-top" title="Back to top">&#8657;</button><script>
+(function(){
+  var KEY='kosgendoc-theme';
+  var THEMES=['dark','light','contrast'];
+  function curTheme(){return document.documentElement.getAttribute('data-theme');}
+  function apply(t){
+    t=THEMES.indexOf(t)>-1?t:null;
+    if(t){document.documentElement.setAttribute('data-theme',t);
+      try{localStorage.setItem(KEY,t);}catch(e){}}
+    else{document.documentElement.removeAttribute('data-theme');
+      try{localStorage.removeItem(KEY);}catch(e){}}
+  }
+  var saved=null;
+  try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved){
+    var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+    saved=dark?'dark':'light';
+  }
+  apply(saved);
+  var sel=document.querySelector('#theme-select');
+  if(sel){
+    sel.value=THEMES.indexOf(curTheme())>-1?curTheme():'light';
+    sel.addEventListener('change',function(){apply(sel.value);});
+  }
+})();
+
+(function(){
+  function openFullscreen(pre){
+    if(!pre)return;
+    var code=pre.innerHTML;
+    var overlay=document.createElement('div');
+    overlay.className='src-fs-overlay';
+    overlay.innerHTML=
+      '<div class="src-fs-inner">'
+      +'<div class="src-fs-bar"><span>Source</span>'
+      +'<button type="button" class="src-fs-close" title="Close">&#x2715;</button>'
+      +'</div>'
+      +'<pre class="src-fs">'+code+'</pre>'
+      +'</div>';
+    document.body.appendChild(overlay);
+    overlay.querySelector('.src-fs-close').addEventListener('click',function(){overlay.remove();});
+    overlay.addEventListener('click',function(e){if(e.target===overlay){overlay.remove();}});
+    document.addEventListener('keydown',function(k){if(k.key==='Escape'){overlay.remove();}}, {once:true});
+  }
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('.src-fs-btn');
+    if(btn){
+      e.preventDefault();
+      e.stopPropagation();
+      var dl=btn.closest('details');
+      var pre=dl?dl.querySelector('pre.src'):null;
+      openFullscreen(pre);
+    }
+  });
+})();
+(function(){var b=document.getElementById("back-to-top");if(!b){return;}var vis=false;function up(){var s=window.scrollY||document.documentElement.scrollTop;var v=s>1000;if(v!==vis){vis=v;b.classList.toggle("visible",v);}}window.addEventListener("scroll",up,{passive:true});up();b.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});})();</script></body></html>

@@ -1,0 +1,3775 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Module: TipManager</title><style>
+:root{--bg:#111827;--card:#1f2937;--bar:#374151;--tx:#e5e7eb;--mut:#9ca3af;
+--hl:#f59e0b;--code:#0d1117;--search:#1e293b;--add:#86efac;--rem:#fca5a5;--upd:#facc15;
+--src-tx:#d1d5db;--diff-before-bg:#3b1f1f;--diff-before-tx:#fca5a5;--diff-after-bg:#123b26;--diff-after-tx:#86efac}
+[data-theme="light"]{--bg:#f9fafb;--card:#ffffff;--bar:#e5e7eb;--tx:#111827;
+--mut:#6b7280;--hl:#b45309;--code:#f3f4f6;--search:#f3f4f6;--add:#15803d;--rem:#b91c1c;--upd:#92400e;
+--src-tx:#374151;--diff-before-bg:#fee2e2;--diff-before-tx:#b91c1c;--diff-after-bg:#dcfce7;--diff-after-tx:#15803d}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{font:16px/1.6 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx)}
+.wrap{max-width:960px;margin:0 auto;padding:0 1.5rem 4rem}
+nav{position:sticky;top:0;background:var(--card);padding:.6rem 1.5rem;
+display:flex;gap:1.2rem;z-index:10;border-bottom:1px solid var(--bar)}
+nav a{color:var(--mut);text-decoration:none;font-weight:600}
+nav a:hover{color:var(--hl)}
+nav a.nav-home{color:var(--hl);font-weight:700}
+header{text-align:center;padding:2rem 0 1.5rem}
+header h1{font-size:2.4rem;color:var(--hl)}
+header p{color:var(--mut);margin-top:.4rem}
+.badge{display:inline-block;padding:.2rem .7rem;border-radius:999px;
+font-size:.78rem;margin:.2rem .15rem 0;font-weight:600;color:#111}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem 1.4rem;
+ margin:.9rem 0 0}
+.stat{text-align:center}
+.stat b{display:block;font-size:1.5rem;color:var(--hl);font-weight:700}
+.stat span{font-size:.7rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}.stat a{display:block;font-size:1.5rem;color:var(--hl);font-weight:700;text-decoration:none}.stat a:hover{color:#fbbf24}
+.section-label{font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.4rem}.link-grid{display:flex;flex-wrap:wrap;gap:.4rem}.link-badge{display:inline-block;padding:.2rem .6rem;border:1px solid var(--bar);border-radius:6px;background:var(--card);color:var(--tx);text-decoration:none;font-size:.85em}.link-badge:hover{border-color:var(--hl);color:var(--hl)}
+section{margin:2.2rem 0}
+h2{font-size:1.35rem;margin-bottom:.9rem}
+h3{font-size:1.1rem;margin:.8rem 0 .3rem}
+pre,code{background:var(--code);padding:.35rem .55rem;border-radius:6px;
+font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+code{color:var(--hl)}
+table{width:100%;border-collapse:collapse;margin:.6rem 0}
+th,td{padding:.55rem .8rem;text-align:left;border-bottom:1px solid var(--bar)}
+th{background:var(--bar)}
+.tree{background:var(--code);padding:1rem;border-radius:6px;
+font:.88em ui-monospace,monospace;white-space:pre;max-height:30vh;overflow:auto}
+.api-entry{border:1px solid var(--bar);border-radius:8px;
+padding:1rem 1.2rem;margin:1rem 0;background:var(--card)}
+.search-box{max-width:640px;margin:1.5rem auto}
+.search-input{position:relative}
+.search-input input{width:100%;display:block;padding:.7rem 1rem .7rem 3.3rem;
+background:var(--search);border:1px solid var(--bar);border-radius:8px;
+color:var(--tx);font-size:1rem;outline:none}
+.search-input input:focus{border-color:var(--hl)}
+.search-input .search-ico{position:absolute;left:.7rem;top:50%;
+transform:translateY(-50%);color:var(--mut);font-size:.85em;
+pointer-events:none;white-space:nowrap}
+.search-results{color:var(--mut);font-size:.85rem;margin-top:.4rem}
+/* icon & results handled above */
+.hidden{display:none}
+.lang-dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;
+margin-right:.4rem;vertical-align:middle}
+.change-banner{background:var(--card);border:1px solid var(--bar);
+border-radius:8px;padding:1rem 1.2rem;margin:1.2rem auto;max-width:760px}
+.change-list{list-style:none;padding:0}
+.change{display:flex;align-items:center;gap:.5rem;padding:.5rem .6rem;background:var(--card);
+border:1px solid var(--bar);border-radius:8px;margin:.4rem 0;font-size:.95em;flex-wrap:wrap}
+.change-icon{min-width:1ch}
+.change-kind{font-weight:700;min-width:11ch}
+.change-path{color:var(--mut);font:.8em ui-monospace,monospace}
+.change-symbol{color:var(--tx);font-weight:600}
+.change-detail{color:var(--mut);font-size:.9em}
+.change-group{font-weight:700;margin:.4rem 0}
+.change-group b{color:var(--hl)}.vrow{border:1px solid var(--bar);border-radius:8px;background:var(--card);padding:.6rem .8rem;margin:.4rem 0}.vrow-top{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.vrow-delta{color:var(--mut);font-size:.85em;margin-top:.2rem}.v-badge{display:inline-block;padding:.1rem .5rem;border-radius:999px;font-size:.75em;font-weight:700}.v-link{color:var(--hl);font-size:.85em;text-decoration:none}.v-link:hover{color:#fbbf24}
+.diff{margin-top:.35rem}
+.diff-row{font:.85em ui-monospace,monospace;padding:.2rem .5rem;border-radius:6px;
+overflow-x:auto;max-width:100%}
+.diff-row.before{background:var(--diff-before-bg);color:var(--diff-before-tx)}
+.diff-row.after{background:var(--diff-after-bg);color:var(--diff-after-tx)}
+/* Source blocks */
+.src-details{border:1px solid var(--bar);border-radius:8px;background:var(--card)}
+.src-details summary{padding:.4rem .8rem;font-size:.95em}
+.src{margin:0;max-height:40vh;overflow:auto;background:var(--code);color:var(--src-tx)}
+.src-index{border:1px solid var(--bar);border-radius:8px;background:var(--card);
+ margin:.4rem 0;max-width:100%}
+.src-index summary{padding:.4rem .8rem;font-size:.95em;cursor:pointer;
+ font-weight:600;color:var(--hl);user-select:none}
+.src-fs-btn{background:var(--bar);color:var(--hl);border:1px solid var(--bar);border-radius:6px;padding:0 .4rem;font-size:.8em;cursor:pointer;margin-left:.5rem}
+.src-fs-btn:hover{background:var(--hl);color:#111}
+.src-fs-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:flex;padding:1rem}
+.src-fs-inner{position:relative;width:100%;height:100%;background:var(--card);border:1px solid var(--bar);border-radius:8px;display:flex;flex-direction:column;overflow:hidden}
+.src-fs-bar{display:flex;justify-content:space-between;align-items:center;padding:.4rem .8rem;border-bottom:1px solid var(--bar)}
+.src-fs-close{cursor:pointer;background:var(--bar);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.2rem .7rem;font-size:.9em}
+.src-fs-close:hover{background:var(--hl);color:#111}
+ .src-fs{flex:1;overflow:auto;background:var(--code);color:var(--src-tx);margin:0;padding:.6rem;font:.9em ui-monospace,Menlo,monospace}
+ footer{text-align:center;color:var(--mut);font-size:.72rem;padding:1.4rem 0 1.6rem;letter-spacing:.04em}
+ footer b{color:var(--hl);font-weight:700}
+#back-to-top{position:fixed;right:1.2rem;bottom:1.2rem;z-index:1000;width:42px;height:42px;border-radius:50%;border:1px solid var(--bar);background:var(--card);color:var(--tx);font-size:1.1em;line-height:0;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,.25);opacity:0;transform:translateY(20px);transition:opacity .25s,transform .25s;pointer-events:none}#back-to-top.visible{opacity:1;transform:translateY(0);pointer-events:auto}#back-to-top:hover{color:var(--hl);border-color:var(--hl)}</style></head><body><nav><a href="/" class="nav-home">Home</a><a href="../index.html">← Index</a><a href="../api.html">API</a><a href="../readme.html">README</a><a href="../changes.html">Changes</a><a href="../versions.html">Versions</a><select id="theme-select" title="Theme" style="background:var(--card);color:var(--tx);border:1px solid var(--bar);border-radius:6px;padding:.25rem .4rem;font-size:.85em;margin-left:.4rem;"><option value="dark">Dark</option><option value="light">Light</option><option value="contrast">Contrast</option></select></nav><div class="wrap"><header><h1><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON TipManager</h1><p>src/TipManager.py</p><p class="doc">List tip titles under a source. Recurses into project subdirs.
+		Returns a list of (source_path, title) tuples.</p></header><section><div class="section-label">Types (1)</div><div class="api-entry" id="class-TipManager"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON class: TipManager</h3><p class="doc">List tip titles under a source. Recurses into project subdirs.
+		Returns a list of (source_path, title) tuples.</p><table><tr><th>Method</th><th>Docstring</th></tr><tr><td><code>__init__((self, opts))</code></td><td>List tip titles under a source. Recurses into project subdirs.
+		Returns a list of (source_path, title) tuples.</td></tr><tr><td><code>_path((self, source, title=None))</code></td><td>List tip titles under a source. Recurses into project subdirs.
+		Returns a list of (source_path, title) tuples.</td></tr><tr><td><code>_list_titles((self, source))</code></td><td>List tip titles under a source. Recurses into project subdirs.
+		Returns a list of (source_path, title) tuples.</td></tr><tr><td><code>_list_entries((self, source, title))</code></td><td>Retrieve entries for a title. source may be a path like 'model/p_HASH'.
+		When source is None, search recursively under both 'user' and 'model'.</td></tr><tr><td><code>save((self, title, source, entries))</code></td><td>Retrieve entries for a title. source may be a path like 'model/p_HASH'.
+		When source is None, search recursively under both 'user' and 'model'.</td></tr><tr><td><code>get_last_exchange((self))</code></td><td>Retrieve entries for a title. source may be a path like 'model/p_HASH'.
+		When source is None, search recursively under both 'user' and 'model'.</td></tr><tr><td><code>get_exchange_at((self, num))</code></td><td>Retrieve entries for a title. source may be a path like 'model/p_HASH'.
+		When source is None, search recursively under both 'user' and 'model'.</td></tr><tr><td><code>list((self, source=None))</code></td><td>Retrieve entries for a title. source may be a path like 'model/p_HASH'.
+		When source is None, search recursively under both 'user' and 'model'.</td></tr><tr><td><code>get((self, title, source=None))</code></td><td>Retrieve entries for a title. source may be a path like 'model/p_HASH'.
+		When source is None, search recursively under both 'user' and 'model'.</td></tr><tr><td><code>reinsert((self, title, source=None))</code></td><td>—</td></tr><tr><td><code>delete((self, title, source=None))</code></td><td>—</td></tr><tr><td><code>delete_entry((self, title, entry_num, source=None))</code></td><td>—</td></tr><tr><td><code>delete_all((self, source=None))</code></td><td>—</td></tr><tr><td><code>_cache_path((self, toolname, key_hash=None))</code></td><td>—</td></tr><tr><td><code>set_cache((self, toolname, key_hash, result, ttl=None))</code></td><td>—</td></tr><tr><td><code>get_cache((self, toolname, key_hash))</code></td><td>—</td></tr><tr><td><code>clear_cache((self, toolname=None, key_hash=None))</code></td><td>—</td></tr><tr><td><code>clear_all_caches((self))</code></td><td>—</td></tr></table><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">class TipManager():
+	#
+	def __init__(self, opts):
+		self.handle = opts.get(&#x27;handle&#x27;)
+		self.handle.hLG.echo(&quot;TipManager.__init__() STARTED!&quot;,{&#x27;color&#x27;:True})
+		self.base_path = self.handle.Options.get(&#x27;TIPS_PATH&#x27;, os.path.expanduser(&#x27;~/.config/aiia/tips&#x27;))
+	#
+	def _path(self, source, title=None):
+		p = os.path.join(self.base_path, source)
+		if title:
+			p = os.path.join(p, title)
+		return p
+	#
+	def _list_titles(self, source):
+		&quot;&quot;&quot;List tip titles under a source. Recurses into project subdirs.
+		Returns a list of (source_path, title) tuples.&quot;&quot;&quot;
+		path = self._path(source)
+		if not os.path.isdir(path):
+			return []
+		result = []
+		for entry in sorted(os.listdir(path)):
+			entry_path = os.path.join(path, entry)
+			if not os.path.isdir(entry_path):
+				continue
+			files = [f for f in os.listdir(entry_path) if f.endswith(&#x27;.json&#x27;)]
+			subdirs = [f for f in os.listdir(entry_path)
+					   if os.path.isdir(os.path.join(entry_path, f))]
+			if files and not subdirs:
+				# Leaf directory: a tip title.
+				result.append((source, entry))
+			elif subdirs:
+				# Project subdirectory: recurse.
+				for sub_source, sub_title in self._list_titles(&quot;{}/{}&quot;.format(source, entry)):
+					result.append((sub_source, sub_title))
+		return result
+	#
+	def _list_entries(self, source, title):
+		path = self._path(source, title)
+		if not os.path.isdir(path):
+			return []
+		files = sorted([f for f in os.listdir(path) if f.endswith(&#x27;.json&#x27;)])
+		result = []
+		for f in files:
+			try:
+				with open(os.path.join(path, f)) as fp:
+					result.append(json.load(fp))
+			except: pass
+		return result
+	#
+	def save(self, title, source, entries):
+		path = self._path(source, title)
+		os.makedirs(path, exist_ok=True)
+		data = {
+			&#x27;title&#x27;: title,
+			&#x27;source&#x27;: source,
+			&#x27;saved_at&#x27;: int(time.time()),
+			&#x27;sessionId&#x27;: self.handle.Options.get(&#x27;AI_SESS_ID&#x27;, 0),
+			&#x27;entries&#x27;: entries,
+		}
+		fname = &quot;{}.json&quot;.format(data[&#x27;saved_at&#x27;])
+		fwrite(os.path.join(path, fname), json.dumps(data), True)
+		return data
+	#
+	def get_last_exchange(self):
+		msgs = self.handle.hHM.msgs
+		if len(msgs) &lt; 2:
+			return None
+		last_assistant = None
+		last_user = None
+		for i in range(len(msgs) - 1, -1, -1):
+			msg = msgs[i]
+			if msg.get(&#x27;role&#x27;) == &#x27;assistant&#x27; and last_assistant is None:
+				last_assistant = msg
+			elif msg.get(&#x27;role&#x27;) == &#x27;user&#x27; and last_assistant is not None:
+				last_user = msg
+				break
+		if last_user is None or last_assistant is None:
+			return None
+		return [last_user, last_assistant]
+	#
+	def get_exchange_at(self, num):
+		msgs = self.handle.hHM.msgs
+		if num &lt; 0 or num &gt;= len(msgs):
+			return None
+		start = msgs[num]
+		entries = [start]
+		if start.get(&#x27;role&#x27;) == &#x27;user&#x27;:
+			if num + 1 &lt; len(msgs) and msgs[num + 1].get(&#x27;role&#x27;) == &#x27;assistant&#x27;:
+				entries.append(msgs[num + 1])
+		elif start.get(&#x27;role&#x27;) == &#x27;assistant&#x27;:
+			if num &gt; 0 and msgs[num - 1].get(&#x27;role&#x27;) == &#x27;user&#x27;:
+				entries.insert(0, msgs[num - 1])
+		return entries
+	#
+	def list(self, source=None):
+		result = {}
+		for s in ([&#x27;user&#x27;, &#x27;model&#x27;] if source is None else [source]):
+			for source_path, title in self._list_titles(s):
+				entries = self._list_entries(source_path, title)
+				if entries:
+					result[&quot;{}/{}&quot;.format(source_path, title)] = {
+						&#x27;source&#x27;: source_path,
+						&#x27;title&#x27;: title,
+						&#x27;count&#x27;: len(entries),
+					}
+		return result
+	#
+	def get(self, title, source=None):
+		&quot;&quot;&quot;Retrieve entries for a title. source may be a path like &#x27;model/p_HASH&#x27;.
+		When source is None, search recursively under both &#x27;user&#x27; and &#x27;model&#x27;.&quot;&quot;&quot;
+		if source:
+			return self._list_entries(source, title)
+		combined = []
+		for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+			for source_path, t in self._list_titles(s):
+				if t == title:
+					combined.extend(self._list_entries(source_path, title))
+		return combined
+	#
+	def reinsert(self, title, source=None):
+		if title in self.handle._consumed_tips:
+			return 0
+		entries = self.get(title, source)
+		if not entries:
+			return 0
+		self.handle._consumed_tips.add(title)
+		# Mode-aware filtering for the instruct_* tip: it contains both plan
+		# and build instruction entries. Only reinsert the entries for the
+		# current mode so the model doesn&#x27;t receive conflicting instructions.
+		mode = self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)
+		is_instruct_tip = title.startswith(&#x27;instruct_&#x27;)
+		if is_instruct_tip:
+			other_mode = &#x27;plan&#x27; if mode == &#x27;build&#x27; else &#x27;build&#x27;
+			other_prefix = &#x27;[{} MODE INSTRUCTIONS]&#x27;.format(other_mode.upper())
+			other_tool_prefix = &#x27;[{} MODE TOOL REFERENCE]&#x27;.format(other_mode.upper())
+			other_workflow_prefix = &#x27;[{} MODE WORKFLOW EXAMPLE]&#x27;.format(other_mode.upper())
+		count = 0
+		for data in entries:
+			for msg in data.get(&#x27;entries&#x27;, []):
+				content = msg.get(&#x27;content&#x27;, &#x27;&#x27;)
+				if is_instruct_tip and (
+						content.startswith(other_prefix)
+						or content.startswith(other_tool_prefix)
+						or content.startswith(other_workflow_prefix)):
+					continue
+				# Tips replay as system instructions — the training data and
+				# LLM role validation only know system/user/assistant/tool.
+				# Coerce legacy &#x27;model&#x27; entries so old tips stay valid.
+				role = msg.get(&#x27;role&#x27;, &#x27;user&#x27;)
+				if role == &#x27;model&#x27;:
+					role = &#x27;system&#x27;
+				self.handle.Response(role, {
+					&#x27;content&#x27;: content,
+					&#x27;thinking&#x27;: msg.get(&#x27;thinking&#x27;, None),
+					&#x27;name&#x27;: msg.get(&#x27;name&#x27;, None),
+					&#x27;rowId&#x27;: msg.get(&#x27;rowId&#x27;, self.handle.Options[&#x27;AI_ROW_ID&#x27;]),
+				})
+				self.handle.Options[&#x27;AI_ROW_ID&#x27;] += 1
+				count += 1
+		# After reinserting an instruct tip, run a cleanup pass so any stale
+		# mode instructions already in the context are removed.
+		if is_instruct_tip and hasattr(self.handle, &#x27;_set_mode_instructions&#x27;):
+			try:
+				self.handle._set_mode_instructions(mode)
+			except Exception:
+				pass
+		return count
+	#
+	def delete(self, title, source=None):
+		removed = 0
+		if source:
+			path = self._path(source, title)
+			if os.path.isdir(path):
+				for f in os.listdir(path):
+					os.remove(os.path.join(path, f))
+				os.rmdir(path)
+				removed += 1
+		else:
+			for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+				for source_path, t in self._list_titles(s):
+					if t == title:
+						path = self._path(source_path, title)
+						if os.path.isdir(path):
+							for f in os.listdir(path):
+								os.remove(os.path.join(path, f))
+							os.rmdir(path)
+							removed += 1
+		return removed
+	#
+	def delete_entry(self, title, entry_num, source=None):
+		if source:
+			paths = [self._path(source, title)]
+		else:
+			paths = []
+		for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+			for source_path, t in self._list_titles(s):
+				if t == title:
+					paths.append(self._path(source_path, title))
+		for path in paths:
+			if not os.path.isdir(path):
+				continue
+			files = sorted([f for f in os.listdir(path) if f.endswith(&#x27;.json&#x27;)])
+			if entry_num &lt; 0 or entry_num &gt;= len(files):
+				continue
+			fpath = os.path.join(path, files[entry_num])
+			if os.path.exists(fpath):
+				os.remove(fpath)
+				return True
+		return False
+	#
+	def delete_all(self, source=None):
+		removed = 0
+		for s in ([&#x27;user&#x27;, &#x27;model&#x27;] if source is None else [source]):
+			path = self._path(s)
+			if not os.path.isdir(path):
+				continue
+			for title in os.listdir(path):
+				tpath = os.path.join(path, title)
+				if os.path.isdir(tpath):
+					for f in os.listdir(tpath):
+						os.remove(os.path.join(tpath, f))
+					os.rmdir(tpath)
+					removed += 1
+		return removed
+	#
+	# === Tool result caching ===
+	#
+	def _cache_path(self, toolname, key_hash=None):
+		p = os.path.join(self.base_path, &#x27;_cache&#x27;, toolname)
+		if key_hash:
+			p = os.path.join(p, &quot;{}.json&quot;.format(key_hash))
+		return p
+	#
+	def set_cache(self, toolname, key_hash, result, ttl=None):
+		if ttl is None:
+			ttl = self.handle.Options.get(&#x27;TOOL_CACHE_TTL&#x27;, 86400)
+		path = self._cache_path(toolname, key_hash)
+		os.makedirs(os.path.dirname(path), exist_ok=True)
+		# Get tool file mtime for invalidation on tool update
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		tool_mtime = 0
+		if os.path.exists(tool_file):
+			tool_mtime = int(os.path.getmtime(tool_file))
+		data = {
+			&#x27;result&#x27;: result,
+			&#x27;saved_at&#x27;: int(time.time()),
+			&#x27;ttl&#x27;: ttl,
+			&#x27;toolname&#x27;: toolname,
+			&#x27;key_hash&#x27;: key_hash,
+			&#x27;tool_mtime&#x27;: tool_mtime,
+		}
+		fwrite(path, json.dumps(data), True)
+	#
+	def get_cache(self, toolname, key_hash):
+		path = self._cache_path(toolname, key_hash)
+		if not os.path.exists(path):
+			return None
+		try:
+			with open(path) as fp:
+				data = json.load(fp)
+		except Exception:
+			return None
+		now = int(time.time())
+		saved_at = data.get(&#x27;saved_at&#x27;, 0)
+		ttl = data.get(&#x27;ttl&#x27;, 0)
+		# TTL expiry
+		if ttl &gt; 0 and now - saved_at &gt; ttl:
+			os.remove(path)
+			return None
+		# Tool file mtime change -&gt; cache invalid
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		if os.path.exists(tool_file):
+			current_mtime = int(os.path.getmtime(tool_file))
+			if data.get(&#x27;tool_mtime&#x27;, 0) != current_mtime:
+				os.remove(path)
+				return None
+		return data.get(&#x27;result&#x27;)
+	#
+	def clear_cache(self, toolname=None, key_hash=None):
+		if toolname is None:
+			return self.clear_all_caches()
+		if key_hash:
+			path = self._cache_path(toolname, key_hash)
+			if os.path.exists(path):
+				os.remove(path)
+				return 1
+			return 0
+		path = self._cache_path(toolname)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for f in os.listdir(path):
+			if f.endswith(&#x27;.json&#x27;):
+				os.remove(os.path.join(path, f))
+				count += 1
+		try:
+			os.rmdir(path)
+		except Exception:
+			pass
+		return count
+	#
+	def clear_all_caches(self):
+		path = os.path.join(self.base_path, &#x27;_cache&#x27;)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for toolname in os.listdir(path):
+			tpath = os.path.join(path, toolname)
+			if os.path.isdir(tpath):
+				for f in os.listdir(tpath):
+					if f.endswith(&#x27;.json&#x27;):
+						os.remove(os.path.join(tpath, f))
+						count += 1
+				try:
+					os.rmdir(tpath)
+				except Exception:
+					pass
+		return count</pre></details></div></section><section><div class="section-label">Functions (18)</div><div class="api-entry" id="func-__init__"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON __init__</h3><p class="doc">List tip titles under a source. Recurses into project subdirs.
+		Returns a list of (source_path, title) tuples.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def __init__(self, opts):
+		self.handle = opts.get(&#x27;handle&#x27;)
+		self.handle.hLG.echo(&quot;TipManager.__init__() STARTED!&quot;,{&#x27;color&#x27;:True})
+		self.base_path = self.handle.Options.get(&#x27;TIPS_PATH&#x27;, os.path.expanduser(&#x27;~/.config/aiia/tips&#x27;))
+	#
+	def _path(self, source, title=None):
+		p = os.path.join(self.base_path, source)
+		if title:
+			p = os.path.join(p, title)
+		return p
+	#
+	def _list_titles(self, source):
+		&quot;&quot;&quot;List tip titles under a source. Recurses into project subdirs.
+		Returns a list of (source_path, title) tuples.&quot;&quot;&quot;
+		path = self._path(source)
+		if not os.path.isdir(path):
+			return []
+		result = []
+		for entry in sorted(os.listdir(path)):
+			entry_path = os.path.join(path, entry)
+			if not os.path.isdir(entry_path):
+				continue
+			files = [f for f in os.listdir(entry_path) if f.endswith(&#x27;.json&#x27;)]
+			subdirs = [f for f in os.listdir(entry_path)
+					   if os.path.isdir(os.path.join(entry_path, f))]
+			if files and not subdirs:
+				# Leaf directory: a tip title.
+				result.append((source, entry))
+			elif subdirs:
+				# Project subdirectory: recurse.
+				for sub_source, sub_title in self._list_titles(&quot;{}/{}&quot;.format(source, entry)):
+					result.append((sub_source, sub_title))
+		return result
+	#
+	def _list_entries(self, source, title):
+		path = self._path(source, title)
+		if not os.path.isdir(path):
+			return []
+		files = sorted([f for f in os.listdir(path) if f.endswith(&#x27;.json&#x27;)])
+		result = []
+		for f in files:
+			try:
+				with open(os.path.join(path, f)) as fp:
+					result.append(json.load(fp))
+			except: pass
+		return result
+	#
+	def save(self, title, source, entries):
+		path = self._path(source, title)
+		os.makedirs(path, exist_ok=True)
+		data = {
+			&#x27;title&#x27;: title,
+			&#x27;source&#x27;: source,
+			&#x27;saved_at&#x27;: int(time.time()),
+			&#x27;sessionId&#x27;: self.handle.Options.get(&#x27;AI_SESS_ID&#x27;, 0),
+			&#x27;entries&#x27;: entries,
+		}
+		fname = &quot;{}.json&quot;.format(data[&#x27;saved_at&#x27;])
+		fwrite(os.path.join(path, fname), json.dumps(data), True)
+		return data
+	#
+	def get_last_exchange(self):
+		msgs = self.handle.hHM.msgs
+		if len(msgs) &lt; 2:
+			return None
+		last_assistant = None
+		last_user = None
+		for i in range(len(msgs) - 1, -1, -1):
+			msg = msgs[i]
+			if msg.get(&#x27;role&#x27;) == &#x27;assistant&#x27; and last_assistant is None:
+				last_assistant = msg
+			elif msg.get(&#x27;role&#x27;) == &#x27;user&#x27; and last_assistant is not None:
+				last_user = msg
+				break
+		if last_user is None or last_assistant is None:
+			return None
+		return [last_user, last_assistant]
+	#
+	def get_exchange_at(self, num):
+		msgs = self.handle.hHM.msgs
+		if num &lt; 0 or num &gt;= len(msgs):
+			return None
+		start = msgs[num]
+		entries = [start]
+		if start.get(&#x27;role&#x27;) == &#x27;user&#x27;:
+			if num + 1 &lt; len(msgs) and msgs[num + 1].get(&#x27;role&#x27;) == &#x27;assistant&#x27;:
+				entries.append(msgs[num + 1])
+		elif start.get(&#x27;role&#x27;) == &#x27;assistant&#x27;:
+			if num &gt; 0 and msgs[num - 1].get(&#x27;role&#x27;) == &#x27;user&#x27;:
+				entries.insert(0, msgs[num - 1])
+		return entries
+	#
+	def list(self, source=None):
+		result = {}
+		for s in ([&#x27;user&#x27;, &#x27;model&#x27;] if source is None else [source]):
+			for source_path, title in self._list_titles(s):
+				entries = self._list_entries(source_path, title)
+				if entries:
+					result[&quot;{}/{}&quot;.format(source_path, title)] = {
+						&#x27;source&#x27;: source_path,
+						&#x27;title&#x27;: title,
+						&#x27;count&#x27;: len(entries),
+					}
+		return result
+	#
+	def get(self, title, source=None):
+		&quot;&quot;&quot;Retrieve entries for a title. source may be a path like &#x27;model/p_HASH&#x27;.
+		When source is None, search recursively under both &#x27;user&#x27; and &#x27;model&#x27;.&quot;&quot;&quot;
+		if source:
+			return self._list_entries(source, title)
+		combined = []
+		for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+			for source_path, t in self._list_titles(s):
+				if t == title:
+					combined.extend(self._list_entries(source_path, title))
+		return combined
+	#
+	def reinsert(self, title, source=None):
+		if title in self.handle._consumed_tips:
+			return 0
+		entries = self.get(title, source)
+		if not entries:
+			return 0
+		self.handle._consumed_tips.add(title)
+		# Mode-aware filtering for the instruct_* tip: it contains both plan
+		# and build instruction entries. Only reinsert the entries for the
+		# current mode so the model doesn&#x27;t receive conflicting instructions.
+		mode = self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)
+		is_instruct_tip = title.startswith(&#x27;instruct_&#x27;)
+		if is_instruct_tip:
+			other_mode = &#x27;plan&#x27; if mode == &#x27;build&#x27; else &#x27;build&#x27;
+			other_prefix = &#x27;[{} MODE INSTRUCTIONS]&#x27;.format(other_mode.upper())
+			other_tool_prefix = &#x27;[{} MODE TOOL REFERENCE]&#x27;.format(other_mode.upper())
+			other_workflow_prefix = &#x27;[{} MODE WORKFLOW EXAMPLE]&#x27;.format(other_mode.upper())
+		count = 0
+		for data in entries:
+			for msg in data.get(&#x27;entries&#x27;, []):
+				content = msg.get(&#x27;content&#x27;, &#x27;&#x27;)
+				if is_instruct_tip and (
+						content.startswith(other_prefix)
+						or content.startswith(other_tool_prefix)
+						or content.startswith(other_workflow_prefix)):
+					continue
+				# Tips replay as system instructions — the training data and
+				# LLM role validation only know system/user/assistant/tool.
+				# Coerce legacy &#x27;model&#x27; entries so old tips stay valid.
+				role = msg.get(&#x27;role&#x27;, &#x27;user&#x27;)
+				if role == &#x27;model&#x27;:
+					role = &#x27;system&#x27;
+				self.handle.Response(role, {
+					&#x27;content&#x27;: content,
+					&#x27;thinking&#x27;: msg.get(&#x27;thinking&#x27;, None),
+					&#x27;name&#x27;: msg.get(&#x27;name&#x27;, None),
+					&#x27;rowId&#x27;: msg.get(&#x27;rowId&#x27;, self.handle.Options[&#x27;AI_ROW_ID&#x27;]),
+				})
+				self.handle.Options[&#x27;AI_ROW_ID&#x27;] += 1
+				count += 1
+		# After reinserting an instruct tip, run a cleanup pass so any stale
+		# mode instructions already in the context are removed.
+		if is_instruct_tip and hasattr(self.handle, &#x27;_set_mode_instructions&#x27;):
+			try:
+				self.handle._set_mode_instructions(mode)
+			except Exception:
+				pass
+		return count
+	#
+	def delete(self, title, source=None):
+		removed = 0
+		if source:
+			path = self._path(source, title)
+			if os.path.isdir(path):
+				for f in os.listdir(path):
+					os.remove(os.path.join(path, f))
+				os.rmdir(path)
+				removed += 1
+		else:
+			for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+				for source_path, t in self._list_titles(s):
+					if t == title:
+						path = self._path(source_path, title)
+						if os.path.isdir(path):
+							for f in os.listdir(path):
+								os.remove(os.path.join(path, f))
+							os.rmdir(path)
+							removed += 1
+		return removed
+	#
+	def delete_entry(self, title, entry_num, source=None):
+		if source:
+			paths = [self._path(source, title)]
+		else:
+			paths = []
+		for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+			for source_path, t in self._list_titles(s):
+				if t == title:
+					paths.append(self._path(source_path, title))
+		for path in paths:
+			if not os.path.isdir(path):
+				continue
+			files = sorted([f for f in os.listdir(path) if f.endswith(&#x27;.json&#x27;)])
+			if entry_num &lt; 0 or entry_num &gt;= len(files):
+				continue
+			fpath = os.path.join(path, files[entry_num])
+			if os.path.exists(fpath):
+				os.remove(fpath)
+				return True
+		return False
+	#
+	def delete_all(self, source=None):
+		removed = 0
+		for s in ([&#x27;user&#x27;, &#x27;model&#x27;] if source is None else [source]):
+			path = self._path(s)
+			if not os.path.isdir(path):
+				continue
+			for title in os.listdir(path):
+				tpath = os.path.join(path, title)
+				if os.path.isdir(tpath):
+					for f in os.listdir(tpath):
+						os.remove(os.path.join(tpath, f))
+					os.rmdir(tpath)
+					removed += 1
+		return removed
+	#
+	# === Tool result caching ===
+	#
+	def _cache_path(self, toolname, key_hash=None):
+		p = os.path.join(self.base_path, &#x27;_cache&#x27;, toolname)
+		if key_hash:
+			p = os.path.join(p, &quot;{}.json&quot;.format(key_hash))
+		return p
+	#
+	def set_cache(self, toolname, key_hash, result, ttl=None):
+		if ttl is None:
+			ttl = self.handle.Options.get(&#x27;TOOL_CACHE_TTL&#x27;, 86400)
+		path = self._cache_path(toolname, key_hash)
+		os.makedirs(os.path.dirname(path), exist_ok=True)
+		# Get tool file mtime for invalidation on tool update
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		tool_mtime = 0
+		if os.path.exists(tool_file):
+			tool_mtime = int(os.path.getmtime(tool_file))
+		data = {
+			&#x27;result&#x27;: result,
+			&#x27;saved_at&#x27;: int(time.time()),
+			&#x27;ttl&#x27;: ttl,
+			&#x27;toolname&#x27;: toolname,
+			&#x27;key_hash&#x27;: key_hash,
+			&#x27;tool_mtime&#x27;: tool_mtime,
+		}
+		fwrite(path, json.dumps(data), True)
+	#
+	def get_cache(self, toolname, key_hash):
+		path = self._cache_path(toolname, key_hash)
+		if not os.path.exists(path):
+			return None
+		try:
+			with open(path) as fp:
+				data = json.load(fp)
+		except Exception:
+			return None
+		now = int(time.time())
+		saved_at = data.get(&#x27;saved_at&#x27;, 0)
+		ttl = data.get(&#x27;ttl&#x27;, 0)
+		# TTL expiry
+		if ttl &gt; 0 and now - saved_at &gt; ttl:
+			os.remove(path)
+			return None
+		# Tool file mtime change -&gt; cache invalid
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		if os.path.exists(tool_file):
+			current_mtime = int(os.path.getmtime(tool_file))
+			if data.get(&#x27;tool_mtime&#x27;, 0) != current_mtime:
+				os.remove(path)
+				return None
+		return data.get(&#x27;result&#x27;)
+	#
+	def clear_cache(self, toolname=None, key_hash=None):
+		if toolname is None:
+			return self.clear_all_caches()
+		if key_hash:
+			path = self._cache_path(toolname, key_hash)
+			if os.path.exists(path):
+				os.remove(path)
+				return 1
+			return 0
+		path = self._cache_path(toolname)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for f in os.listdir(path):
+			if f.endswith(&#x27;.json&#x27;):
+				os.remove(os.path.join(path, f))
+				count += 1
+		try:
+			os.rmdir(path)
+		except Exception:
+			pass
+		return count
+	#
+	def clear_all_caches(self):
+		path = os.path.join(self.base_path, &#x27;_cache&#x27;)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for toolname in os.listdir(path):
+			tpath = os.path.join(path, toolname)
+			if os.path.isdir(tpath):
+				for f in os.listdir(tpath):
+					if f.endswith(&#x27;.json&#x27;):
+						os.remove(os.path.join(tpath, f))
+						count += 1
+				try:
+					os.rmdir(tpath)
+				except Exception:
+					pass
+		return count</pre></details></div>
+<div class="api-entry" id="func-_path"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _path</h3><p class="doc">List tip titles under a source. Recurses into project subdirs.
+		Returns a list of (source_path, title) tuples.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _path(self, source, title=None):
+		p = os.path.join(self.base_path, source)
+		if title:
+			p = os.path.join(p, title)
+		return p
+	#
+	def _list_titles(self, source):
+		&quot;&quot;&quot;List tip titles under a source. Recurses into project subdirs.
+		Returns a list of (source_path, title) tuples.&quot;&quot;&quot;
+		path = self._path(source)
+		if not os.path.isdir(path):
+			return []
+		result = []
+		for entry in sorted(os.listdir(path)):
+			entry_path = os.path.join(path, entry)
+			if not os.path.isdir(entry_path):
+				continue
+			files = [f for f in os.listdir(entry_path) if f.endswith(&#x27;.json&#x27;)]
+			subdirs = [f for f in os.listdir(entry_path)
+					   if os.path.isdir(os.path.join(entry_path, f))]
+			if files and not subdirs:
+				# Leaf directory: a tip title.
+				result.append((source, entry))
+			elif subdirs:
+				# Project subdirectory: recurse.
+				for sub_source, sub_title in self._list_titles(&quot;{}/{}&quot;.format(source, entry)):
+					result.append((sub_source, sub_title))
+		return result
+	#
+	def _list_entries(self, source, title):
+		path = self._path(source, title)
+		if not os.path.isdir(path):
+			return []
+		files = sorted([f for f in os.listdir(path) if f.endswith(&#x27;.json&#x27;)])
+		result = []
+		for f in files:
+			try:
+				with open(os.path.join(path, f)) as fp:
+					result.append(json.load(fp))
+			except: pass
+		return result
+	#
+	def save(self, title, source, entries):
+		path = self._path(source, title)
+		os.makedirs(path, exist_ok=True)
+		data = {
+			&#x27;title&#x27;: title,
+			&#x27;source&#x27;: source,
+			&#x27;saved_at&#x27;: int(time.time()),
+			&#x27;sessionId&#x27;: self.handle.Options.get(&#x27;AI_SESS_ID&#x27;, 0),
+			&#x27;entries&#x27;: entries,
+		}
+		fname = &quot;{}.json&quot;.format(data[&#x27;saved_at&#x27;])
+		fwrite(os.path.join(path, fname), json.dumps(data), True)
+		return data
+	#
+	def get_last_exchange(self):
+		msgs = self.handle.hHM.msgs
+		if len(msgs) &lt; 2:
+			return None
+		last_assistant = None
+		last_user = None
+		for i in range(len(msgs) - 1, -1, -1):
+			msg = msgs[i]
+			if msg.get(&#x27;role&#x27;) == &#x27;assistant&#x27; and last_assistant is None:
+				last_assistant = msg
+			elif msg.get(&#x27;role&#x27;) == &#x27;user&#x27; and last_assistant is not None:
+				last_user = msg
+				break
+		if last_user is None or last_assistant is None:
+			return None
+		return [last_user, last_assistant]
+	#
+	def get_exchange_at(self, num):
+		msgs = self.handle.hHM.msgs
+		if num &lt; 0 or num &gt;= len(msgs):
+			return None
+		start = msgs[num]
+		entries = [start]
+		if start.get(&#x27;role&#x27;) == &#x27;user&#x27;:
+			if num + 1 &lt; len(msgs) and msgs[num + 1].get(&#x27;role&#x27;) == &#x27;assistant&#x27;:
+				entries.append(msgs[num + 1])
+		elif start.get(&#x27;role&#x27;) == &#x27;assistant&#x27;:
+			if num &gt; 0 and msgs[num - 1].get(&#x27;role&#x27;) == &#x27;user&#x27;:
+				entries.insert(0, msgs[num - 1])
+		return entries
+	#
+	def list(self, source=None):
+		result = {}
+		for s in ([&#x27;user&#x27;, &#x27;model&#x27;] if source is None else [source]):
+			for source_path, title in self._list_titles(s):
+				entries = self._list_entries(source_path, title)
+				if entries:
+					result[&quot;{}/{}&quot;.format(source_path, title)] = {
+						&#x27;source&#x27;: source_path,
+						&#x27;title&#x27;: title,
+						&#x27;count&#x27;: len(entries),
+					}
+		return result
+	#
+	def get(self, title, source=None):
+		&quot;&quot;&quot;Retrieve entries for a title. source may be a path like &#x27;model/p_HASH&#x27;.
+		When source is None, search recursively under both &#x27;user&#x27; and &#x27;model&#x27;.&quot;&quot;&quot;
+		if source:
+			return self._list_entries(source, title)
+		combined = []
+		for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+			for source_path, t in self._list_titles(s):
+				if t == title:
+					combined.extend(self._list_entries(source_path, title))
+		return combined
+	#
+	def reinsert(self, title, source=None):
+		if title in self.handle._consumed_tips:
+			return 0
+		entries = self.get(title, source)
+		if not entries:
+			return 0
+		self.handle._consumed_tips.add(title)
+		# Mode-aware filtering for the instruct_* tip: it contains both plan
+		# and build instruction entries. Only reinsert the entries for the
+		# current mode so the model doesn&#x27;t receive conflicting instructions.
+		mode = self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)
+		is_instruct_tip = title.startswith(&#x27;instruct_&#x27;)
+		if is_instruct_tip:
+			other_mode = &#x27;plan&#x27; if mode == &#x27;build&#x27; else &#x27;build&#x27;
+			other_prefix = &#x27;[{} MODE INSTRUCTIONS]&#x27;.format(other_mode.upper())
+			other_tool_prefix = &#x27;[{} MODE TOOL REFERENCE]&#x27;.format(other_mode.upper())
+			other_workflow_prefix = &#x27;[{} MODE WORKFLOW EXAMPLE]&#x27;.format(other_mode.upper())
+		count = 0
+		for data in entries:
+			for msg in data.get(&#x27;entries&#x27;, []):
+				content = msg.get(&#x27;content&#x27;, &#x27;&#x27;)
+				if is_instruct_tip and (
+						content.startswith(other_prefix)
+						or content.startswith(other_tool_prefix)
+						or content.startswith(other_workflow_prefix)):
+					continue
+				# Tips replay as system instructions — the training data and
+				# LLM role validation only know system/user/assistant/tool.
+				# Coerce legacy &#x27;model&#x27; entries so old tips stay valid.
+				role = msg.get(&#x27;role&#x27;, &#x27;user&#x27;)
+				if role == &#x27;model&#x27;:
+					role = &#x27;system&#x27;
+				self.handle.Response(role, {
+					&#x27;content&#x27;: content,
+					&#x27;thinking&#x27;: msg.get(&#x27;thinking&#x27;, None),
+					&#x27;name&#x27;: msg.get(&#x27;name&#x27;, None),
+					&#x27;rowId&#x27;: msg.get(&#x27;rowId&#x27;, self.handle.Options[&#x27;AI_ROW_ID&#x27;]),
+				})
+				self.handle.Options[&#x27;AI_ROW_ID&#x27;] += 1
+				count += 1
+		# After reinserting an instruct tip, run a cleanup pass so any stale
+		# mode instructions already in the context are removed.
+		if is_instruct_tip and hasattr(self.handle, &#x27;_set_mode_instructions&#x27;):
+			try:
+				self.handle._set_mode_instructions(mode)
+			except Exception:
+				pass
+		return count
+	#
+	def delete(self, title, source=None):
+		removed = 0
+		if source:
+			path = self._path(source, title)
+			if os.path.isdir(path):
+				for f in os.listdir(path):
+					os.remove(os.path.join(path, f))
+				os.rmdir(path)
+				removed += 1
+		else:
+			for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+				for source_path, t in self._list_titles(s):
+					if t == title:
+						path = self._path(source_path, title)
+						if os.path.isdir(path):
+							for f in os.listdir(path):
+								os.remove(os.path.join(path, f))
+							os.rmdir(path)
+							removed += 1
+		return removed
+	#
+	def delete_entry(self, title, entry_num, source=None):
+		if source:
+			paths = [self._path(source, title)]
+		else:
+			paths = []
+		for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+			for source_path, t in self._list_titles(s):
+				if t == title:
+					paths.append(self._path(source_path, title))
+		for path in paths:
+			if not os.path.isdir(path):
+				continue
+			files = sorted([f for f in os.listdir(path) if f.endswith(&#x27;.json&#x27;)])
+			if entry_num &lt; 0 or entry_num &gt;= len(files):
+				continue
+			fpath = os.path.join(path, files[entry_num])
+			if os.path.exists(fpath):
+				os.remove(fpath)
+				return True
+		return False
+	#
+	def delete_all(self, source=None):
+		removed = 0
+		for s in ([&#x27;user&#x27;, &#x27;model&#x27;] if source is None else [source]):
+			path = self._path(s)
+			if not os.path.isdir(path):
+				continue
+			for title in os.listdir(path):
+				tpath = os.path.join(path, title)
+				if os.path.isdir(tpath):
+					for f in os.listdir(tpath):
+						os.remove(os.path.join(tpath, f))
+					os.rmdir(tpath)
+					removed += 1
+		return removed
+	#
+	# === Tool result caching ===
+	#
+	def _cache_path(self, toolname, key_hash=None):
+		p = os.path.join(self.base_path, &#x27;_cache&#x27;, toolname)
+		if key_hash:
+			p = os.path.join(p, &quot;{}.json&quot;.format(key_hash))
+		return p
+	#
+	def set_cache(self, toolname, key_hash, result, ttl=None):
+		if ttl is None:
+			ttl = self.handle.Options.get(&#x27;TOOL_CACHE_TTL&#x27;, 86400)
+		path = self._cache_path(toolname, key_hash)
+		os.makedirs(os.path.dirname(path), exist_ok=True)
+		# Get tool file mtime for invalidation on tool update
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		tool_mtime = 0
+		if os.path.exists(tool_file):
+			tool_mtime = int(os.path.getmtime(tool_file))
+		data = {
+			&#x27;result&#x27;: result,
+			&#x27;saved_at&#x27;: int(time.time()),
+			&#x27;ttl&#x27;: ttl,
+			&#x27;toolname&#x27;: toolname,
+			&#x27;key_hash&#x27;: key_hash,
+			&#x27;tool_mtime&#x27;: tool_mtime,
+		}
+		fwrite(path, json.dumps(data), True)
+	#
+	def get_cache(self, toolname, key_hash):
+		path = self._cache_path(toolname, key_hash)
+		if not os.path.exists(path):
+			return None
+		try:
+			with open(path) as fp:
+				data = json.load(fp)
+		except Exception:
+			return None
+		now = int(time.time())
+		saved_at = data.get(&#x27;saved_at&#x27;, 0)
+		ttl = data.get(&#x27;ttl&#x27;, 0)
+		# TTL expiry
+		if ttl &gt; 0 and now - saved_at &gt; ttl:
+			os.remove(path)
+			return None
+		# Tool file mtime change -&gt; cache invalid
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		if os.path.exists(tool_file):
+			current_mtime = int(os.path.getmtime(tool_file))
+			if data.get(&#x27;tool_mtime&#x27;, 0) != current_mtime:
+				os.remove(path)
+				return None
+		return data.get(&#x27;result&#x27;)
+	#
+	def clear_cache(self, toolname=None, key_hash=None):
+		if toolname is None:
+			return self.clear_all_caches()
+		if key_hash:
+			path = self._cache_path(toolname, key_hash)
+			if os.path.exists(path):
+				os.remove(path)
+				return 1
+			return 0
+		path = self._cache_path(toolname)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for f in os.listdir(path):
+			if f.endswith(&#x27;.json&#x27;):
+				os.remove(os.path.join(path, f))
+				count += 1
+		try:
+			os.rmdir(path)
+		except Exception:
+			pass
+		return count
+	#
+	def clear_all_caches(self):
+		path = os.path.join(self.base_path, &#x27;_cache&#x27;)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for toolname in os.listdir(path):
+			tpath = os.path.join(path, toolname)
+			if os.path.isdir(tpath):
+				for f in os.listdir(tpath):
+					if f.endswith(&#x27;.json&#x27;):
+						os.remove(os.path.join(tpath, f))
+						count += 1
+				try:
+					os.rmdir(tpath)
+				except Exception:
+					pass
+		return count</pre></details></div>
+<div class="api-entry" id="func-_list_titles"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _list_titles</h3><p class="doc">List tip titles under a source. Recurses into project subdirs.
+		Returns a list of (source_path, title) tuples.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _list_titles(self, source):
+		&quot;&quot;&quot;List tip titles under a source. Recurses into project subdirs.
+		Returns a list of (source_path, title) tuples.&quot;&quot;&quot;
+		path = self._path(source)
+		if not os.path.isdir(path):
+			return []
+		result = []
+		for entry in sorted(os.listdir(path)):
+			entry_path = os.path.join(path, entry)
+			if not os.path.isdir(entry_path):
+				continue
+			files = [f for f in os.listdir(entry_path) if f.endswith(&#x27;.json&#x27;)]
+			subdirs = [f for f in os.listdir(entry_path)
+					   if os.path.isdir(os.path.join(entry_path, f))]
+			if files and not subdirs:
+				# Leaf directory: a tip title.
+				result.append((source, entry))
+			elif subdirs:
+				# Project subdirectory: recurse.
+				for sub_source, sub_title in self._list_titles(&quot;{}/{}&quot;.format(source, entry)):
+					result.append((sub_source, sub_title))
+		return result
+	#
+	def _list_entries(self, source, title):
+		path = self._path(source, title)
+		if not os.path.isdir(path):
+			return []
+		files = sorted([f for f in os.listdir(path) if f.endswith(&#x27;.json&#x27;)])
+		result = []
+		for f in files:
+			try:
+				with open(os.path.join(path, f)) as fp:
+					result.append(json.load(fp))
+			except: pass
+		return result
+	#
+	def save(self, title, source, entries):
+		path = self._path(source, title)
+		os.makedirs(path, exist_ok=True)
+		data = {
+			&#x27;title&#x27;: title,
+			&#x27;source&#x27;: source,
+			&#x27;saved_at&#x27;: int(time.time()),
+			&#x27;sessionId&#x27;: self.handle.Options.get(&#x27;AI_SESS_ID&#x27;, 0),
+			&#x27;entries&#x27;: entries,
+		}
+		fname = &quot;{}.json&quot;.format(data[&#x27;saved_at&#x27;])
+		fwrite(os.path.join(path, fname), json.dumps(data), True)
+		return data
+	#
+	def get_last_exchange(self):
+		msgs = self.handle.hHM.msgs
+		if len(msgs) &lt; 2:
+			return None
+		last_assistant = None
+		last_user = None
+		for i in range(len(msgs) - 1, -1, -1):
+			msg = msgs[i]
+			if msg.get(&#x27;role&#x27;) == &#x27;assistant&#x27; and last_assistant is None:
+				last_assistant = msg
+			elif msg.get(&#x27;role&#x27;) == &#x27;user&#x27; and last_assistant is not None:
+				last_user = msg
+				break
+		if last_user is None or last_assistant is None:
+			return None
+		return [last_user, last_assistant]
+	#
+	def get_exchange_at(self, num):
+		msgs = self.handle.hHM.msgs
+		if num &lt; 0 or num &gt;= len(msgs):
+			return None
+		start = msgs[num]
+		entries = [start]
+		if start.get(&#x27;role&#x27;) == &#x27;user&#x27;:
+			if num + 1 &lt; len(msgs) and msgs[num + 1].get(&#x27;role&#x27;) == &#x27;assistant&#x27;:
+				entries.append(msgs[num + 1])
+		elif start.get(&#x27;role&#x27;) == &#x27;assistant&#x27;:
+			if num &gt; 0 and msgs[num - 1].get(&#x27;role&#x27;) == &#x27;user&#x27;:
+				entries.insert(0, msgs[num - 1])
+		return entries
+	#
+	def list(self, source=None):
+		result = {}
+		for s in ([&#x27;user&#x27;, &#x27;model&#x27;] if source is None else [source]):
+			for source_path, title in self._list_titles(s):
+				entries = self._list_entries(source_path, title)
+				if entries:
+					result[&quot;{}/{}&quot;.format(source_path, title)] = {
+						&#x27;source&#x27;: source_path,
+						&#x27;title&#x27;: title,
+						&#x27;count&#x27;: len(entries),
+					}
+		return result
+	#
+	def get(self, title, source=None):
+		&quot;&quot;&quot;Retrieve entries for a title. source may be a path like &#x27;model/p_HASH&#x27;.
+		When source is None, search recursively under both &#x27;user&#x27; and &#x27;model&#x27;.&quot;&quot;&quot;
+		if source:
+			return self._list_entries(source, title)
+		combined = []
+		for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+			for source_path, t in self._list_titles(s):
+				if t == title:
+					combined.extend(self._list_entries(source_path, title))
+		return combined
+	#
+	def reinsert(self, title, source=None):
+		if title in self.handle._consumed_tips:
+			return 0
+		entries = self.get(title, source)
+		if not entries:
+			return 0
+		self.handle._consumed_tips.add(title)
+		# Mode-aware filtering for the instruct_* tip: it contains both plan
+		# and build instruction entries. Only reinsert the entries for the
+		# current mode so the model doesn&#x27;t receive conflicting instructions.
+		mode = self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)
+		is_instruct_tip = title.startswith(&#x27;instruct_&#x27;)
+		if is_instruct_tip:
+			other_mode = &#x27;plan&#x27; if mode == &#x27;build&#x27; else &#x27;build&#x27;
+			other_prefix = &#x27;[{} MODE INSTRUCTIONS]&#x27;.format(other_mode.upper())
+			other_tool_prefix = &#x27;[{} MODE TOOL REFERENCE]&#x27;.format(other_mode.upper())
+			other_workflow_prefix = &#x27;[{} MODE WORKFLOW EXAMPLE]&#x27;.format(other_mode.upper())
+		count = 0
+		for data in entries:
+			for msg in data.get(&#x27;entries&#x27;, []):
+				content = msg.get(&#x27;content&#x27;, &#x27;&#x27;)
+				if is_instruct_tip and (
+						content.startswith(other_prefix)
+						or content.startswith(other_tool_prefix)
+						or content.startswith(other_workflow_prefix)):
+					continue
+				# Tips replay as system instructions — the training data and
+				# LLM role validation only know system/user/assistant/tool.
+				# Coerce legacy &#x27;model&#x27; entries so old tips stay valid.
+				role = msg.get(&#x27;role&#x27;, &#x27;user&#x27;)
+				if role == &#x27;model&#x27;:
+					role = &#x27;system&#x27;
+				self.handle.Response(role, {
+					&#x27;content&#x27;: content,
+					&#x27;thinking&#x27;: msg.get(&#x27;thinking&#x27;, None),
+					&#x27;name&#x27;: msg.get(&#x27;name&#x27;, None),
+					&#x27;rowId&#x27;: msg.get(&#x27;rowId&#x27;, self.handle.Options[&#x27;AI_ROW_ID&#x27;]),
+				})
+				self.handle.Options[&#x27;AI_ROW_ID&#x27;] += 1
+				count += 1
+		# After reinserting an instruct tip, run a cleanup pass so any stale
+		# mode instructions already in the context are removed.
+		if is_instruct_tip and hasattr(self.handle, &#x27;_set_mode_instructions&#x27;):
+			try:
+				self.handle._set_mode_instructions(mode)
+			except Exception:
+				pass
+		return count
+	#
+	def delete(self, title, source=None):
+		removed = 0
+		if source:
+			path = self._path(source, title)
+			if os.path.isdir(path):
+				for f in os.listdir(path):
+					os.remove(os.path.join(path, f))
+				os.rmdir(path)
+				removed += 1
+		else:
+			for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+				for source_path, t in self._list_titles(s):
+					if t == title:
+						path = self._path(source_path, title)
+						if os.path.isdir(path):
+							for f in os.listdir(path):
+								os.remove(os.path.join(path, f))
+							os.rmdir(path)
+							removed += 1
+		return removed
+	#
+	def delete_entry(self, title, entry_num, source=None):
+		if source:
+			paths = [self._path(source, title)]
+		else:
+			paths = []
+		for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+			for source_path, t in self._list_titles(s):
+				if t == title:
+					paths.append(self._path(source_path, title))
+		for path in paths:
+			if not os.path.isdir(path):
+				continue
+			files = sorted([f for f in os.listdir(path) if f.endswith(&#x27;.json&#x27;)])
+			if entry_num &lt; 0 or entry_num &gt;= len(files):
+				continue
+			fpath = os.path.join(path, files[entry_num])
+			if os.path.exists(fpath):
+				os.remove(fpath)
+				return True
+		return False
+	#
+	def delete_all(self, source=None):
+		removed = 0
+		for s in ([&#x27;user&#x27;, &#x27;model&#x27;] if source is None else [source]):
+			path = self._path(s)
+			if not os.path.isdir(path):
+				continue
+			for title in os.listdir(path):
+				tpath = os.path.join(path, title)
+				if os.path.isdir(tpath):
+					for f in os.listdir(tpath):
+						os.remove(os.path.join(tpath, f))
+					os.rmdir(tpath)
+					removed += 1
+		return removed
+	#
+	# === Tool result caching ===
+	#
+	def _cache_path(self, toolname, key_hash=None):
+		p = os.path.join(self.base_path, &#x27;_cache&#x27;, toolname)
+		if key_hash:
+			p = os.path.join(p, &quot;{}.json&quot;.format(key_hash))
+		return p
+	#
+	def set_cache(self, toolname, key_hash, result, ttl=None):
+		if ttl is None:
+			ttl = self.handle.Options.get(&#x27;TOOL_CACHE_TTL&#x27;, 86400)
+		path = self._cache_path(toolname, key_hash)
+		os.makedirs(os.path.dirname(path), exist_ok=True)
+		# Get tool file mtime for invalidation on tool update
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		tool_mtime = 0
+		if os.path.exists(tool_file):
+			tool_mtime = int(os.path.getmtime(tool_file))
+		data = {
+			&#x27;result&#x27;: result,
+			&#x27;saved_at&#x27;: int(time.time()),
+			&#x27;ttl&#x27;: ttl,
+			&#x27;toolname&#x27;: toolname,
+			&#x27;key_hash&#x27;: key_hash,
+			&#x27;tool_mtime&#x27;: tool_mtime,
+		}
+		fwrite(path, json.dumps(data), True)
+	#
+	def get_cache(self, toolname, key_hash):
+		path = self._cache_path(toolname, key_hash)
+		if not os.path.exists(path):
+			return None
+		try:
+			with open(path) as fp:
+				data = json.load(fp)
+		except Exception:
+			return None
+		now = int(time.time())
+		saved_at = data.get(&#x27;saved_at&#x27;, 0)
+		ttl = data.get(&#x27;ttl&#x27;, 0)
+		# TTL expiry
+		if ttl &gt; 0 and now - saved_at &gt; ttl:
+			os.remove(path)
+			return None
+		# Tool file mtime change -&gt; cache invalid
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		if os.path.exists(tool_file):
+			current_mtime = int(os.path.getmtime(tool_file))
+			if data.get(&#x27;tool_mtime&#x27;, 0) != current_mtime:
+				os.remove(path)
+				return None
+		return data.get(&#x27;result&#x27;)
+	#
+	def clear_cache(self, toolname=None, key_hash=None):
+		if toolname is None:
+			return self.clear_all_caches()
+		if key_hash:
+			path = self._cache_path(toolname, key_hash)
+			if os.path.exists(path):
+				os.remove(path)
+				return 1
+			return 0
+		path = self._cache_path(toolname)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for f in os.listdir(path):
+			if f.endswith(&#x27;.json&#x27;):
+				os.remove(os.path.join(path, f))
+				count += 1
+		try:
+			os.rmdir(path)
+		except Exception:
+			pass
+		return count
+	#
+	def clear_all_caches(self):
+		path = os.path.join(self.base_path, &#x27;_cache&#x27;)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for toolname in os.listdir(path):
+			tpath = os.path.join(path, toolname)
+			if os.path.isdir(tpath):
+				for f in os.listdir(tpath):
+					if f.endswith(&#x27;.json&#x27;):
+						os.remove(os.path.join(tpath, f))
+						count += 1
+				try:
+					os.rmdir(tpath)
+				except Exception:
+					pass
+		return count</pre></details></div>
+<div class="api-entry" id="func-_list_entries"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _list_entries</h3><p class="doc">Retrieve entries for a title. source may be a path like 'model/p_HASH'.
+		When source is None, search recursively under both 'user' and 'model'.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _list_entries(self, source, title):
+		path = self._path(source, title)
+		if not os.path.isdir(path):
+			return []
+		files = sorted([f for f in os.listdir(path) if f.endswith(&#x27;.json&#x27;)])
+		result = []
+		for f in files:
+			try:
+				with open(os.path.join(path, f)) as fp:
+					result.append(json.load(fp))
+			except: pass
+		return result
+	#
+	def save(self, title, source, entries):
+		path = self._path(source, title)
+		os.makedirs(path, exist_ok=True)
+		data = {
+			&#x27;title&#x27;: title,
+			&#x27;source&#x27;: source,
+			&#x27;saved_at&#x27;: int(time.time()),
+			&#x27;sessionId&#x27;: self.handle.Options.get(&#x27;AI_SESS_ID&#x27;, 0),
+			&#x27;entries&#x27;: entries,
+		}
+		fname = &quot;{}.json&quot;.format(data[&#x27;saved_at&#x27;])
+		fwrite(os.path.join(path, fname), json.dumps(data), True)
+		return data
+	#
+	def get_last_exchange(self):
+		msgs = self.handle.hHM.msgs
+		if len(msgs) &lt; 2:
+			return None
+		last_assistant = None
+		last_user = None
+		for i in range(len(msgs) - 1, -1, -1):
+			msg = msgs[i]
+			if msg.get(&#x27;role&#x27;) == &#x27;assistant&#x27; and last_assistant is None:
+				last_assistant = msg
+			elif msg.get(&#x27;role&#x27;) == &#x27;user&#x27; and last_assistant is not None:
+				last_user = msg
+				break
+		if last_user is None or last_assistant is None:
+			return None
+		return [last_user, last_assistant]
+	#
+	def get_exchange_at(self, num):
+		msgs = self.handle.hHM.msgs
+		if num &lt; 0 or num &gt;= len(msgs):
+			return None
+		start = msgs[num]
+		entries = [start]
+		if start.get(&#x27;role&#x27;) == &#x27;user&#x27;:
+			if num + 1 &lt; len(msgs) and msgs[num + 1].get(&#x27;role&#x27;) == &#x27;assistant&#x27;:
+				entries.append(msgs[num + 1])
+		elif start.get(&#x27;role&#x27;) == &#x27;assistant&#x27;:
+			if num &gt; 0 and msgs[num - 1].get(&#x27;role&#x27;) == &#x27;user&#x27;:
+				entries.insert(0, msgs[num - 1])
+		return entries
+	#
+	def list(self, source=None):
+		result = {}
+		for s in ([&#x27;user&#x27;, &#x27;model&#x27;] if source is None else [source]):
+			for source_path, title in self._list_titles(s):
+				entries = self._list_entries(source_path, title)
+				if entries:
+					result[&quot;{}/{}&quot;.format(source_path, title)] = {
+						&#x27;source&#x27;: source_path,
+						&#x27;title&#x27;: title,
+						&#x27;count&#x27;: len(entries),
+					}
+		return result
+	#
+	def get(self, title, source=None):
+		&quot;&quot;&quot;Retrieve entries for a title. source may be a path like &#x27;model/p_HASH&#x27;.
+		When source is None, search recursively under both &#x27;user&#x27; and &#x27;model&#x27;.&quot;&quot;&quot;
+		if source:
+			return self._list_entries(source, title)
+		combined = []
+		for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+			for source_path, t in self._list_titles(s):
+				if t == title:
+					combined.extend(self._list_entries(source_path, title))
+		return combined
+	#
+	def reinsert(self, title, source=None):
+		if title in self.handle._consumed_tips:
+			return 0
+		entries = self.get(title, source)
+		if not entries:
+			return 0
+		self.handle._consumed_tips.add(title)
+		# Mode-aware filtering for the instruct_* tip: it contains both plan
+		# and build instruction entries. Only reinsert the entries for the
+		# current mode so the model doesn&#x27;t receive conflicting instructions.
+		mode = self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)
+		is_instruct_tip = title.startswith(&#x27;instruct_&#x27;)
+		if is_instruct_tip:
+			other_mode = &#x27;plan&#x27; if mode == &#x27;build&#x27; else &#x27;build&#x27;
+			other_prefix = &#x27;[{} MODE INSTRUCTIONS]&#x27;.format(other_mode.upper())
+			other_tool_prefix = &#x27;[{} MODE TOOL REFERENCE]&#x27;.format(other_mode.upper())
+			other_workflow_prefix = &#x27;[{} MODE WORKFLOW EXAMPLE]&#x27;.format(other_mode.upper())
+		count = 0
+		for data in entries:
+			for msg in data.get(&#x27;entries&#x27;, []):
+				content = msg.get(&#x27;content&#x27;, &#x27;&#x27;)
+				if is_instruct_tip and (
+						content.startswith(other_prefix)
+						or content.startswith(other_tool_prefix)
+						or content.startswith(other_workflow_prefix)):
+					continue
+				# Tips replay as system instructions — the training data and
+				# LLM role validation only know system/user/assistant/tool.
+				# Coerce legacy &#x27;model&#x27; entries so old tips stay valid.
+				role = msg.get(&#x27;role&#x27;, &#x27;user&#x27;)
+				if role == &#x27;model&#x27;:
+					role = &#x27;system&#x27;
+				self.handle.Response(role, {
+					&#x27;content&#x27;: content,
+					&#x27;thinking&#x27;: msg.get(&#x27;thinking&#x27;, None),
+					&#x27;name&#x27;: msg.get(&#x27;name&#x27;, None),
+					&#x27;rowId&#x27;: msg.get(&#x27;rowId&#x27;, self.handle.Options[&#x27;AI_ROW_ID&#x27;]),
+				})
+				self.handle.Options[&#x27;AI_ROW_ID&#x27;] += 1
+				count += 1
+		# After reinserting an instruct tip, run a cleanup pass so any stale
+		# mode instructions already in the context are removed.
+		if is_instruct_tip and hasattr(self.handle, &#x27;_set_mode_instructions&#x27;):
+			try:
+				self.handle._set_mode_instructions(mode)
+			except Exception:
+				pass
+		return count
+	#
+	def delete(self, title, source=None):
+		removed = 0
+		if source:
+			path = self._path(source, title)
+			if os.path.isdir(path):
+				for f in os.listdir(path):
+					os.remove(os.path.join(path, f))
+				os.rmdir(path)
+				removed += 1
+		else:
+			for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+				for source_path, t in self._list_titles(s):
+					if t == title:
+						path = self._path(source_path, title)
+						if os.path.isdir(path):
+							for f in os.listdir(path):
+								os.remove(os.path.join(path, f))
+							os.rmdir(path)
+							removed += 1
+		return removed
+	#
+	def delete_entry(self, title, entry_num, source=None):
+		if source:
+			paths = [self._path(source, title)]
+		else:
+			paths = []
+		for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+			for source_path, t in self._list_titles(s):
+				if t == title:
+					paths.append(self._path(source_path, title))
+		for path in paths:
+			if not os.path.isdir(path):
+				continue
+			files = sorted([f for f in os.listdir(path) if f.endswith(&#x27;.json&#x27;)])
+			if entry_num &lt; 0 or entry_num &gt;= len(files):
+				continue
+			fpath = os.path.join(path, files[entry_num])
+			if os.path.exists(fpath):
+				os.remove(fpath)
+				return True
+		return False
+	#
+	def delete_all(self, source=None):
+		removed = 0
+		for s in ([&#x27;user&#x27;, &#x27;model&#x27;] if source is None else [source]):
+			path = self._path(s)
+			if not os.path.isdir(path):
+				continue
+			for title in os.listdir(path):
+				tpath = os.path.join(path, title)
+				if os.path.isdir(tpath):
+					for f in os.listdir(tpath):
+						os.remove(os.path.join(tpath, f))
+					os.rmdir(tpath)
+					removed += 1
+		return removed
+	#
+	# === Tool result caching ===
+	#
+	def _cache_path(self, toolname, key_hash=None):
+		p = os.path.join(self.base_path, &#x27;_cache&#x27;, toolname)
+		if key_hash:
+			p = os.path.join(p, &quot;{}.json&quot;.format(key_hash))
+		return p
+	#
+	def set_cache(self, toolname, key_hash, result, ttl=None):
+		if ttl is None:
+			ttl = self.handle.Options.get(&#x27;TOOL_CACHE_TTL&#x27;, 86400)
+		path = self._cache_path(toolname, key_hash)
+		os.makedirs(os.path.dirname(path), exist_ok=True)
+		# Get tool file mtime for invalidation on tool update
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		tool_mtime = 0
+		if os.path.exists(tool_file):
+			tool_mtime = int(os.path.getmtime(tool_file))
+		data = {
+			&#x27;result&#x27;: result,
+			&#x27;saved_at&#x27;: int(time.time()),
+			&#x27;ttl&#x27;: ttl,
+			&#x27;toolname&#x27;: toolname,
+			&#x27;key_hash&#x27;: key_hash,
+			&#x27;tool_mtime&#x27;: tool_mtime,
+		}
+		fwrite(path, json.dumps(data), True)
+	#
+	def get_cache(self, toolname, key_hash):
+		path = self._cache_path(toolname, key_hash)
+		if not os.path.exists(path):
+			return None
+		try:
+			with open(path) as fp:
+				data = json.load(fp)
+		except Exception:
+			return None
+		now = int(time.time())
+		saved_at = data.get(&#x27;saved_at&#x27;, 0)
+		ttl = data.get(&#x27;ttl&#x27;, 0)
+		# TTL expiry
+		if ttl &gt; 0 and now - saved_at &gt; ttl:
+			os.remove(path)
+			return None
+		# Tool file mtime change -&gt; cache invalid
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		if os.path.exists(tool_file):
+			current_mtime = int(os.path.getmtime(tool_file))
+			if data.get(&#x27;tool_mtime&#x27;, 0) != current_mtime:
+				os.remove(path)
+				return None
+		return data.get(&#x27;result&#x27;)
+	#
+	def clear_cache(self, toolname=None, key_hash=None):
+		if toolname is None:
+			return self.clear_all_caches()
+		if key_hash:
+			path = self._cache_path(toolname, key_hash)
+			if os.path.exists(path):
+				os.remove(path)
+				return 1
+			return 0
+		path = self._cache_path(toolname)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for f in os.listdir(path):
+			if f.endswith(&#x27;.json&#x27;):
+				os.remove(os.path.join(path, f))
+				count += 1
+		try:
+			os.rmdir(path)
+		except Exception:
+			pass
+		return count
+	#
+	def clear_all_caches(self):
+		path = os.path.join(self.base_path, &#x27;_cache&#x27;)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for toolname in os.listdir(path):
+			tpath = os.path.join(path, toolname)
+			if os.path.isdir(tpath):
+				for f in os.listdir(tpath):
+					if f.endswith(&#x27;.json&#x27;):
+						os.remove(os.path.join(tpath, f))
+						count += 1
+				try:
+					os.rmdir(tpath)
+				except Exception:
+					pass
+		return count</pre></details></div>
+<div class="api-entry" id="func-save"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON save</h3><p class="doc">Retrieve entries for a title. source may be a path like 'model/p_HASH'.
+		When source is None, search recursively under both 'user' and 'model'.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def save(self, title, source, entries):
+		path = self._path(source, title)
+		os.makedirs(path, exist_ok=True)
+		data = {
+			&#x27;title&#x27;: title,
+			&#x27;source&#x27;: source,
+			&#x27;saved_at&#x27;: int(time.time()),
+			&#x27;sessionId&#x27;: self.handle.Options.get(&#x27;AI_SESS_ID&#x27;, 0),
+			&#x27;entries&#x27;: entries,
+		}
+		fname = &quot;{}.json&quot;.format(data[&#x27;saved_at&#x27;])
+		fwrite(os.path.join(path, fname), json.dumps(data), True)
+		return data
+	#
+	def get_last_exchange(self):
+		msgs = self.handle.hHM.msgs
+		if len(msgs) &lt; 2:
+			return None
+		last_assistant = None
+		last_user = None
+		for i in range(len(msgs) - 1, -1, -1):
+			msg = msgs[i]
+			if msg.get(&#x27;role&#x27;) == &#x27;assistant&#x27; and last_assistant is None:
+				last_assistant = msg
+			elif msg.get(&#x27;role&#x27;) == &#x27;user&#x27; and last_assistant is not None:
+				last_user = msg
+				break
+		if last_user is None or last_assistant is None:
+			return None
+		return [last_user, last_assistant]
+	#
+	def get_exchange_at(self, num):
+		msgs = self.handle.hHM.msgs
+		if num &lt; 0 or num &gt;= len(msgs):
+			return None
+		start = msgs[num]
+		entries = [start]
+		if start.get(&#x27;role&#x27;) == &#x27;user&#x27;:
+			if num + 1 &lt; len(msgs) and msgs[num + 1].get(&#x27;role&#x27;) == &#x27;assistant&#x27;:
+				entries.append(msgs[num + 1])
+		elif start.get(&#x27;role&#x27;) == &#x27;assistant&#x27;:
+			if num &gt; 0 and msgs[num - 1].get(&#x27;role&#x27;) == &#x27;user&#x27;:
+				entries.insert(0, msgs[num - 1])
+		return entries
+	#
+	def list(self, source=None):
+		result = {}
+		for s in ([&#x27;user&#x27;, &#x27;model&#x27;] if source is None else [source]):
+			for source_path, title in self._list_titles(s):
+				entries = self._list_entries(source_path, title)
+				if entries:
+					result[&quot;{}/{}&quot;.format(source_path, title)] = {
+						&#x27;source&#x27;: source_path,
+						&#x27;title&#x27;: title,
+						&#x27;count&#x27;: len(entries),
+					}
+		return result
+	#
+	def get(self, title, source=None):
+		&quot;&quot;&quot;Retrieve entries for a title. source may be a path like &#x27;model/p_HASH&#x27;.
+		When source is None, search recursively under both &#x27;user&#x27; and &#x27;model&#x27;.&quot;&quot;&quot;
+		if source:
+			return self._list_entries(source, title)
+		combined = []
+		for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+			for source_path, t in self._list_titles(s):
+				if t == title:
+					combined.extend(self._list_entries(source_path, title))
+		return combined
+	#
+	def reinsert(self, title, source=None):
+		if title in self.handle._consumed_tips:
+			return 0
+		entries = self.get(title, source)
+		if not entries:
+			return 0
+		self.handle._consumed_tips.add(title)
+		# Mode-aware filtering for the instruct_* tip: it contains both plan
+		# and build instruction entries. Only reinsert the entries for the
+		# current mode so the model doesn&#x27;t receive conflicting instructions.
+		mode = self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)
+		is_instruct_tip = title.startswith(&#x27;instruct_&#x27;)
+		if is_instruct_tip:
+			other_mode = &#x27;plan&#x27; if mode == &#x27;build&#x27; else &#x27;build&#x27;
+			other_prefix = &#x27;[{} MODE INSTRUCTIONS]&#x27;.format(other_mode.upper())
+			other_tool_prefix = &#x27;[{} MODE TOOL REFERENCE]&#x27;.format(other_mode.upper())
+			other_workflow_prefix = &#x27;[{} MODE WORKFLOW EXAMPLE]&#x27;.format(other_mode.upper())
+		count = 0
+		for data in entries:
+			for msg in data.get(&#x27;entries&#x27;, []):
+				content = msg.get(&#x27;content&#x27;, &#x27;&#x27;)
+				if is_instruct_tip and (
+						content.startswith(other_prefix)
+						or content.startswith(other_tool_prefix)
+						or content.startswith(other_workflow_prefix)):
+					continue
+				# Tips replay as system instructions — the training data and
+				# LLM role validation only know system/user/assistant/tool.
+				# Coerce legacy &#x27;model&#x27; entries so old tips stay valid.
+				role = msg.get(&#x27;role&#x27;, &#x27;user&#x27;)
+				if role == &#x27;model&#x27;:
+					role = &#x27;system&#x27;
+				self.handle.Response(role, {
+					&#x27;content&#x27;: content,
+					&#x27;thinking&#x27;: msg.get(&#x27;thinking&#x27;, None),
+					&#x27;name&#x27;: msg.get(&#x27;name&#x27;, None),
+					&#x27;rowId&#x27;: msg.get(&#x27;rowId&#x27;, self.handle.Options[&#x27;AI_ROW_ID&#x27;]),
+				})
+				self.handle.Options[&#x27;AI_ROW_ID&#x27;] += 1
+				count += 1
+		# After reinserting an instruct tip, run a cleanup pass so any stale
+		# mode instructions already in the context are removed.
+		if is_instruct_tip and hasattr(self.handle, &#x27;_set_mode_instructions&#x27;):
+			try:
+				self.handle._set_mode_instructions(mode)
+			except Exception:
+				pass
+		return count
+	#
+	def delete(self, title, source=None):
+		removed = 0
+		if source:
+			path = self._path(source, title)
+			if os.path.isdir(path):
+				for f in os.listdir(path):
+					os.remove(os.path.join(path, f))
+				os.rmdir(path)
+				removed += 1
+		else:
+			for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+				for source_path, t in self._list_titles(s):
+					if t == title:
+						path = self._path(source_path, title)
+						if os.path.isdir(path):
+							for f in os.listdir(path):
+								os.remove(os.path.join(path, f))
+							os.rmdir(path)
+							removed += 1
+		return removed
+	#
+	def delete_entry(self, title, entry_num, source=None):
+		if source:
+			paths = [self._path(source, title)]
+		else:
+			paths = []
+		for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+			for source_path, t in self._list_titles(s):
+				if t == title:
+					paths.append(self._path(source_path, title))
+		for path in paths:
+			if not os.path.isdir(path):
+				continue
+			files = sorted([f for f in os.listdir(path) if f.endswith(&#x27;.json&#x27;)])
+			if entry_num &lt; 0 or entry_num &gt;= len(files):
+				continue
+			fpath = os.path.join(path, files[entry_num])
+			if os.path.exists(fpath):
+				os.remove(fpath)
+				return True
+		return False
+	#
+	def delete_all(self, source=None):
+		removed = 0
+		for s in ([&#x27;user&#x27;, &#x27;model&#x27;] if source is None else [source]):
+			path = self._path(s)
+			if not os.path.isdir(path):
+				continue
+			for title in os.listdir(path):
+				tpath = os.path.join(path, title)
+				if os.path.isdir(tpath):
+					for f in os.listdir(tpath):
+						os.remove(os.path.join(tpath, f))
+					os.rmdir(tpath)
+					removed += 1
+		return removed
+	#
+	# === Tool result caching ===
+	#
+	def _cache_path(self, toolname, key_hash=None):
+		p = os.path.join(self.base_path, &#x27;_cache&#x27;, toolname)
+		if key_hash:
+			p = os.path.join(p, &quot;{}.json&quot;.format(key_hash))
+		return p
+	#
+	def set_cache(self, toolname, key_hash, result, ttl=None):
+		if ttl is None:
+			ttl = self.handle.Options.get(&#x27;TOOL_CACHE_TTL&#x27;, 86400)
+		path = self._cache_path(toolname, key_hash)
+		os.makedirs(os.path.dirname(path), exist_ok=True)
+		# Get tool file mtime for invalidation on tool update
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		tool_mtime = 0
+		if os.path.exists(tool_file):
+			tool_mtime = int(os.path.getmtime(tool_file))
+		data = {
+			&#x27;result&#x27;: result,
+			&#x27;saved_at&#x27;: int(time.time()),
+			&#x27;ttl&#x27;: ttl,
+			&#x27;toolname&#x27;: toolname,
+			&#x27;key_hash&#x27;: key_hash,
+			&#x27;tool_mtime&#x27;: tool_mtime,
+		}
+		fwrite(path, json.dumps(data), True)
+	#
+	def get_cache(self, toolname, key_hash):
+		path = self._cache_path(toolname, key_hash)
+		if not os.path.exists(path):
+			return None
+		try:
+			with open(path) as fp:
+				data = json.load(fp)
+		except Exception:
+			return None
+		now = int(time.time())
+		saved_at = data.get(&#x27;saved_at&#x27;, 0)
+		ttl = data.get(&#x27;ttl&#x27;, 0)
+		# TTL expiry
+		if ttl &gt; 0 and now - saved_at &gt; ttl:
+			os.remove(path)
+			return None
+		# Tool file mtime change -&gt; cache invalid
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		if os.path.exists(tool_file):
+			current_mtime = int(os.path.getmtime(tool_file))
+			if data.get(&#x27;tool_mtime&#x27;, 0) != current_mtime:
+				os.remove(path)
+				return None
+		return data.get(&#x27;result&#x27;)
+	#
+	def clear_cache(self, toolname=None, key_hash=None):
+		if toolname is None:
+			return self.clear_all_caches()
+		if key_hash:
+			path = self._cache_path(toolname, key_hash)
+			if os.path.exists(path):
+				os.remove(path)
+				return 1
+			return 0
+		path = self._cache_path(toolname)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for f in os.listdir(path):
+			if f.endswith(&#x27;.json&#x27;):
+				os.remove(os.path.join(path, f))
+				count += 1
+		try:
+			os.rmdir(path)
+		except Exception:
+			pass
+		return count
+	#
+	def clear_all_caches(self):
+		path = os.path.join(self.base_path, &#x27;_cache&#x27;)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for toolname in os.listdir(path):
+			tpath = os.path.join(path, toolname)
+			if os.path.isdir(tpath):
+				for f in os.listdir(tpath):
+					if f.endswith(&#x27;.json&#x27;):
+						os.remove(os.path.join(tpath, f))
+						count += 1
+				try:
+					os.rmdir(tpath)
+				except Exception:
+					pass
+		return count</pre></details></div>
+<div class="api-entry" id="func-get_last_exchange"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON get_last_exchange</h3><p class="doc">Retrieve entries for a title. source may be a path like 'model/p_HASH'.
+		When source is None, search recursively under both 'user' and 'model'.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def get_last_exchange(self):
+		msgs = self.handle.hHM.msgs
+		if len(msgs) &lt; 2:
+			return None
+		last_assistant = None
+		last_user = None
+		for i in range(len(msgs) - 1, -1, -1):
+			msg = msgs[i]
+			if msg.get(&#x27;role&#x27;) == &#x27;assistant&#x27; and last_assistant is None:
+				last_assistant = msg
+			elif msg.get(&#x27;role&#x27;) == &#x27;user&#x27; and last_assistant is not None:
+				last_user = msg
+				break
+		if last_user is None or last_assistant is None:
+			return None
+		return [last_user, last_assistant]
+	#
+	def get_exchange_at(self, num):
+		msgs = self.handle.hHM.msgs
+		if num &lt; 0 or num &gt;= len(msgs):
+			return None
+		start = msgs[num]
+		entries = [start]
+		if start.get(&#x27;role&#x27;) == &#x27;user&#x27;:
+			if num + 1 &lt; len(msgs) and msgs[num + 1].get(&#x27;role&#x27;) == &#x27;assistant&#x27;:
+				entries.append(msgs[num + 1])
+		elif start.get(&#x27;role&#x27;) == &#x27;assistant&#x27;:
+			if num &gt; 0 and msgs[num - 1].get(&#x27;role&#x27;) == &#x27;user&#x27;:
+				entries.insert(0, msgs[num - 1])
+		return entries
+	#
+	def list(self, source=None):
+		result = {}
+		for s in ([&#x27;user&#x27;, &#x27;model&#x27;] if source is None else [source]):
+			for source_path, title in self._list_titles(s):
+				entries = self._list_entries(source_path, title)
+				if entries:
+					result[&quot;{}/{}&quot;.format(source_path, title)] = {
+						&#x27;source&#x27;: source_path,
+						&#x27;title&#x27;: title,
+						&#x27;count&#x27;: len(entries),
+					}
+		return result
+	#
+	def get(self, title, source=None):
+		&quot;&quot;&quot;Retrieve entries for a title. source may be a path like &#x27;model/p_HASH&#x27;.
+		When source is None, search recursively under both &#x27;user&#x27; and &#x27;model&#x27;.&quot;&quot;&quot;
+		if source:
+			return self._list_entries(source, title)
+		combined = []
+		for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+			for source_path, t in self._list_titles(s):
+				if t == title:
+					combined.extend(self._list_entries(source_path, title))
+		return combined
+	#
+	def reinsert(self, title, source=None):
+		if title in self.handle._consumed_tips:
+			return 0
+		entries = self.get(title, source)
+		if not entries:
+			return 0
+		self.handle._consumed_tips.add(title)
+		# Mode-aware filtering for the instruct_* tip: it contains both plan
+		# and build instruction entries. Only reinsert the entries for the
+		# current mode so the model doesn&#x27;t receive conflicting instructions.
+		mode = self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)
+		is_instruct_tip = title.startswith(&#x27;instruct_&#x27;)
+		if is_instruct_tip:
+			other_mode = &#x27;plan&#x27; if mode == &#x27;build&#x27; else &#x27;build&#x27;
+			other_prefix = &#x27;[{} MODE INSTRUCTIONS]&#x27;.format(other_mode.upper())
+			other_tool_prefix = &#x27;[{} MODE TOOL REFERENCE]&#x27;.format(other_mode.upper())
+			other_workflow_prefix = &#x27;[{} MODE WORKFLOW EXAMPLE]&#x27;.format(other_mode.upper())
+		count = 0
+		for data in entries:
+			for msg in data.get(&#x27;entries&#x27;, []):
+				content = msg.get(&#x27;content&#x27;, &#x27;&#x27;)
+				if is_instruct_tip and (
+						content.startswith(other_prefix)
+						or content.startswith(other_tool_prefix)
+						or content.startswith(other_workflow_prefix)):
+					continue
+				# Tips replay as system instructions — the training data and
+				# LLM role validation only know system/user/assistant/tool.
+				# Coerce legacy &#x27;model&#x27; entries so old tips stay valid.
+				role = msg.get(&#x27;role&#x27;, &#x27;user&#x27;)
+				if role == &#x27;model&#x27;:
+					role = &#x27;system&#x27;
+				self.handle.Response(role, {
+					&#x27;content&#x27;: content,
+					&#x27;thinking&#x27;: msg.get(&#x27;thinking&#x27;, None),
+					&#x27;name&#x27;: msg.get(&#x27;name&#x27;, None),
+					&#x27;rowId&#x27;: msg.get(&#x27;rowId&#x27;, self.handle.Options[&#x27;AI_ROW_ID&#x27;]),
+				})
+				self.handle.Options[&#x27;AI_ROW_ID&#x27;] += 1
+				count += 1
+		# After reinserting an instruct tip, run a cleanup pass so any stale
+		# mode instructions already in the context are removed.
+		if is_instruct_tip and hasattr(self.handle, &#x27;_set_mode_instructions&#x27;):
+			try:
+				self.handle._set_mode_instructions(mode)
+			except Exception:
+				pass
+		return count
+	#
+	def delete(self, title, source=None):
+		removed = 0
+		if source:
+			path = self._path(source, title)
+			if os.path.isdir(path):
+				for f in os.listdir(path):
+					os.remove(os.path.join(path, f))
+				os.rmdir(path)
+				removed += 1
+		else:
+			for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+				for source_path, t in self._list_titles(s):
+					if t == title:
+						path = self._path(source_path, title)
+						if os.path.isdir(path):
+							for f in os.listdir(path):
+								os.remove(os.path.join(path, f))
+							os.rmdir(path)
+							removed += 1
+		return removed
+	#
+	def delete_entry(self, title, entry_num, source=None):
+		if source:
+			paths = [self._path(source, title)]
+		else:
+			paths = []
+		for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+			for source_path, t in self._list_titles(s):
+				if t == title:
+					paths.append(self._path(source_path, title))
+		for path in paths:
+			if not os.path.isdir(path):
+				continue
+			files = sorted([f for f in os.listdir(path) if f.endswith(&#x27;.json&#x27;)])
+			if entry_num &lt; 0 or entry_num &gt;= len(files):
+				continue
+			fpath = os.path.join(path, files[entry_num])
+			if os.path.exists(fpath):
+				os.remove(fpath)
+				return True
+		return False
+	#
+	def delete_all(self, source=None):
+		removed = 0
+		for s in ([&#x27;user&#x27;, &#x27;model&#x27;] if source is None else [source]):
+			path = self._path(s)
+			if not os.path.isdir(path):
+				continue
+			for title in os.listdir(path):
+				tpath = os.path.join(path, title)
+				if os.path.isdir(tpath):
+					for f in os.listdir(tpath):
+						os.remove(os.path.join(tpath, f))
+					os.rmdir(tpath)
+					removed += 1
+		return removed
+	#
+	# === Tool result caching ===
+	#
+	def _cache_path(self, toolname, key_hash=None):
+		p = os.path.join(self.base_path, &#x27;_cache&#x27;, toolname)
+		if key_hash:
+			p = os.path.join(p, &quot;{}.json&quot;.format(key_hash))
+		return p
+	#
+	def set_cache(self, toolname, key_hash, result, ttl=None):
+		if ttl is None:
+			ttl = self.handle.Options.get(&#x27;TOOL_CACHE_TTL&#x27;, 86400)
+		path = self._cache_path(toolname, key_hash)
+		os.makedirs(os.path.dirname(path), exist_ok=True)
+		# Get tool file mtime for invalidation on tool update
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		tool_mtime = 0
+		if os.path.exists(tool_file):
+			tool_mtime = int(os.path.getmtime(tool_file))
+		data = {
+			&#x27;result&#x27;: result,
+			&#x27;saved_at&#x27;: int(time.time()),
+			&#x27;ttl&#x27;: ttl,
+			&#x27;toolname&#x27;: toolname,
+			&#x27;key_hash&#x27;: key_hash,
+			&#x27;tool_mtime&#x27;: tool_mtime,
+		}
+		fwrite(path, json.dumps(data), True)
+	#
+	def get_cache(self, toolname, key_hash):
+		path = self._cache_path(toolname, key_hash)
+		if not os.path.exists(path):
+			return None
+		try:
+			with open(path) as fp:
+				data = json.load(fp)
+		except Exception:
+			return None
+		now = int(time.time())
+		saved_at = data.get(&#x27;saved_at&#x27;, 0)
+		ttl = data.get(&#x27;ttl&#x27;, 0)
+		# TTL expiry
+		if ttl &gt; 0 and now - saved_at &gt; ttl:
+			os.remove(path)
+			return None
+		# Tool file mtime change -&gt; cache invalid
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		if os.path.exists(tool_file):
+			current_mtime = int(os.path.getmtime(tool_file))
+			if data.get(&#x27;tool_mtime&#x27;, 0) != current_mtime:
+				os.remove(path)
+				return None
+		return data.get(&#x27;result&#x27;)
+	#
+	def clear_cache(self, toolname=None, key_hash=None):
+		if toolname is None:
+			return self.clear_all_caches()
+		if key_hash:
+			path = self._cache_path(toolname, key_hash)
+			if os.path.exists(path):
+				os.remove(path)
+				return 1
+			return 0
+		path = self._cache_path(toolname)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for f in os.listdir(path):
+			if f.endswith(&#x27;.json&#x27;):
+				os.remove(os.path.join(path, f))
+				count += 1
+		try:
+			os.rmdir(path)
+		except Exception:
+			pass
+		return count
+	#
+	def clear_all_caches(self):
+		path = os.path.join(self.base_path, &#x27;_cache&#x27;)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for toolname in os.listdir(path):
+			tpath = os.path.join(path, toolname)
+			if os.path.isdir(tpath):
+				for f in os.listdir(tpath):
+					if f.endswith(&#x27;.json&#x27;):
+						os.remove(os.path.join(tpath, f))
+						count += 1
+				try:
+					os.rmdir(tpath)
+				except Exception:
+					pass
+		return count</pre></details></div>
+<div class="api-entry" id="func-get_exchange_at"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON get_exchange_at</h3><p class="doc">Retrieve entries for a title. source may be a path like 'model/p_HASH'.
+		When source is None, search recursively under both 'user' and 'model'.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def get_exchange_at(self, num):
+		msgs = self.handle.hHM.msgs
+		if num &lt; 0 or num &gt;= len(msgs):
+			return None
+		start = msgs[num]
+		entries = [start]
+		if start.get(&#x27;role&#x27;) == &#x27;user&#x27;:
+			if num + 1 &lt; len(msgs) and msgs[num + 1].get(&#x27;role&#x27;) == &#x27;assistant&#x27;:
+				entries.append(msgs[num + 1])
+		elif start.get(&#x27;role&#x27;) == &#x27;assistant&#x27;:
+			if num &gt; 0 and msgs[num - 1].get(&#x27;role&#x27;) == &#x27;user&#x27;:
+				entries.insert(0, msgs[num - 1])
+		return entries
+	#
+	def list(self, source=None):
+		result = {}
+		for s in ([&#x27;user&#x27;, &#x27;model&#x27;] if source is None else [source]):
+			for source_path, title in self._list_titles(s):
+				entries = self._list_entries(source_path, title)
+				if entries:
+					result[&quot;{}/{}&quot;.format(source_path, title)] = {
+						&#x27;source&#x27;: source_path,
+						&#x27;title&#x27;: title,
+						&#x27;count&#x27;: len(entries),
+					}
+		return result
+	#
+	def get(self, title, source=None):
+		&quot;&quot;&quot;Retrieve entries for a title. source may be a path like &#x27;model/p_HASH&#x27;.
+		When source is None, search recursively under both &#x27;user&#x27; and &#x27;model&#x27;.&quot;&quot;&quot;
+		if source:
+			return self._list_entries(source, title)
+		combined = []
+		for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+			for source_path, t in self._list_titles(s):
+				if t == title:
+					combined.extend(self._list_entries(source_path, title))
+		return combined
+	#
+	def reinsert(self, title, source=None):
+		if title in self.handle._consumed_tips:
+			return 0
+		entries = self.get(title, source)
+		if not entries:
+			return 0
+		self.handle._consumed_tips.add(title)
+		# Mode-aware filtering for the instruct_* tip: it contains both plan
+		# and build instruction entries. Only reinsert the entries for the
+		# current mode so the model doesn&#x27;t receive conflicting instructions.
+		mode = self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)
+		is_instruct_tip = title.startswith(&#x27;instruct_&#x27;)
+		if is_instruct_tip:
+			other_mode = &#x27;plan&#x27; if mode == &#x27;build&#x27; else &#x27;build&#x27;
+			other_prefix = &#x27;[{} MODE INSTRUCTIONS]&#x27;.format(other_mode.upper())
+			other_tool_prefix = &#x27;[{} MODE TOOL REFERENCE]&#x27;.format(other_mode.upper())
+			other_workflow_prefix = &#x27;[{} MODE WORKFLOW EXAMPLE]&#x27;.format(other_mode.upper())
+		count = 0
+		for data in entries:
+			for msg in data.get(&#x27;entries&#x27;, []):
+				content = msg.get(&#x27;content&#x27;, &#x27;&#x27;)
+				if is_instruct_tip and (
+						content.startswith(other_prefix)
+						or content.startswith(other_tool_prefix)
+						or content.startswith(other_workflow_prefix)):
+					continue
+				# Tips replay as system instructions — the training data and
+				# LLM role validation only know system/user/assistant/tool.
+				# Coerce legacy &#x27;model&#x27; entries so old tips stay valid.
+				role = msg.get(&#x27;role&#x27;, &#x27;user&#x27;)
+				if role == &#x27;model&#x27;:
+					role = &#x27;system&#x27;
+				self.handle.Response(role, {
+					&#x27;content&#x27;: content,
+					&#x27;thinking&#x27;: msg.get(&#x27;thinking&#x27;, None),
+					&#x27;name&#x27;: msg.get(&#x27;name&#x27;, None),
+					&#x27;rowId&#x27;: msg.get(&#x27;rowId&#x27;, self.handle.Options[&#x27;AI_ROW_ID&#x27;]),
+				})
+				self.handle.Options[&#x27;AI_ROW_ID&#x27;] += 1
+				count += 1
+		# After reinserting an instruct tip, run a cleanup pass so any stale
+		# mode instructions already in the context are removed.
+		if is_instruct_tip and hasattr(self.handle, &#x27;_set_mode_instructions&#x27;):
+			try:
+				self.handle._set_mode_instructions(mode)
+			except Exception:
+				pass
+		return count
+	#
+	def delete(self, title, source=None):
+		removed = 0
+		if source:
+			path = self._path(source, title)
+			if os.path.isdir(path):
+				for f in os.listdir(path):
+					os.remove(os.path.join(path, f))
+				os.rmdir(path)
+				removed += 1
+		else:
+			for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+				for source_path, t in self._list_titles(s):
+					if t == title:
+						path = self._path(source_path, title)
+						if os.path.isdir(path):
+							for f in os.listdir(path):
+								os.remove(os.path.join(path, f))
+							os.rmdir(path)
+							removed += 1
+		return removed
+	#
+	def delete_entry(self, title, entry_num, source=None):
+		if source:
+			paths = [self._path(source, title)]
+		else:
+			paths = []
+		for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+			for source_path, t in self._list_titles(s):
+				if t == title:
+					paths.append(self._path(source_path, title))
+		for path in paths:
+			if not os.path.isdir(path):
+				continue
+			files = sorted([f for f in os.listdir(path) if f.endswith(&#x27;.json&#x27;)])
+			if entry_num &lt; 0 or entry_num &gt;= len(files):
+				continue
+			fpath = os.path.join(path, files[entry_num])
+			if os.path.exists(fpath):
+				os.remove(fpath)
+				return True
+		return False
+	#
+	def delete_all(self, source=None):
+		removed = 0
+		for s in ([&#x27;user&#x27;, &#x27;model&#x27;] if source is None else [source]):
+			path = self._path(s)
+			if not os.path.isdir(path):
+				continue
+			for title in os.listdir(path):
+				tpath = os.path.join(path, title)
+				if os.path.isdir(tpath):
+					for f in os.listdir(tpath):
+						os.remove(os.path.join(tpath, f))
+					os.rmdir(tpath)
+					removed += 1
+		return removed
+	#
+	# === Tool result caching ===
+	#
+	def _cache_path(self, toolname, key_hash=None):
+		p = os.path.join(self.base_path, &#x27;_cache&#x27;, toolname)
+		if key_hash:
+			p = os.path.join(p, &quot;{}.json&quot;.format(key_hash))
+		return p
+	#
+	def set_cache(self, toolname, key_hash, result, ttl=None):
+		if ttl is None:
+			ttl = self.handle.Options.get(&#x27;TOOL_CACHE_TTL&#x27;, 86400)
+		path = self._cache_path(toolname, key_hash)
+		os.makedirs(os.path.dirname(path), exist_ok=True)
+		# Get tool file mtime for invalidation on tool update
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		tool_mtime = 0
+		if os.path.exists(tool_file):
+			tool_mtime = int(os.path.getmtime(tool_file))
+		data = {
+			&#x27;result&#x27;: result,
+			&#x27;saved_at&#x27;: int(time.time()),
+			&#x27;ttl&#x27;: ttl,
+			&#x27;toolname&#x27;: toolname,
+			&#x27;key_hash&#x27;: key_hash,
+			&#x27;tool_mtime&#x27;: tool_mtime,
+		}
+		fwrite(path, json.dumps(data), True)
+	#
+	def get_cache(self, toolname, key_hash):
+		path = self._cache_path(toolname, key_hash)
+		if not os.path.exists(path):
+			return None
+		try:
+			with open(path) as fp:
+				data = json.load(fp)
+		except Exception:
+			return None
+		now = int(time.time())
+		saved_at = data.get(&#x27;saved_at&#x27;, 0)
+		ttl = data.get(&#x27;ttl&#x27;, 0)
+		# TTL expiry
+		if ttl &gt; 0 and now - saved_at &gt; ttl:
+			os.remove(path)
+			return None
+		# Tool file mtime change -&gt; cache invalid
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		if os.path.exists(tool_file):
+			current_mtime = int(os.path.getmtime(tool_file))
+			if data.get(&#x27;tool_mtime&#x27;, 0) != current_mtime:
+				os.remove(path)
+				return None
+		return data.get(&#x27;result&#x27;)
+	#
+	def clear_cache(self, toolname=None, key_hash=None):
+		if toolname is None:
+			return self.clear_all_caches()
+		if key_hash:
+			path = self._cache_path(toolname, key_hash)
+			if os.path.exists(path):
+				os.remove(path)
+				return 1
+			return 0
+		path = self._cache_path(toolname)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for f in os.listdir(path):
+			if f.endswith(&#x27;.json&#x27;):
+				os.remove(os.path.join(path, f))
+				count += 1
+		try:
+			os.rmdir(path)
+		except Exception:
+			pass
+		return count
+	#
+	def clear_all_caches(self):
+		path = os.path.join(self.base_path, &#x27;_cache&#x27;)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for toolname in os.listdir(path):
+			tpath = os.path.join(path, toolname)
+			if os.path.isdir(tpath):
+				for f in os.listdir(tpath):
+					if f.endswith(&#x27;.json&#x27;):
+						os.remove(os.path.join(tpath, f))
+						count += 1
+				try:
+					os.rmdir(tpath)
+				except Exception:
+					pass
+		return count</pre></details></div>
+<div class="api-entry" id="func-list"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON list</h3><p class="doc">Retrieve entries for a title. source may be a path like 'model/p_HASH'.
+		When source is None, search recursively under both 'user' and 'model'.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def list(self, source=None):
+		result = {}
+		for s in ([&#x27;user&#x27;, &#x27;model&#x27;] if source is None else [source]):
+			for source_path, title in self._list_titles(s):
+				entries = self._list_entries(source_path, title)
+				if entries:
+					result[&quot;{}/{}&quot;.format(source_path, title)] = {
+						&#x27;source&#x27;: source_path,
+						&#x27;title&#x27;: title,
+						&#x27;count&#x27;: len(entries),
+					}
+		return result
+	#
+	def get(self, title, source=None):
+		&quot;&quot;&quot;Retrieve entries for a title. source may be a path like &#x27;model/p_HASH&#x27;.
+		When source is None, search recursively under both &#x27;user&#x27; and &#x27;model&#x27;.&quot;&quot;&quot;
+		if source:
+			return self._list_entries(source, title)
+		combined = []
+		for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+			for source_path, t in self._list_titles(s):
+				if t == title:
+					combined.extend(self._list_entries(source_path, title))
+		return combined
+	#
+	def reinsert(self, title, source=None):
+		if title in self.handle._consumed_tips:
+			return 0
+		entries = self.get(title, source)
+		if not entries:
+			return 0
+		self.handle._consumed_tips.add(title)
+		# Mode-aware filtering for the instruct_* tip: it contains both plan
+		# and build instruction entries. Only reinsert the entries for the
+		# current mode so the model doesn&#x27;t receive conflicting instructions.
+		mode = self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)
+		is_instruct_tip = title.startswith(&#x27;instruct_&#x27;)
+		if is_instruct_tip:
+			other_mode = &#x27;plan&#x27; if mode == &#x27;build&#x27; else &#x27;build&#x27;
+			other_prefix = &#x27;[{} MODE INSTRUCTIONS]&#x27;.format(other_mode.upper())
+			other_tool_prefix = &#x27;[{} MODE TOOL REFERENCE]&#x27;.format(other_mode.upper())
+			other_workflow_prefix = &#x27;[{} MODE WORKFLOW EXAMPLE]&#x27;.format(other_mode.upper())
+		count = 0
+		for data in entries:
+			for msg in data.get(&#x27;entries&#x27;, []):
+				content = msg.get(&#x27;content&#x27;, &#x27;&#x27;)
+				if is_instruct_tip and (
+						content.startswith(other_prefix)
+						or content.startswith(other_tool_prefix)
+						or content.startswith(other_workflow_prefix)):
+					continue
+				# Tips replay as system instructions — the training data and
+				# LLM role validation only know system/user/assistant/tool.
+				# Coerce legacy &#x27;model&#x27; entries so old tips stay valid.
+				role = msg.get(&#x27;role&#x27;, &#x27;user&#x27;)
+				if role == &#x27;model&#x27;:
+					role = &#x27;system&#x27;
+				self.handle.Response(role, {
+					&#x27;content&#x27;: content,
+					&#x27;thinking&#x27;: msg.get(&#x27;thinking&#x27;, None),
+					&#x27;name&#x27;: msg.get(&#x27;name&#x27;, None),
+					&#x27;rowId&#x27;: msg.get(&#x27;rowId&#x27;, self.handle.Options[&#x27;AI_ROW_ID&#x27;]),
+				})
+				self.handle.Options[&#x27;AI_ROW_ID&#x27;] += 1
+				count += 1
+		# After reinserting an instruct tip, run a cleanup pass so any stale
+		# mode instructions already in the context are removed.
+		if is_instruct_tip and hasattr(self.handle, &#x27;_set_mode_instructions&#x27;):
+			try:
+				self.handle._set_mode_instructions(mode)
+			except Exception:
+				pass
+		return count
+	#
+	def delete(self, title, source=None):
+		removed = 0
+		if source:
+			path = self._path(source, title)
+			if os.path.isdir(path):
+				for f in os.listdir(path):
+					os.remove(os.path.join(path, f))
+				os.rmdir(path)
+				removed += 1
+		else:
+			for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+				for source_path, t in self._list_titles(s):
+					if t == title:
+						path = self._path(source_path, title)
+						if os.path.isdir(path):
+							for f in os.listdir(path):
+								os.remove(os.path.join(path, f))
+							os.rmdir(path)
+							removed += 1
+		return removed
+	#
+	def delete_entry(self, title, entry_num, source=None):
+		if source:
+			paths = [self._path(source, title)]
+		else:
+			paths = []
+		for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+			for source_path, t in self._list_titles(s):
+				if t == title:
+					paths.append(self._path(source_path, title))
+		for path in paths:
+			if not os.path.isdir(path):
+				continue
+			files = sorted([f for f in os.listdir(path) if f.endswith(&#x27;.json&#x27;)])
+			if entry_num &lt; 0 or entry_num &gt;= len(files):
+				continue
+			fpath = os.path.join(path, files[entry_num])
+			if os.path.exists(fpath):
+				os.remove(fpath)
+				return True
+		return False
+	#
+	def delete_all(self, source=None):
+		removed = 0
+		for s in ([&#x27;user&#x27;, &#x27;model&#x27;] if source is None else [source]):
+			path = self._path(s)
+			if not os.path.isdir(path):
+				continue
+			for title in os.listdir(path):
+				tpath = os.path.join(path, title)
+				if os.path.isdir(tpath):
+					for f in os.listdir(tpath):
+						os.remove(os.path.join(tpath, f))
+					os.rmdir(tpath)
+					removed += 1
+		return removed
+	#
+	# === Tool result caching ===
+	#
+	def _cache_path(self, toolname, key_hash=None):
+		p = os.path.join(self.base_path, &#x27;_cache&#x27;, toolname)
+		if key_hash:
+			p = os.path.join(p, &quot;{}.json&quot;.format(key_hash))
+		return p
+	#
+	def set_cache(self, toolname, key_hash, result, ttl=None):
+		if ttl is None:
+			ttl = self.handle.Options.get(&#x27;TOOL_CACHE_TTL&#x27;, 86400)
+		path = self._cache_path(toolname, key_hash)
+		os.makedirs(os.path.dirname(path), exist_ok=True)
+		# Get tool file mtime for invalidation on tool update
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		tool_mtime = 0
+		if os.path.exists(tool_file):
+			tool_mtime = int(os.path.getmtime(tool_file))
+		data = {
+			&#x27;result&#x27;: result,
+			&#x27;saved_at&#x27;: int(time.time()),
+			&#x27;ttl&#x27;: ttl,
+			&#x27;toolname&#x27;: toolname,
+			&#x27;key_hash&#x27;: key_hash,
+			&#x27;tool_mtime&#x27;: tool_mtime,
+		}
+		fwrite(path, json.dumps(data), True)
+	#
+	def get_cache(self, toolname, key_hash):
+		path = self._cache_path(toolname, key_hash)
+		if not os.path.exists(path):
+			return None
+		try:
+			with open(path) as fp:
+				data = json.load(fp)
+		except Exception:
+			return None
+		now = int(time.time())
+		saved_at = data.get(&#x27;saved_at&#x27;, 0)
+		ttl = data.get(&#x27;ttl&#x27;, 0)
+		# TTL expiry
+		if ttl &gt; 0 and now - saved_at &gt; ttl:
+			os.remove(path)
+			return None
+		# Tool file mtime change -&gt; cache invalid
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		if os.path.exists(tool_file):
+			current_mtime = int(os.path.getmtime(tool_file))
+			if data.get(&#x27;tool_mtime&#x27;, 0) != current_mtime:
+				os.remove(path)
+				return None
+		return data.get(&#x27;result&#x27;)
+	#
+	def clear_cache(self, toolname=None, key_hash=None):
+		if toolname is None:
+			return self.clear_all_caches()
+		if key_hash:
+			path = self._cache_path(toolname, key_hash)
+			if os.path.exists(path):
+				os.remove(path)
+				return 1
+			return 0
+		path = self._cache_path(toolname)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for f in os.listdir(path):
+			if f.endswith(&#x27;.json&#x27;):
+				os.remove(os.path.join(path, f))
+				count += 1
+		try:
+			os.rmdir(path)
+		except Exception:
+			pass
+		return count
+	#
+	def clear_all_caches(self):
+		path = os.path.join(self.base_path, &#x27;_cache&#x27;)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for toolname in os.listdir(path):
+			tpath = os.path.join(path, toolname)
+			if os.path.isdir(tpath):
+				for f in os.listdir(tpath):
+					if f.endswith(&#x27;.json&#x27;):
+						os.remove(os.path.join(tpath, f))
+						count += 1
+				try:
+					os.rmdir(tpath)
+				except Exception:
+					pass
+		return count</pre></details></div>
+<div class="api-entry" id="func-get"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON get</h3><p class="doc">Retrieve entries for a title. source may be a path like 'model/p_HASH'.
+		When source is None, search recursively under both 'user' and 'model'.</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def get(self, title, source=None):
+		&quot;&quot;&quot;Retrieve entries for a title. source may be a path like &#x27;model/p_HASH&#x27;.
+		When source is None, search recursively under both &#x27;user&#x27; and &#x27;model&#x27;.&quot;&quot;&quot;
+		if source:
+			return self._list_entries(source, title)
+		combined = []
+		for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+			for source_path, t in self._list_titles(s):
+				if t == title:
+					combined.extend(self._list_entries(source_path, title))
+		return combined
+	#
+	def reinsert(self, title, source=None):
+		if title in self.handle._consumed_tips:
+			return 0
+		entries = self.get(title, source)
+		if not entries:
+			return 0
+		self.handle._consumed_tips.add(title)
+		# Mode-aware filtering for the instruct_* tip: it contains both plan
+		# and build instruction entries. Only reinsert the entries for the
+		# current mode so the model doesn&#x27;t receive conflicting instructions.
+		mode = self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)
+		is_instruct_tip = title.startswith(&#x27;instruct_&#x27;)
+		if is_instruct_tip:
+			other_mode = &#x27;plan&#x27; if mode == &#x27;build&#x27; else &#x27;build&#x27;
+			other_prefix = &#x27;[{} MODE INSTRUCTIONS]&#x27;.format(other_mode.upper())
+			other_tool_prefix = &#x27;[{} MODE TOOL REFERENCE]&#x27;.format(other_mode.upper())
+			other_workflow_prefix = &#x27;[{} MODE WORKFLOW EXAMPLE]&#x27;.format(other_mode.upper())
+		count = 0
+		for data in entries:
+			for msg in data.get(&#x27;entries&#x27;, []):
+				content = msg.get(&#x27;content&#x27;, &#x27;&#x27;)
+				if is_instruct_tip and (
+						content.startswith(other_prefix)
+						or content.startswith(other_tool_prefix)
+						or content.startswith(other_workflow_prefix)):
+					continue
+				# Tips replay as system instructions — the training data and
+				# LLM role validation only know system/user/assistant/tool.
+				# Coerce legacy &#x27;model&#x27; entries so old tips stay valid.
+				role = msg.get(&#x27;role&#x27;, &#x27;user&#x27;)
+				if role == &#x27;model&#x27;:
+					role = &#x27;system&#x27;
+				self.handle.Response(role, {
+					&#x27;content&#x27;: content,
+					&#x27;thinking&#x27;: msg.get(&#x27;thinking&#x27;, None),
+					&#x27;name&#x27;: msg.get(&#x27;name&#x27;, None),
+					&#x27;rowId&#x27;: msg.get(&#x27;rowId&#x27;, self.handle.Options[&#x27;AI_ROW_ID&#x27;]),
+				})
+				self.handle.Options[&#x27;AI_ROW_ID&#x27;] += 1
+				count += 1
+		# After reinserting an instruct tip, run a cleanup pass so any stale
+		# mode instructions already in the context are removed.
+		if is_instruct_tip and hasattr(self.handle, &#x27;_set_mode_instructions&#x27;):
+			try:
+				self.handle._set_mode_instructions(mode)
+			except Exception:
+				pass
+		return count
+	#
+	def delete(self, title, source=None):
+		removed = 0
+		if source:
+			path = self._path(source, title)
+			if os.path.isdir(path):
+				for f in os.listdir(path):
+					os.remove(os.path.join(path, f))
+				os.rmdir(path)
+				removed += 1
+		else:
+			for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+				for source_path, t in self._list_titles(s):
+					if t == title:
+						path = self._path(source_path, title)
+						if os.path.isdir(path):
+							for f in os.listdir(path):
+								os.remove(os.path.join(path, f))
+							os.rmdir(path)
+							removed += 1
+		return removed
+	#
+	def delete_entry(self, title, entry_num, source=None):
+		if source:
+			paths = [self._path(source, title)]
+		else:
+			paths = []
+		for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+			for source_path, t in self._list_titles(s):
+				if t == title:
+					paths.append(self._path(source_path, title))
+		for path in paths:
+			if not os.path.isdir(path):
+				continue
+			files = sorted([f for f in os.listdir(path) if f.endswith(&#x27;.json&#x27;)])
+			if entry_num &lt; 0 or entry_num &gt;= len(files):
+				continue
+			fpath = os.path.join(path, files[entry_num])
+			if os.path.exists(fpath):
+				os.remove(fpath)
+				return True
+		return False
+	#
+	def delete_all(self, source=None):
+		removed = 0
+		for s in ([&#x27;user&#x27;, &#x27;model&#x27;] if source is None else [source]):
+			path = self._path(s)
+			if not os.path.isdir(path):
+				continue
+			for title in os.listdir(path):
+				tpath = os.path.join(path, title)
+				if os.path.isdir(tpath):
+					for f in os.listdir(tpath):
+						os.remove(os.path.join(tpath, f))
+					os.rmdir(tpath)
+					removed += 1
+		return removed
+	#
+	# === Tool result caching ===
+	#
+	def _cache_path(self, toolname, key_hash=None):
+		p = os.path.join(self.base_path, &#x27;_cache&#x27;, toolname)
+		if key_hash:
+			p = os.path.join(p, &quot;{}.json&quot;.format(key_hash))
+		return p
+	#
+	def set_cache(self, toolname, key_hash, result, ttl=None):
+		if ttl is None:
+			ttl = self.handle.Options.get(&#x27;TOOL_CACHE_TTL&#x27;, 86400)
+		path = self._cache_path(toolname, key_hash)
+		os.makedirs(os.path.dirname(path), exist_ok=True)
+		# Get tool file mtime for invalidation on tool update
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		tool_mtime = 0
+		if os.path.exists(tool_file):
+			tool_mtime = int(os.path.getmtime(tool_file))
+		data = {
+			&#x27;result&#x27;: result,
+			&#x27;saved_at&#x27;: int(time.time()),
+			&#x27;ttl&#x27;: ttl,
+			&#x27;toolname&#x27;: toolname,
+			&#x27;key_hash&#x27;: key_hash,
+			&#x27;tool_mtime&#x27;: tool_mtime,
+		}
+		fwrite(path, json.dumps(data), True)
+	#
+	def get_cache(self, toolname, key_hash):
+		path = self._cache_path(toolname, key_hash)
+		if not os.path.exists(path):
+			return None
+		try:
+			with open(path) as fp:
+				data = json.load(fp)
+		except Exception:
+			return None
+		now = int(time.time())
+		saved_at = data.get(&#x27;saved_at&#x27;, 0)
+		ttl = data.get(&#x27;ttl&#x27;, 0)
+		# TTL expiry
+		if ttl &gt; 0 and now - saved_at &gt; ttl:
+			os.remove(path)
+			return None
+		# Tool file mtime change -&gt; cache invalid
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		if os.path.exists(tool_file):
+			current_mtime = int(os.path.getmtime(tool_file))
+			if data.get(&#x27;tool_mtime&#x27;, 0) != current_mtime:
+				os.remove(path)
+				return None
+		return data.get(&#x27;result&#x27;)
+	#
+	def clear_cache(self, toolname=None, key_hash=None):
+		if toolname is None:
+			return self.clear_all_caches()
+		if key_hash:
+			path = self._cache_path(toolname, key_hash)
+			if os.path.exists(path):
+				os.remove(path)
+				return 1
+			return 0
+		path = self._cache_path(toolname)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for f in os.listdir(path):
+			if f.endswith(&#x27;.json&#x27;):
+				os.remove(os.path.join(path, f))
+				count += 1
+		try:
+			os.rmdir(path)
+		except Exception:
+			pass
+		return count
+	#
+	def clear_all_caches(self):
+		path = os.path.join(self.base_path, &#x27;_cache&#x27;)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for toolname in os.listdir(path):
+			tpath = os.path.join(path, toolname)
+			if os.path.isdir(tpath):
+				for f in os.listdir(tpath):
+					if f.endswith(&#x27;.json&#x27;):
+						os.remove(os.path.join(tpath, f))
+						count += 1
+				try:
+					os.rmdir(tpath)
+				except Exception:
+					pass
+		return count</pre></details></div>
+<div class="api-entry" id="func-reinsert"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON reinsert</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def reinsert(self, title, source=None):
+		if title in self.handle._consumed_tips:
+			return 0
+		entries = self.get(title, source)
+		if not entries:
+			return 0
+		self.handle._consumed_tips.add(title)
+		# Mode-aware filtering for the instruct_* tip: it contains both plan
+		# and build instruction entries. Only reinsert the entries for the
+		# current mode so the model doesn&#x27;t receive conflicting instructions.
+		mode = self.handle.Options.get(&#x27;MODE&#x27;, &#x27;build&#x27;)
+		is_instruct_tip = title.startswith(&#x27;instruct_&#x27;)
+		if is_instruct_tip:
+			other_mode = &#x27;plan&#x27; if mode == &#x27;build&#x27; else &#x27;build&#x27;
+			other_prefix = &#x27;[{} MODE INSTRUCTIONS]&#x27;.format(other_mode.upper())
+			other_tool_prefix = &#x27;[{} MODE TOOL REFERENCE]&#x27;.format(other_mode.upper())
+			other_workflow_prefix = &#x27;[{} MODE WORKFLOW EXAMPLE]&#x27;.format(other_mode.upper())
+		count = 0
+		for data in entries:
+			for msg in data.get(&#x27;entries&#x27;, []):
+				content = msg.get(&#x27;content&#x27;, &#x27;&#x27;)
+				if is_instruct_tip and (
+						content.startswith(other_prefix)
+						or content.startswith(other_tool_prefix)
+						or content.startswith(other_workflow_prefix)):
+					continue
+				# Tips replay as system instructions — the training data and
+				# LLM role validation only know system/user/assistant/tool.
+				# Coerce legacy &#x27;model&#x27; entries so old tips stay valid.
+				role = msg.get(&#x27;role&#x27;, &#x27;user&#x27;)
+				if role == &#x27;model&#x27;:
+					role = &#x27;system&#x27;
+				self.handle.Response(role, {
+					&#x27;content&#x27;: content,
+					&#x27;thinking&#x27;: msg.get(&#x27;thinking&#x27;, None),
+					&#x27;name&#x27;: msg.get(&#x27;name&#x27;, None),
+					&#x27;rowId&#x27;: msg.get(&#x27;rowId&#x27;, self.handle.Options[&#x27;AI_ROW_ID&#x27;]),
+				})
+				self.handle.Options[&#x27;AI_ROW_ID&#x27;] += 1
+				count += 1
+		# After reinserting an instruct tip, run a cleanup pass so any stale
+		# mode instructions already in the context are removed.
+		if is_instruct_tip and hasattr(self.handle, &#x27;_set_mode_instructions&#x27;):
+			try:
+				self.handle._set_mode_instructions(mode)
+			except Exception:
+				pass
+		return count
+	#
+	def delete(self, title, source=None):
+		removed = 0
+		if source:
+			path = self._path(source, title)
+			if os.path.isdir(path):
+				for f in os.listdir(path):
+					os.remove(os.path.join(path, f))
+				os.rmdir(path)
+				removed += 1
+		else:
+			for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+				for source_path, t in self._list_titles(s):
+					if t == title:
+						path = self._path(source_path, title)
+						if os.path.isdir(path):
+							for f in os.listdir(path):
+								os.remove(os.path.join(path, f))
+							os.rmdir(path)
+							removed += 1
+		return removed
+	#
+	def delete_entry(self, title, entry_num, source=None):
+		if source:
+			paths = [self._path(source, title)]
+		else:
+			paths = []
+		for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+			for source_path, t in self._list_titles(s):
+				if t == title:
+					paths.append(self._path(source_path, title))
+		for path in paths:
+			if not os.path.isdir(path):
+				continue
+			files = sorted([f for f in os.listdir(path) if f.endswith(&#x27;.json&#x27;)])
+			if entry_num &lt; 0 or entry_num &gt;= len(files):
+				continue
+			fpath = os.path.join(path, files[entry_num])
+			if os.path.exists(fpath):
+				os.remove(fpath)
+				return True
+		return False
+	#
+	def delete_all(self, source=None):
+		removed = 0
+		for s in ([&#x27;user&#x27;, &#x27;model&#x27;] if source is None else [source]):
+			path = self._path(s)
+			if not os.path.isdir(path):
+				continue
+			for title in os.listdir(path):
+				tpath = os.path.join(path, title)
+				if os.path.isdir(tpath):
+					for f in os.listdir(tpath):
+						os.remove(os.path.join(tpath, f))
+					os.rmdir(tpath)
+					removed += 1
+		return removed
+	#
+	# === Tool result caching ===
+	#
+	def _cache_path(self, toolname, key_hash=None):
+		p = os.path.join(self.base_path, &#x27;_cache&#x27;, toolname)
+		if key_hash:
+			p = os.path.join(p, &quot;{}.json&quot;.format(key_hash))
+		return p
+	#
+	def set_cache(self, toolname, key_hash, result, ttl=None):
+		if ttl is None:
+			ttl = self.handle.Options.get(&#x27;TOOL_CACHE_TTL&#x27;, 86400)
+		path = self._cache_path(toolname, key_hash)
+		os.makedirs(os.path.dirname(path), exist_ok=True)
+		# Get tool file mtime for invalidation on tool update
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		tool_mtime = 0
+		if os.path.exists(tool_file):
+			tool_mtime = int(os.path.getmtime(tool_file))
+		data = {
+			&#x27;result&#x27;: result,
+			&#x27;saved_at&#x27;: int(time.time()),
+			&#x27;ttl&#x27;: ttl,
+			&#x27;toolname&#x27;: toolname,
+			&#x27;key_hash&#x27;: key_hash,
+			&#x27;tool_mtime&#x27;: tool_mtime,
+		}
+		fwrite(path, json.dumps(data), True)
+	#
+	def get_cache(self, toolname, key_hash):
+		path = self._cache_path(toolname, key_hash)
+		if not os.path.exists(path):
+			return None
+		try:
+			with open(path) as fp:
+				data = json.load(fp)
+		except Exception:
+			return None
+		now = int(time.time())
+		saved_at = data.get(&#x27;saved_at&#x27;, 0)
+		ttl = data.get(&#x27;ttl&#x27;, 0)
+		# TTL expiry
+		if ttl &gt; 0 and now - saved_at &gt; ttl:
+			os.remove(path)
+			return None
+		# Tool file mtime change -&gt; cache invalid
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		if os.path.exists(tool_file):
+			current_mtime = int(os.path.getmtime(tool_file))
+			if data.get(&#x27;tool_mtime&#x27;, 0) != current_mtime:
+				os.remove(path)
+				return None
+		return data.get(&#x27;result&#x27;)
+	#
+	def clear_cache(self, toolname=None, key_hash=None):
+		if toolname is None:
+			return self.clear_all_caches()
+		if key_hash:
+			path = self._cache_path(toolname, key_hash)
+			if os.path.exists(path):
+				os.remove(path)
+				return 1
+			return 0
+		path = self._cache_path(toolname)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for f in os.listdir(path):
+			if f.endswith(&#x27;.json&#x27;):
+				os.remove(os.path.join(path, f))
+				count += 1
+		try:
+			os.rmdir(path)
+		except Exception:
+			pass
+		return count
+	#
+	def clear_all_caches(self):
+		path = os.path.join(self.base_path, &#x27;_cache&#x27;)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for toolname in os.listdir(path):
+			tpath = os.path.join(path, toolname)
+			if os.path.isdir(tpath):
+				for f in os.listdir(tpath):
+					if f.endswith(&#x27;.json&#x27;):
+						os.remove(os.path.join(tpath, f))
+						count += 1
+				try:
+					os.rmdir(tpath)
+				except Exception:
+					pass
+		return count</pre></details></div>
+<div class="api-entry" id="func-delete"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON delete</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def delete(self, title, source=None):
+		removed = 0
+		if source:
+			path = self._path(source, title)
+			if os.path.isdir(path):
+				for f in os.listdir(path):
+					os.remove(os.path.join(path, f))
+				os.rmdir(path)
+				removed += 1
+		else:
+			for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+				for source_path, t in self._list_titles(s):
+					if t == title:
+						path = self._path(source_path, title)
+						if os.path.isdir(path):
+							for f in os.listdir(path):
+								os.remove(os.path.join(path, f))
+							os.rmdir(path)
+							removed += 1
+		return removed
+	#
+	def delete_entry(self, title, entry_num, source=None):
+		if source:
+			paths = [self._path(source, title)]
+		else:
+			paths = []
+		for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+			for source_path, t in self._list_titles(s):
+				if t == title:
+					paths.append(self._path(source_path, title))
+		for path in paths:
+			if not os.path.isdir(path):
+				continue
+			files = sorted([f for f in os.listdir(path) if f.endswith(&#x27;.json&#x27;)])
+			if entry_num &lt; 0 or entry_num &gt;= len(files):
+				continue
+			fpath = os.path.join(path, files[entry_num])
+			if os.path.exists(fpath):
+				os.remove(fpath)
+				return True
+		return False
+	#
+	def delete_all(self, source=None):
+		removed = 0
+		for s in ([&#x27;user&#x27;, &#x27;model&#x27;] if source is None else [source]):
+			path = self._path(s)
+			if not os.path.isdir(path):
+				continue
+			for title in os.listdir(path):
+				tpath = os.path.join(path, title)
+				if os.path.isdir(tpath):
+					for f in os.listdir(tpath):
+						os.remove(os.path.join(tpath, f))
+					os.rmdir(tpath)
+					removed += 1
+		return removed
+	#
+	# === Tool result caching ===
+	#
+	def _cache_path(self, toolname, key_hash=None):
+		p = os.path.join(self.base_path, &#x27;_cache&#x27;, toolname)
+		if key_hash:
+			p = os.path.join(p, &quot;{}.json&quot;.format(key_hash))
+		return p
+	#
+	def set_cache(self, toolname, key_hash, result, ttl=None):
+		if ttl is None:
+			ttl = self.handle.Options.get(&#x27;TOOL_CACHE_TTL&#x27;, 86400)
+		path = self._cache_path(toolname, key_hash)
+		os.makedirs(os.path.dirname(path), exist_ok=True)
+		# Get tool file mtime for invalidation on tool update
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		tool_mtime = 0
+		if os.path.exists(tool_file):
+			tool_mtime = int(os.path.getmtime(tool_file))
+		data = {
+			&#x27;result&#x27;: result,
+			&#x27;saved_at&#x27;: int(time.time()),
+			&#x27;ttl&#x27;: ttl,
+			&#x27;toolname&#x27;: toolname,
+			&#x27;key_hash&#x27;: key_hash,
+			&#x27;tool_mtime&#x27;: tool_mtime,
+		}
+		fwrite(path, json.dumps(data), True)
+	#
+	def get_cache(self, toolname, key_hash):
+		path = self._cache_path(toolname, key_hash)
+		if not os.path.exists(path):
+			return None
+		try:
+			with open(path) as fp:
+				data = json.load(fp)
+		except Exception:
+			return None
+		now = int(time.time())
+		saved_at = data.get(&#x27;saved_at&#x27;, 0)
+		ttl = data.get(&#x27;ttl&#x27;, 0)
+		# TTL expiry
+		if ttl &gt; 0 and now - saved_at &gt; ttl:
+			os.remove(path)
+			return None
+		# Tool file mtime change -&gt; cache invalid
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		if os.path.exists(tool_file):
+			current_mtime = int(os.path.getmtime(tool_file))
+			if data.get(&#x27;tool_mtime&#x27;, 0) != current_mtime:
+				os.remove(path)
+				return None
+		return data.get(&#x27;result&#x27;)
+	#
+	def clear_cache(self, toolname=None, key_hash=None):
+		if toolname is None:
+			return self.clear_all_caches()
+		if key_hash:
+			path = self._cache_path(toolname, key_hash)
+			if os.path.exists(path):
+				os.remove(path)
+				return 1
+			return 0
+		path = self._cache_path(toolname)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for f in os.listdir(path):
+			if f.endswith(&#x27;.json&#x27;):
+				os.remove(os.path.join(path, f))
+				count += 1
+		try:
+			os.rmdir(path)
+		except Exception:
+			pass
+		return count
+	#
+	def clear_all_caches(self):
+		path = os.path.join(self.base_path, &#x27;_cache&#x27;)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for toolname in os.listdir(path):
+			tpath = os.path.join(path, toolname)
+			if os.path.isdir(tpath):
+				for f in os.listdir(tpath):
+					if f.endswith(&#x27;.json&#x27;):
+						os.remove(os.path.join(tpath, f))
+						count += 1
+				try:
+					os.rmdir(tpath)
+				except Exception:
+					pass
+		return count</pre></details></div>
+<div class="api-entry" id="func-delete_entry"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON delete_entry</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def delete_entry(self, title, entry_num, source=None):
+		if source:
+			paths = [self._path(source, title)]
+		else:
+			paths = []
+		for s in [&#x27;user&#x27;, &#x27;model&#x27;]:
+			for source_path, t in self._list_titles(s):
+				if t == title:
+					paths.append(self._path(source_path, title))
+		for path in paths:
+			if not os.path.isdir(path):
+				continue
+			files = sorted([f for f in os.listdir(path) if f.endswith(&#x27;.json&#x27;)])
+			if entry_num &lt; 0 or entry_num &gt;= len(files):
+				continue
+			fpath = os.path.join(path, files[entry_num])
+			if os.path.exists(fpath):
+				os.remove(fpath)
+				return True
+		return False
+	#
+	def delete_all(self, source=None):
+		removed = 0
+		for s in ([&#x27;user&#x27;, &#x27;model&#x27;] if source is None else [source]):
+			path = self._path(s)
+			if not os.path.isdir(path):
+				continue
+			for title in os.listdir(path):
+				tpath = os.path.join(path, title)
+				if os.path.isdir(tpath):
+					for f in os.listdir(tpath):
+						os.remove(os.path.join(tpath, f))
+					os.rmdir(tpath)
+					removed += 1
+		return removed
+	#
+	# === Tool result caching ===
+	#
+	def _cache_path(self, toolname, key_hash=None):
+		p = os.path.join(self.base_path, &#x27;_cache&#x27;, toolname)
+		if key_hash:
+			p = os.path.join(p, &quot;{}.json&quot;.format(key_hash))
+		return p
+	#
+	def set_cache(self, toolname, key_hash, result, ttl=None):
+		if ttl is None:
+			ttl = self.handle.Options.get(&#x27;TOOL_CACHE_TTL&#x27;, 86400)
+		path = self._cache_path(toolname, key_hash)
+		os.makedirs(os.path.dirname(path), exist_ok=True)
+		# Get tool file mtime for invalidation on tool update
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		tool_mtime = 0
+		if os.path.exists(tool_file):
+			tool_mtime = int(os.path.getmtime(tool_file))
+		data = {
+			&#x27;result&#x27;: result,
+			&#x27;saved_at&#x27;: int(time.time()),
+			&#x27;ttl&#x27;: ttl,
+			&#x27;toolname&#x27;: toolname,
+			&#x27;key_hash&#x27;: key_hash,
+			&#x27;tool_mtime&#x27;: tool_mtime,
+		}
+		fwrite(path, json.dumps(data), True)
+	#
+	def get_cache(self, toolname, key_hash):
+		path = self._cache_path(toolname, key_hash)
+		if not os.path.exists(path):
+			return None
+		try:
+			with open(path) as fp:
+				data = json.load(fp)
+		except Exception:
+			return None
+		now = int(time.time())
+		saved_at = data.get(&#x27;saved_at&#x27;, 0)
+		ttl = data.get(&#x27;ttl&#x27;, 0)
+		# TTL expiry
+		if ttl &gt; 0 and now - saved_at &gt; ttl:
+			os.remove(path)
+			return None
+		# Tool file mtime change -&gt; cache invalid
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		if os.path.exists(tool_file):
+			current_mtime = int(os.path.getmtime(tool_file))
+			if data.get(&#x27;tool_mtime&#x27;, 0) != current_mtime:
+				os.remove(path)
+				return None
+		return data.get(&#x27;result&#x27;)
+	#
+	def clear_cache(self, toolname=None, key_hash=None):
+		if toolname is None:
+			return self.clear_all_caches()
+		if key_hash:
+			path = self._cache_path(toolname, key_hash)
+			if os.path.exists(path):
+				os.remove(path)
+				return 1
+			return 0
+		path = self._cache_path(toolname)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for f in os.listdir(path):
+			if f.endswith(&#x27;.json&#x27;):
+				os.remove(os.path.join(path, f))
+				count += 1
+		try:
+			os.rmdir(path)
+		except Exception:
+			pass
+		return count
+	#
+	def clear_all_caches(self):
+		path = os.path.join(self.base_path, &#x27;_cache&#x27;)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for toolname in os.listdir(path):
+			tpath = os.path.join(path, toolname)
+			if os.path.isdir(tpath):
+				for f in os.listdir(tpath):
+					if f.endswith(&#x27;.json&#x27;):
+						os.remove(os.path.join(tpath, f))
+						count += 1
+				try:
+					os.rmdir(tpath)
+				except Exception:
+					pass
+		return count</pre></details></div>
+<div class="api-entry" id="func-delete_all"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON delete_all</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def delete_all(self, source=None):
+		removed = 0
+		for s in ([&#x27;user&#x27;, &#x27;model&#x27;] if source is None else [source]):
+			path = self._path(s)
+			if not os.path.isdir(path):
+				continue
+			for title in os.listdir(path):
+				tpath = os.path.join(path, title)
+				if os.path.isdir(tpath):
+					for f in os.listdir(tpath):
+						os.remove(os.path.join(tpath, f))
+					os.rmdir(tpath)
+					removed += 1
+		return removed
+	#
+	# === Tool result caching ===
+	#
+	def _cache_path(self, toolname, key_hash=None):
+		p = os.path.join(self.base_path, &#x27;_cache&#x27;, toolname)
+		if key_hash:
+			p = os.path.join(p, &quot;{}.json&quot;.format(key_hash))
+		return p
+	#
+	def set_cache(self, toolname, key_hash, result, ttl=None):
+		if ttl is None:
+			ttl = self.handle.Options.get(&#x27;TOOL_CACHE_TTL&#x27;, 86400)
+		path = self._cache_path(toolname, key_hash)
+		os.makedirs(os.path.dirname(path), exist_ok=True)
+		# Get tool file mtime for invalidation on tool update
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		tool_mtime = 0
+		if os.path.exists(tool_file):
+			tool_mtime = int(os.path.getmtime(tool_file))
+		data = {
+			&#x27;result&#x27;: result,
+			&#x27;saved_at&#x27;: int(time.time()),
+			&#x27;ttl&#x27;: ttl,
+			&#x27;toolname&#x27;: toolname,
+			&#x27;key_hash&#x27;: key_hash,
+			&#x27;tool_mtime&#x27;: tool_mtime,
+		}
+		fwrite(path, json.dumps(data), True)
+	#
+	def get_cache(self, toolname, key_hash):
+		path = self._cache_path(toolname, key_hash)
+		if not os.path.exists(path):
+			return None
+		try:
+			with open(path) as fp:
+				data = json.load(fp)
+		except Exception:
+			return None
+		now = int(time.time())
+		saved_at = data.get(&#x27;saved_at&#x27;, 0)
+		ttl = data.get(&#x27;ttl&#x27;, 0)
+		# TTL expiry
+		if ttl &gt; 0 and now - saved_at &gt; ttl:
+			os.remove(path)
+			return None
+		# Tool file mtime change -&gt; cache invalid
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		if os.path.exists(tool_file):
+			current_mtime = int(os.path.getmtime(tool_file))
+			if data.get(&#x27;tool_mtime&#x27;, 0) != current_mtime:
+				os.remove(path)
+				return None
+		return data.get(&#x27;result&#x27;)
+	#
+	def clear_cache(self, toolname=None, key_hash=None):
+		if toolname is None:
+			return self.clear_all_caches()
+		if key_hash:
+			path = self._cache_path(toolname, key_hash)
+			if os.path.exists(path):
+				os.remove(path)
+				return 1
+			return 0
+		path = self._cache_path(toolname)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for f in os.listdir(path):
+			if f.endswith(&#x27;.json&#x27;):
+				os.remove(os.path.join(path, f))
+				count += 1
+		try:
+			os.rmdir(path)
+		except Exception:
+			pass
+		return count
+	#
+	def clear_all_caches(self):
+		path = os.path.join(self.base_path, &#x27;_cache&#x27;)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for toolname in os.listdir(path):
+			tpath = os.path.join(path, toolname)
+			if os.path.isdir(tpath):
+				for f in os.listdir(tpath):
+					if f.endswith(&#x27;.json&#x27;):
+						os.remove(os.path.join(tpath, f))
+						count += 1
+				try:
+					os.rmdir(tpath)
+				except Exception:
+					pass
+		return count</pre></details></div>
+<div class="api-entry" id="func-_cache_path"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON _cache_path</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def _cache_path(self, toolname, key_hash=None):
+		p = os.path.join(self.base_path, &#x27;_cache&#x27;, toolname)
+		if key_hash:
+			p = os.path.join(p, &quot;{}.json&quot;.format(key_hash))
+		return p
+	#
+	def set_cache(self, toolname, key_hash, result, ttl=None):
+		if ttl is None:
+			ttl = self.handle.Options.get(&#x27;TOOL_CACHE_TTL&#x27;, 86400)
+		path = self._cache_path(toolname, key_hash)
+		os.makedirs(os.path.dirname(path), exist_ok=True)
+		# Get tool file mtime for invalidation on tool update
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		tool_mtime = 0
+		if os.path.exists(tool_file):
+			tool_mtime = int(os.path.getmtime(tool_file))
+		data = {
+			&#x27;result&#x27;: result,
+			&#x27;saved_at&#x27;: int(time.time()),
+			&#x27;ttl&#x27;: ttl,
+			&#x27;toolname&#x27;: toolname,
+			&#x27;key_hash&#x27;: key_hash,
+			&#x27;tool_mtime&#x27;: tool_mtime,
+		}
+		fwrite(path, json.dumps(data), True)
+	#
+	def get_cache(self, toolname, key_hash):
+		path = self._cache_path(toolname, key_hash)
+		if not os.path.exists(path):
+			return None
+		try:
+			with open(path) as fp:
+				data = json.load(fp)
+		except Exception:
+			return None
+		now = int(time.time())
+		saved_at = data.get(&#x27;saved_at&#x27;, 0)
+		ttl = data.get(&#x27;ttl&#x27;, 0)
+		# TTL expiry
+		if ttl &gt; 0 and now - saved_at &gt; ttl:
+			os.remove(path)
+			return None
+		# Tool file mtime change -&gt; cache invalid
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		if os.path.exists(tool_file):
+			current_mtime = int(os.path.getmtime(tool_file))
+			if data.get(&#x27;tool_mtime&#x27;, 0) != current_mtime:
+				os.remove(path)
+				return None
+		return data.get(&#x27;result&#x27;)
+	#
+	def clear_cache(self, toolname=None, key_hash=None):
+		if toolname is None:
+			return self.clear_all_caches()
+		if key_hash:
+			path = self._cache_path(toolname, key_hash)
+			if os.path.exists(path):
+				os.remove(path)
+				return 1
+			return 0
+		path = self._cache_path(toolname)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for f in os.listdir(path):
+			if f.endswith(&#x27;.json&#x27;):
+				os.remove(os.path.join(path, f))
+				count += 1
+		try:
+			os.rmdir(path)
+		except Exception:
+			pass
+		return count
+	#
+	def clear_all_caches(self):
+		path = os.path.join(self.base_path, &#x27;_cache&#x27;)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for toolname in os.listdir(path):
+			tpath = os.path.join(path, toolname)
+			if os.path.isdir(tpath):
+				for f in os.listdir(tpath):
+					if f.endswith(&#x27;.json&#x27;):
+						os.remove(os.path.join(tpath, f))
+						count += 1
+				try:
+					os.rmdir(tpath)
+				except Exception:
+					pass
+		return count</pre></details></div>
+<div class="api-entry" id="func-set_cache"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON set_cache</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def set_cache(self, toolname, key_hash, result, ttl=None):
+		if ttl is None:
+			ttl = self.handle.Options.get(&#x27;TOOL_CACHE_TTL&#x27;, 86400)
+		path = self._cache_path(toolname, key_hash)
+		os.makedirs(os.path.dirname(path), exist_ok=True)
+		# Get tool file mtime for invalidation on tool update
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		tool_mtime = 0
+		if os.path.exists(tool_file):
+			tool_mtime = int(os.path.getmtime(tool_file))
+		data = {
+			&#x27;result&#x27;: result,
+			&#x27;saved_at&#x27;: int(time.time()),
+			&#x27;ttl&#x27;: ttl,
+			&#x27;toolname&#x27;: toolname,
+			&#x27;key_hash&#x27;: key_hash,
+			&#x27;tool_mtime&#x27;: tool_mtime,
+		}
+		fwrite(path, json.dumps(data), True)
+	#
+	def get_cache(self, toolname, key_hash):
+		path = self._cache_path(toolname, key_hash)
+		if not os.path.exists(path):
+			return None
+		try:
+			with open(path) as fp:
+				data = json.load(fp)
+		except Exception:
+			return None
+		now = int(time.time())
+		saved_at = data.get(&#x27;saved_at&#x27;, 0)
+		ttl = data.get(&#x27;ttl&#x27;, 0)
+		# TTL expiry
+		if ttl &gt; 0 and now - saved_at &gt; ttl:
+			os.remove(path)
+			return None
+		# Tool file mtime change -&gt; cache invalid
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		if os.path.exists(tool_file):
+			current_mtime = int(os.path.getmtime(tool_file))
+			if data.get(&#x27;tool_mtime&#x27;, 0) != current_mtime:
+				os.remove(path)
+				return None
+		return data.get(&#x27;result&#x27;)
+	#
+	def clear_cache(self, toolname=None, key_hash=None):
+		if toolname is None:
+			return self.clear_all_caches()
+		if key_hash:
+			path = self._cache_path(toolname, key_hash)
+			if os.path.exists(path):
+				os.remove(path)
+				return 1
+			return 0
+		path = self._cache_path(toolname)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for f in os.listdir(path):
+			if f.endswith(&#x27;.json&#x27;):
+				os.remove(os.path.join(path, f))
+				count += 1
+		try:
+			os.rmdir(path)
+		except Exception:
+			pass
+		return count
+	#
+	def clear_all_caches(self):
+		path = os.path.join(self.base_path, &#x27;_cache&#x27;)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for toolname in os.listdir(path):
+			tpath = os.path.join(path, toolname)
+			if os.path.isdir(tpath):
+				for f in os.listdir(tpath):
+					if f.endswith(&#x27;.json&#x27;):
+						os.remove(os.path.join(tpath, f))
+						count += 1
+				try:
+					os.rmdir(tpath)
+				except Exception:
+					pass
+		return count</pre></details></div>
+<div class="api-entry" id="func-get_cache"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON get_cache</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def get_cache(self, toolname, key_hash):
+		path = self._cache_path(toolname, key_hash)
+		if not os.path.exists(path):
+			return None
+		try:
+			with open(path) as fp:
+				data = json.load(fp)
+		except Exception:
+			return None
+		now = int(time.time())
+		saved_at = data.get(&#x27;saved_at&#x27;, 0)
+		ttl = data.get(&#x27;ttl&#x27;, 0)
+		# TTL expiry
+		if ttl &gt; 0 and now - saved_at &gt; ttl:
+			os.remove(path)
+			return None
+		# Tool file mtime change -&gt; cache invalid
+		tool_file = os.path.join(self.handle.Options.get(&#x27;tools_path&#x27;, &#x27;tools&#x27;), &quot;tool_{}.py&quot;.format(toolname))
+		if os.path.exists(tool_file):
+			current_mtime = int(os.path.getmtime(tool_file))
+			if data.get(&#x27;tool_mtime&#x27;, 0) != current_mtime:
+				os.remove(path)
+				return None
+		return data.get(&#x27;result&#x27;)
+	#
+	def clear_cache(self, toolname=None, key_hash=None):
+		if toolname is None:
+			return self.clear_all_caches()
+		if key_hash:
+			path = self._cache_path(toolname, key_hash)
+			if os.path.exists(path):
+				os.remove(path)
+				return 1
+			return 0
+		path = self._cache_path(toolname)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for f in os.listdir(path):
+			if f.endswith(&#x27;.json&#x27;):
+				os.remove(os.path.join(path, f))
+				count += 1
+		try:
+			os.rmdir(path)
+		except Exception:
+			pass
+		return count
+	#
+	def clear_all_caches(self):
+		path = os.path.join(self.base_path, &#x27;_cache&#x27;)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for toolname in os.listdir(path):
+			tpath = os.path.join(path, toolname)
+			if os.path.isdir(tpath):
+				for f in os.listdir(tpath):
+					if f.endswith(&#x27;.json&#x27;):
+						os.remove(os.path.join(tpath, f))
+						count += 1
+				try:
+					os.rmdir(tpath)
+				except Exception:
+					pass
+		return count</pre></details></div>
+<div class="api-entry" id="func-clear_cache"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON clear_cache</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def clear_cache(self, toolname=None, key_hash=None):
+		if toolname is None:
+			return self.clear_all_caches()
+		if key_hash:
+			path = self._cache_path(toolname, key_hash)
+			if os.path.exists(path):
+				os.remove(path)
+				return 1
+			return 0
+		path = self._cache_path(toolname)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for f in os.listdir(path):
+			if f.endswith(&#x27;.json&#x27;):
+				os.remove(os.path.join(path, f))
+				count += 1
+		try:
+			os.rmdir(path)
+		except Exception:
+			pass
+		return count
+	#
+	def clear_all_caches(self):
+		path = os.path.join(self.base_path, &#x27;_cache&#x27;)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for toolname in os.listdir(path):
+			tpath = os.path.join(path, toolname)
+			if os.path.isdir(tpath):
+				for f in os.listdir(tpath):
+					if f.endswith(&#x27;.json&#x27;):
+						os.remove(os.path.join(tpath, f))
+						count += 1
+				try:
+					os.rmdir(tpath)
+				except Exception:
+					pass
+		return count</pre></details></div>
+<div class="api-entry" id="func-clear_all_caches"><h3><span class="lang-dot" style="background:#e4e6eb"></span>PYTHON clear_all_caches</h3><p class="doc">No docstring</p><details class="src-details" style="margin:.4rem 0"><summary style="cursor:pointer;font-weight:600;color:var(--hl);user-select:none;display:flex;align-items:center;justify-content:space-between">✂ Source <button type="button" class="src-fs-btn" title="View source fullscreen">♦</button></summary><pre class="src">def clear_all_caches(self):
+		path = os.path.join(self.base_path, &#x27;_cache&#x27;)
+		if not os.path.isdir(path):
+			return 0
+		count = 0
+		for toolname in os.listdir(path):
+			tpath = os.path.join(path, toolname)
+			if os.path.isdir(tpath):
+				for f in os.listdir(tpath):
+					if f.endswith(&#x27;.json&#x27;):
+						os.remove(os.path.join(tpath, f))
+						count += 1
+				try:
+					os.rmdir(tpath)
+				except Exception:
+					pass
+		return count</pre></details></div></section></div><footer>Generated by <b>kosgendoc v1.0.0</b> on 2026-12-12 02:04:16</footer><button id="back-to-top" title="Back to top">&#8657;</button><script>
+(function(){
+  var KEY='kosgendoc-theme';
+  var THEMES=['dark','light','contrast'];
+  function curTheme(){return document.documentElement.getAttribute('data-theme');}
+  function apply(t){
+    t=THEMES.indexOf(t)>-1?t:null;
+    if(t){document.documentElement.setAttribute('data-theme',t);
+      try{localStorage.setItem(KEY,t);}catch(e){}}
+    else{document.documentElement.removeAttribute('data-theme');
+      try{localStorage.removeItem(KEY);}catch(e){}}
+  }
+  var saved=null;
+  try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(!saved){
+    var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+    saved=dark?'dark':'light';
+  }
+  apply(saved);
+  var sel=document.querySelector('#theme-select');
+  if(sel){
+    sel.value=THEMES.indexOf(curTheme())>-1?curTheme():'light';
+    sel.addEventListener('change',function(){apply(sel.value);});
+  }
+})();
+
+(function(){
+  function openFullscreen(pre){
+    if(!pre)return;
+    var code=pre.innerHTML;
+    var overlay=document.createElement('div');
+    overlay.className='src-fs-overlay';
+    overlay.innerHTML=
+      '<div class="src-fs-inner">'
+      +'<div class="src-fs-bar"><span>Source</span>'
+      +'<button type="button" class="src-fs-close" title="Close">&#x2715;</button>'
+      +'</div>'
+      +'<pre class="src-fs">'+code+'</pre>'
+      +'</div>';
+    document.body.appendChild(overlay);
+    overlay.querySelector('.src-fs-close').addEventListener('click',function(){overlay.remove();});
+    overlay.addEventListener('click',function(e){if(e.target===overlay){overlay.remove();}});
+    document.addEventListener('keydown',function(k){if(k.key==='Escape'){overlay.remove();}}, {once:true});
+  }
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('.src-fs-btn');
+    if(btn){
+      e.preventDefault();
+      e.stopPropagation();
+      var dl=btn.closest('details');
+      var pre=dl?dl.querySelector('pre.src'):null;
+      openFullscreen(pre);
+    }
+  });
+})();
+(function(){var b=document.getElementById("back-to-top");if(!b){return;}var vis=false;function up(){var s=window.scrollY||document.documentElement.scrollTop;var v=s>1000;if(v!==vis){vis=v;b.classList.toggle("visible",v);}}window.addEventListener("scroll",up,{passive:true});up();b.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});})();</script></body></html>
