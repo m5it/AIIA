@@ -1,0 +1,4 @@
+Plan: AIIA Web Studio: Replace "Load History" Button with Search Field for Histories and Implement Load Confirmation Dialog
+Progress: 0/0 completed (0 blocked)
+No task in progress.
+Updated: 2026-12-13 11:38:55

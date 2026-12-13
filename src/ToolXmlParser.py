@@ -2,6 +2,27 @@
 # class ToolXmlParser — parse XML tool invocations from AI responses
 import re
 class ToolXmlParser():
+	# Tags whose inner content may contain HTML/XML that must NOT be mistaken for tools.
+	_SENSITIVE_TAGS = ('replacement', 'contentOfFile', 'content')
+
+	def _mask_sensitive_blocks(self, text):
+		"""Mask angle brackets inside <replacement>/<contentOfFile>/<content> blocks
+		so that HTML like <br/> or nested tool-like markup is not detected as a tool.
+		Same length is preserved so indices stay aligned with the original text."""
+		# Build pattern for sensitive blocks (case-insensitive, DOTALL)
+		tags = '|'.join(self._SENSITIVE_TAGS)
+		pat = re.compile(r'(<(?:' + tags + r')>)(.*?)(</(?:' + tags + r')>)', re.I | re.DOTALL)
+
+		def _mask(m):
+			open_tag = m.group(1)
+			inner = m.group(2)
+			close_tag = m.group(3)
+			# Hide < and > inside — replaces them char-for-char so length is unchanged
+			masked_inner = inner.replace('<', '_').replace('>', '_')
+			return open_tag + masked_inner + close_tag
+
+		return pat.sub(_mask, text)
+
 	def ParseTextToolInvocation(self, text):
 		# Parse XML-style tool invocations like: <ReadFile><fileName>test.txt</fileName></ReadFile>
 		# Also handles self-closing tags: <listTools/>
@@ -9,46 +30,55 @@ class ToolXmlParser():
 		#
 		# Strip comments/think blocks first — they are NOT new tool invocations
 		text = self._strip_ignored_xml(text)
+		# Mask sensitive blocks to avoid false positives inside <replacement> etc.
+		masked = self._mask_sensitive_blocks(text)
+		masked_lower = masked.lower()
 		#
-		results = self._parse_self_closing(text)
-		#
-		# Then, find all regular tags with content: <TagName>...</TagName>
+		# First collect regular (open/close) tools on the masked text, tracking
+		# their spans so self-closing tags inside them can be ignored (fixes <br/> inside replacement).
+		outer_results = []
+		outer_intervals = []  # (start, end) in masked/original coordinates (same length)
 		i = 0
-		text_lower = text.lower()
-		#
-		while i < len(text):
-			# Find next opening tag (case-insensitive)
-			open_match = re.search(r'<(\w+)>', text[i:])
+		while i < len(masked):
+			open_match = re.search(r'<(\w+)>', masked[i:])
 			if not open_match:
 				break
-			#
 			toolName = open_match.group(1)
+			tool_start = i + open_match.start()
 			inner_start = i + open_match.end()
-			#
-			# Find matching closing tag (case-insensitive)
 			close_tag = '</{}>'.format(toolName)
 			close_tag_lower = '</{}>'.format(toolName.lower())
-			#
-			pos = text_lower.find(close_tag_lower, inner_start)
+			pos = masked_lower.find(close_tag_lower, inner_start)
 			if pos == -1:
-				pos = text.find(close_tag, inner_start)
-			#
+				pos = masked.find(close_tag, inner_start)
 			if pos == -1:
 				i = inner_start
 				continue
-			#
-			# Extract inner content and parse parameters
+			# Extract inner content from ORIGINAL text (so <br/> is preserved for the tool)
 			inner_content = text[inner_start:pos]
 			params = self._parse_inner_params(inner_content)
-			#
-			results.append({
+			outer_results.append({
 				'name': toolName,
 				'parameters': params
 			})
-			#
-			i = pos + len(close_tag)
+			close_end = pos + len(close_tag)
+			outer_intervals.append((tool_start, close_end))
+			i = close_end
 		#
-		return results
+		# Self-closing tags — run on masked text and skip those inside any outer tool.
+		self_closing = []
+		for m in re.finditer(r'<(\w+)\s*/>', masked):
+			toolName = m.group(1)
+			s, e = m.span()
+			inside = any(s >= o_s and e <= o_e for o_s, o_e in outer_intervals)
+			if inside:
+				continue
+			self_closing.append({
+				'name': toolName,
+				'parameters': {}
+			})
+		# Preserve original ordering: self-closing first (as before), then outer.
+		return self_closing + outer_results
 
 	def _strip_ignored_xml(self, text):
 		# Strip HTML comments first — the model may regurgitate HISTORY.md which
@@ -79,14 +109,100 @@ class ToolXmlParser():
 			})
 		return results
 
+	# Canonical param names (lowercased -> canonical) for case-insensitive handling
+	_PARAM_CANONICAL = {
+		'filename': 'fileName',
+		'fromline': 'fromLine',
+		'toline': 'toLine',
+		'replacement': 'replacement',
+		'contentoffile': 'contentOfFile',
+		'content': 'content',
+		'pattern': 'pattern',
+		'path': 'path',
+		'depth': 'depth',
+		'showhidden': 'showHidden',
+		'file1': 'file1',
+		'file2': 'file2',
+		'unified': 'unified',
+		'lines': 'lines',
+		'offset': 'offset',
+		'max_chars': 'max_chars',
+		'maxchars': 'max_chars',
+		'linenumbers': 'lineNumbers',
+		'transient': 'transient',
+		'confirmed': 'confirmed',
+		'fromlinenumber': 'fromLineNumber',
+		'frompagenumber': 'fromPage',
+		'topage': 'toPage',
+		'overwrite': 'overwrite',
+		'inplace': 'inplace',
+		'url': 'url',
+		'js': 'js',
+		'browser': 'browser',
+		'text': 'text',
+		'links': 'links',
+		'source': 'source',
+		'screenshot': 'screenshot',
+		'wait': 'wait',
+		'selector': 'selector',
+		'sitescript': 'siteScript',
+		'site': 'site',
+		'script': 'script',
+		'action': 'action',
+		'params': 'params',
+		'info': 'info',
+		'title': 'title',
+		'limit': 'limit',
+		'full': 'full',
+		'format': 'format',
+		'timezone': 'timezone',
+		'numeric': 'numeric',
+		'reverse': 'reverse',
+		'unique': 'unique',
+		'recursive': 'recursive',
+		'prompt': 'prompt',
+		'operation': 'operation',
+		'width': 'width',
+		'height': 'height',
+		'output': 'output',
+		'arg1': 'arg1',
+		'arg2': 'arg2',
+		'arg3': 'arg3',
+		'arg4': 'arg4',
+		'arg5': 'arg5',
+		'args': 'args',
+		'model': 'model',
+		'seed': 'seed',
+		'steps': 'steps',
+		'prompt_prefix': 'prompt_prefix',
+	}
+
+	def _normalize_param_name(self, raw_name):
+		low = raw_name.lower()
+		return self._PARAM_CANONICAL.get(low, raw_name)
+
 	def _parse_inner_params(self, inner_content):
 		params = {}
 		for pm in re.finditer(r'<(\w+)>(.*?)</\1>', inner_content, re.DOTALL | re.IGNORECASE):
+			raw_name = pm.group(1)
 			raw = pm.group(2)
-			if pm.group(1) in ('replacement', 'contentOfFile'):
-				params[pm.group(1)] = raw
-			else:
-				params[pm.group(1)] = raw.strip('\n').rstrip('\r')
+			canonical = self._normalize_param_name(raw_name)
+			# Sensitive tags keep raw (no strip) — check case-insensitively
+			is_sensitive = canonical.lower() in ('replacement', 'contentoffile', 'content')
+			val = raw if is_sensitive else raw.strip('\n').rstrip('\r')
+			params[canonical] = val
+			if canonical != raw_name:
+				params[raw_name] = val
+			# Alias: <content> should also populate contentOfFile for file tools
+			if canonical == 'content':
+				params['contentOfFile'] = val
+				if 'contentOfFile' not in params:
+					pass
+			if canonical == 'contentOfFile':
+				# also expose as 'content' for tips etc where alias might be expected
+				if 'content' not in params or params['content'] != val:
+					# keep both, but prefer original mapping
+					pass
 		return params
 	
 	#

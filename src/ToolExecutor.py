@@ -116,7 +116,9 @@ class ToolExecutor():
 			h = self.handle.hTC.handles[toolName]['handle']
 			info = getattr(h, 'info', {})
 			required = info.get('parameters', {}).get('required', [])
-			missing = [r for r in required if r not in params or params[r] in (None, '')]
+			# Empty string is valid for deletion (ReplaceLine) / empty file (WriteFile); don't treat as missing
+			_allow_empty = {'replacement', 'contentOfFile', 'content', 'pattern'}
+			missing = [r for r in required if r not in params or params[r] is None or (params[r] == '' and r not in _allow_empty)]
 			if missing:
 				self._track_tool_failure(toolName, "missing parameter(s): " + ', '.join(missing), info)
 				return "Error: Missing required parameter(s): {}{}".format(

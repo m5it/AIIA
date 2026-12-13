@@ -320,12 +320,13 @@ class ReplaceLine():
 			return "Error: toLine {} exceeds file length ({} lines, max {} {}).".format(tl, total, max_line, idx_label)
 		#
 		confirmed_val = (confirmed or '').strip().lower()
-		# Validate replacement content. Empty or whitespace-only replacements often
-		# mean the model's response was truncated before the content was written.
-		if replacement is None or replacement.strip() == '':
+		# Empty string means intentional delete of the range. `None` is missing;
+		# whitespace-only is likely truncation — keep old guard for that.
+		if replacement is None or (replacement != '' and replacement.strip() == ''):
 			return ("Error: <replacement> content is empty. "
 				"This usually happens when the response is truncated before the content was written. "
 				"For large inserts, use <AppendFile> to insert after a specific line, or split the change into smaller <ReplaceLine> calls.")
+		# Note: replacement == '' is intentional deletion of fromLine..toLine — allowed below.
 		# Large replacement warning: if the replacement is big, the model may hit
 		# its output token limit. Warn but still apply so the model can act.
 		large_replacement_warn = ""
@@ -340,14 +341,17 @@ class ReplaceLine():
 		if self._is_simple_mode():
 			old_lines = lines[arr_fl:arr_tl + 1]
 			old_text = ''.join(old_lines)
-			# Simulate replacement
-			repl = replacement
-			if not repl.endswith('\n'):
-				repl += '\n'
-			repl_lines = repl.split('\n')
-			if repl_lines and repl_lines[-1] == '':
-				repl_lines = repl_lines[:-1]
-			repl_lines = [l + '\n' for l in repl_lines]
+			# Simulate replacement — empty means delete the range
+			if replacement == '':
+				repl_lines = []
+			else:
+				repl = replacement
+				if not repl.endswith('\n'):
+					repl += '\n'
+				repl_lines = repl.split('\n')
+				if repl_lines and repl_lines[-1] == '':
+					repl_lines = repl_lines[:-1]
+				repl_lines = [l + '\n' for l in repl_lines]
 			new_lines = lines[:arr_fl] + repl_lines + lines[arr_tl + 1:]
 			return large_replacement_warn + self._apply_simple(fileName, full_path, lines, new_lines, arr_fl, arr_tl, repl_lines)
 		#
@@ -360,13 +364,16 @@ class ReplaceLine():
 
 		# Simulate the replacement exactly as the apply step would write it,
 		# so the preview diff matches what confirmed=true will actually produce.
-		repl = replacement
-		if not repl.endswith('\n'):
-			repl += '\n'
-		repl_lines = repl.split('\n')
-		if repl_lines and repl_lines[-1] == '':
-			repl_lines = repl_lines[:-1]
-		repl_lines = [l + '\n' for l in repl_lines]
+		if replacement == '':
+			repl_lines = []
+		else:
+			repl = replacement
+			if not repl.endswith('\n'):
+				repl += '\n'
+			repl_lines = repl.split('\n')
+			if repl_lines and repl_lines[-1] == '':
+				repl_lines = repl_lines[:-1]
+			repl_lines = [l + '\n' for l in repl_lines]
 		sim_new_lines = lines[:arr_fl] + repl_lines + lines[arr_tl + 1:]
 
 		# --- Two-phase enforcement ---

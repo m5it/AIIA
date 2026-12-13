@@ -37,10 +37,11 @@
         <div class="chat-actions">
             <button class="btn btn-primary" id="btn-send" onclick="sendChat()">Send</button>
             <button class="btn btn-danger" onclick="clearChat()">Clear</button>
-            <button class="btn" onclick="loadHistory()">Load History</button>
+            <input type="text" id="history-search" placeholder="Search histories…" style="flex:1;min-width:180px;padding:7px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.82rem;outline:none;" onkeypress="if(event.key==='Enter'){loadHistoryWithSearch()}">
+            <button class="btn" onclick="loadHistoryWithSearch()">🔍 Search Histories</button>
             <span class="spacer"></span>
             <span class="hint">Enter to send • Esc to cancel</span>
-        </div>
+            <span class="spacer"></span>
         <div class="msg-list" id="chat-list"></div>
         <div class="chat-status" id="chat-status"><span class="dot"></span><span id="chat-status-text">Processing…</span></div>
     </div>
@@ -65,12 +66,18 @@
 
     <div class="panel">
         <h3>Tool XML</h3>
-        <textarea class="chat-input" id="tool-xml" style="font-size:.8rem;" placeholder='<tool_code><name>tool_List</name><parameters><path>/</path></parameters></tool_code>' onkeydown="if(event.key==='Enter'&&!event.shiftKey){execTool();}"></textarea>
-        <div class="chat-actions">
-            <button class="btn btn-primary" onclick="execTool()">Execute</button>
-        </div>
+        <textarea id="tool-xml" placeholder="Paste tool XML here…" rows="3" style="width:100%;padding:7px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:monospace;font-size:.82rem;resize:vertical;outline:none;"></textarea>
+        <button class="btn" onclick="execTool()">Execute</button>
     </div>
 
+    <div class="panel" id="history-panel">
+        <h3><span style="color:#0869b4;">History Search:</span></h3>
+        <div class="search-bar-container" style="display:flex;gap:8px;margin-bottom:12px;">
+        <div class="search-bar-container" style="display:flex;gap:8px;margin-bottom:12px;">
+            <input type="text" id="history-search" placeholder="Search histories…" style="flex:1;padding:7px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.82rem;outline:none;" onkeypress="if(event.key==='Enter'){loadHistoryWithSearch()}">
+            <button class="btn" onclick="loadHistoryWithSearch()" style="cursor:pointer;">🔍</button>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -613,3 +620,29 @@ window.addEventListener('pageshow', () => {
 </script>
 </body>
 </html>
+
+
+
+<div class="panel" id="history-panel">
+    <h3><span style="color:#0869b4;">History Search:</span></h3>
+    <div class="search-bar-container">
+        <input type="text" id="history-search" placeholder="Search histories..." onkeypress="if(event.key==='Enter'){loadHistoryWithSearch()}" />
+        <button onclick="loadHistoryWithSearch()">🔍</button>
+    </div>
+
+    
+    <ul class="history-list" id="history-list"></ul>
+</div>
+
+
+
+<div class="panel" id="history-panel">
+    <h3><span style="color:#0869b4;">History Search:</span></h3>
+    <div class="search-bar-container">
+        <input type="text" id="history-search" placeholder="Search histories..." onkeypress="if(event.key==='Enter'){loadHistoryWithSearch()}" />
+        <button onclick="loadHistoryWithSearch()">🔍</button>
+    </div>
+
+    
+    <ul class="history-list" id="history-list"></ul>
+</div>
