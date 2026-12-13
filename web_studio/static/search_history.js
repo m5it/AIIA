@@ -52,8 +52,12 @@ function loadHistoryWithSearch() {
 function setHistoryPanelVisible(show) {
     const panel = $('history-panel');
     if (panel) {
-        panel.style.display = show ? 'block' : 'none';
+        // Inside persona-history-layout the right side is flex column; keep flex when visible
+        panel.style.display = show ? 'flex' : 'none';
     }
+    // Ensure the overall persona-history container is visible when history is shown
+    const outer = document.querySelector('.persona-history-layout');
+    if (outer && show) outer.style.display = 'flex';
 }
 
 function showEmptyState(message) {

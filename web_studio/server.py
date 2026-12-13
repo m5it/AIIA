@@ -182,6 +182,8 @@ class WebStudioHandler(http.server.BaseHTTPRequestHandler):
             self._proxy(method="GET")
         elif p in ("/api/files/read",):
             self._proxy(method="GET")
+        elif p.startswith("/api/personas") or p.startswith("/api/persona"):
+            self._proxy(method="GET")
         else:
             self._send(404, "Not Found", "text/plain")
 
@@ -191,7 +193,9 @@ class WebStudioHandler(http.server.BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length", 0) or 0)
         body = self.rfile.read(length) if length else b""
 
-        if p in ("/chat",):
+        if p == "/chat" or p.startswith("/chat"):
+            self._proxy(method="POST", body=body)
+        elif p.startswith("/api/persona") or p.startswith("/api/personas"):
             self._proxy(method="POST", body=body)
         elif p in ("/api/files/write",):
             self._proxy(method="POST", body=body)

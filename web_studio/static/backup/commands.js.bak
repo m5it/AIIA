@@ -1,0 +1,47 @@
+
+// ── ! command handler ────────────────────────────────────────────────
+function handleCommand(raw) {
+    addMsg('user', raw);
+    setChatStatus(true, 'Executing command…');
+    const parts = raw.slice(1).trim().split(/\s+/);
+    const cmd = parts[0].toUpperCase();
+    const args = parts.slice(1).join(' ');
+
+    switch (cmd) {
+        case 'LOADSET':  cmdLoadSet(args); break;
+        case 'LOADSETA': cmdLoadSetA(args); break;
+        case 'LOADSEH':  cmdLoadSetH(args); break;
+        case 'LOADSETF': cmdLoadSetF(args); break;
+        case 'LOADSETQ': cmdLoadSetQ(args); break;
+        case 'LOADSETX': cmdLoadSetX(args); break;
+        case 'LOADSETY': cmdLoadSetY(args); break;
+        case 'LOADSETZ': cmdLoadSetZ(args); break;
+        default:
+            addMsg('tool', `⚠ Unknown command: !${cmd}\nAvailable: !LOADSET <path/to/file.set>`);
+            setChatStatus(false);
+    }
+}
+
+function cmdLoadSet(path) {
+    if (!path) {
+        addMsg('error', 'Usage: !LOADSET <path/to/file.set>');
+        setChatStatus(false);
+        return;
+    }
+    fetch(`${serverUrl}/api/files/read?path=${encodeURIComponent(path)}`, { headers: { 'X-Client-Id': clientId } })
+    .then(r => r.json())
+    .then(d => {
+        if (d.error) { addMsg('error', `❌ ${d.error}`); }
+        else { addMsg('success', `📄 Loaded ${path} (${d.content.length} bytes)`); showPreview(d.content); }
+        setChatStatus(false);
+    })
+    .catch(e => { addMsg('error', `⚠ ${e.message}`); setChatStatus(false); });
+}
+
+function cmdLoadSetA(p) { addMsg('tool', 'LOADSETA not yet implemented'); setChatStatus(false); }
+function cmdLoadSetH(p) { addMsg('tool', 'LOADSEH not yet implemented'); setChatStatus(false); }
+function cmdLoadSetF(p) { addMsg('tool', 'LOADSETF not yet implemented'); setChatStatus(false); }
+function cmdLoadSetQ(p) { addMsg('tool', 'LOADSETQ not yet implemented'); setChatStatus(false); }
+function cmdLoadSetX(p) { addMsg('tool', 'LOADSETX not yet implemented'); setChatStatus(false); }
+function cmdLoadSetY(p) { addMsg('tool', 'LOADSETY not yet implemented'); setChatStatus(false); }
+function cmdLoadSetZ(p) { addMsg('tool', 'LOADSETZ not yet implemented'); setChatStatus(false); }

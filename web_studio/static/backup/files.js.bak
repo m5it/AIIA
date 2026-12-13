@@ -1,0 +1,106 @@
+
+// ── File helpers ─────────────────────────────────────────────────────
+function fileInput() {
+    const p = $('file-path').value.trim();
+    if (p) { $('file-path').value = ''; return p; }
+    alert('Enter a file path first.');
+    return null;
+}
+
+function listFiles() {
+    const path = $('file-path').value.trim() || '/';
+    fetch(`${serverUrl}/api/files/list?path=${encodeURIComponent(path)}`, { headers: { 'X-Client-Id': clientId } })
+    .then(r => r.json())
+    .then(d => {
+        if (d.error) { addMsg('error', `⚠️ ${d.error}`); return; }
+        const tree = $('file-tree');
+        tree.innerHTML = (d.entries || []).map(e =>
+            `<span class="${e.is_directory ? 'dir' : 'file'}">${e.is_directory ? '📁 ' : '📄 '}${e.name}</span>\n`
+        ).join('') || '<em>empty</em>';
+    })
+    .catch(e => addMsg('error', `⚠️ ${e.message}`));
+}
+
+function readFile() {
+    const path = fileInput();
+    if (!path) return;
+    fetch(`${serverUrl}/api/files/read?path=${encodeURIComponent(path)}`, { headers: { 'X-Client-Id': clientId } })
+    .then(r => r.json())
+    .then(d => {
+        if (d.error) { addMsg('error', `📄 ${d.error}`); return; }
+        showPreview(d.content);
+    })
+    .catch(e => addMsg('error', `⚠️ ${e.message}`));
+}
+
+function writeFile() {
+    const path = fileInput();
+    if (!path) return;
+    const content = prompt('File content:', '');
+    if (content === null) return;
+    fetch(`${serverUrl}/api/files/write`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Client-Id': clientId },
+        body: JSON.stringify({ path, content, client_id: clientId })
+    })
+    .then(r => r.json())
+    .then(d => {
+        if (d.error) addMsg('error', `📄 ${d.error}`);
+        else addMsg('success', `📄 Wrote ${path}`);
+    });
+}
+
+function appendFile() {
+    const path = fileInput();
+    if (!path) return;
+    const content = prompt('Content to append:', '');
+    if (content === null) return;
+    fetch(`${serverUrl}/api/files/append`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Client-Id': clientId },
+        body: JSON.stringify({ path, content, client_id: clientId })
+    })
+    .then(r => r.json())
+    .then(d => {
+        if (d.error) addMsg('error', `📄 ${d.error}`);
+        else addMsg('success', `📄 Appended to ${path}`);
+    });
+}
+
+function deleteFile() {
+    const path = fileInput();
+    if (!path) return;
+    if (!confirm(`Delete ${path}?`)) return;
+    fetch(`${serverUrl}/api/files/delete?path=${encodeURIComponent(path)}`, {
+        method: 'DELETE',
+        headers: { 'X-Client-Id': clientId }
+    })
+    .then(r => r.json())
+    .then(d => {
+        if (d.error) addMsg('error', `📄 ${d.error}`);
+        else { addMsg('success', `🗑️ Deleted ${path}`); listFiles(); }
+    });
+}
+
+// ── Preview ──────────────────────────────────────────────────────────
+function showPreview(data) {
+    const el = $('preview');
+    el.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+    el.scrollTop = el.scrollHeight;
+}
+
+// ── Execute tool XML ─────────────────────────────────────────────────
+function execTool() {
+    const xml = $('tool-xml').value.trim();
+    if (!xml) return;
+    fetch(`${serverUrl}/execute`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tool: xml, client_id: clientId })
+    })
+    .then(r => r.json())
+    .then(d => {
+        if (d.error) addMsg('error', `⚠️ ${d.error}`);
+        else addMsg('success', `✅ Tool executed`);
+    });
+}

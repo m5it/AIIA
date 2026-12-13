@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIIA Web Studio</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>AIIA Web Studio</h1>
+            <div class="sub">Control the AIIA agent from your browser</div>
+        </div>
+        <div class="status-bar">
+            <span class="status-dot" id="dot"></span>
+            <span id="status-text">Idle</span>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Connection</h3>
+        <div class="conn-row">
+            <input type="text" id="server-url" value="" placeholder="AIIA server URL">
+            <button class="btn btn-primary" id="btn-connect" onclick="connect()">Connect</button>
+            <button class="btn btn-danger" id="btn-disconnect" onclick="disconnect()" style="display:none;">Disconnect</button>
+        </div>
+        <div class="proxy-hint">Proxy: <span id="proxy-info"></span></div>
+    </div>
+
+    <div class="panel">
+        <h3>Chat</h3>
+        <textarea class="chat-input" id="chat-input" placeholder="Type a message or !LOADSET ../file.set and press Enter…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
+        <div class="chat-actions">
+            <button class="btn btn-primary" id="btn-send" onclick="sendChat()">Send</button>
+            <button class="btn btn-danger" onclick="clearChat()">Clear</button>
+            <input type="text" id="history-search" class="hist-search" placeholder="Search histories…" onkeypress="if(event.key==='Enter'){loadHistoryWithSearch()}">
+            <label class="regex-label"><input type="checkbox" id="regex-toggle"><span>Regex</span></label>
+            <button class="btn" onclick="loadHistoryWithSearch()">Search</button>
+            <span class="hint">Enter to send • Esc to cancel • !LOADSET path</span>
+        </div>
+        <div class="msg-list" id="chat-list"></div>
+        <div class="chat-status" id="chat-status"><span class="dot"></span><span id="chat-status-text">Processing…</span></div>
+    </div>
+
+    <div class="panel" id="history-panel">
+        <h3><span>History Search:</span></h3>
+        <p class="hint-text">Use the search field in the chat bar above to find and load conversation histories.</p>
+        <div id="history-query"></div>
+        <div id="history-count"></div>
+        <ul class="history-list" id="history-list"></ul>
+    </div>
+
+    <div class="panel">
+        <h3>Files</h3>
+        <div class="quick-tools">
+            <input type="text" id="file-path" placeholder="path/to/file…" onkeydown="if(event.key==='Enter')readFile()">
+            <button class="btn" onclick="listFiles()">List</button>
+            <button class="btn btn-primary" onclick="readFile()">Read</button>
+            <button class="btn" onclick="writeFile()">Write</button>
+            <button class="btn" onclick="appendFile()">Append</button>
+            <button class="btn btn-danger" onclick="deleteFile()">Delete</button>
+        </div>
+        <div class="file-tree" id="file-tree"></div>
+    </div>
+
+    <div class="panel">
+        <h3>Output</h3>
+        <div class="preview" id="preview">No output yet.</div>
+    </div>
+
+    <div class="panel">
+        <h3>Tool XML</h3>
+        <textarea id="tool-xml" placeholder="Paste tool XML here…" rows="3"></textarea>
+        <button class="btn" onclick="execTool()">Execute</button>
+    </div>
+
+    </div>
+
+<script src="/static/connection.js"></script>
+<script src="/static/chat.js"></script>
+<script src="/static/commands.js"></script>
+<script src="/static/files.js"></script>
+<script src="/static/search_history.js"></script>
+</body>
+</html>

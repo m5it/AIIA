@@ -30,9 +30,15 @@ class OurAIServer():
 		self.event_bus = EventBus()
 		self._clients = {}  # client_id -> {name, type, connected_at, last_seen}
 	
+	def _current_root(self):
+		"""Get current project root — prefers live handle working_dir over init project_root."""
+		if getattr(self, 'handle', None) and getattr(self.handle, 'Options', None):
+			return self.handle.Options.get('working_dir', self.project_root) or self.project_root
+		return self.project_root
+
 	def _get_safe_path(self, requested_path, root=None):
 		"""Get safe absolute path within project root."""
-		base_root = root if root else self.project_root
+		base_root = root if root else self._current_root()
 		
 		if requested_path.startswith('/'):
 			requested_path = requested_path[1:]
@@ -62,7 +68,7 @@ class OurAIServer():
 	
 	def list_files(self, path="", recursive=False, root=None):
 		"""List files in project directory."""
-		effective_root = root if root else self.project_root
+		effective_root = root if root else self._current_root()
 		
 		safe_path = self._get_safe_path(path or ".", root=root)
 		if safe_path is None or not os.path.exists(safe_path):
@@ -249,6 +255,44 @@ class OurAIServer():
 				entry["content"] = content
 			result.append(entry)
 		return result
+
+	def list_personas(self):
+		"""Return available personas and current selection."""
+		if self.handle is None or not hasattr(self.handle, 'hIM'):
+			return {"personas": [], "current": "", "error": "Handle not ready"}
+		try:
+			self.handle.hIM.Update()
+			personas = self.handle.hIM.available or []
+		except Exception:
+			personas = []
+		current = self.handle.Options.get('INSTRUCT_CLASS', '') if self.handle else ''
+		return {"personas": personas, "current": current}
+
+	def switch_persona(self, name):
+		"""Switch persona by name, mirroring CMD_INSTRUCT_SWITCH."""
+		if self.handle is None:
+			return {"error": "Handle not initialized", "success": False}
+		if not name:
+			return {"error": "Missing persona name", "success": False}
+		if not self.handle.hIM.Exists(name):
+			return {"error": "Persona '{}' not found".format(name), "success": False}
+		try:
+			self.handle.Options['INSTRUCT_CLASS'] = name
+			self.handle.hIM.ApplyPersonaModel(name)
+			mode = self.handle.Options.get('MODE', 'build')
+			try:
+				system_content = self.handle.hPP._get_mode_instructions(mode)
+				self.handle._replace_system_prompt(system_content)
+			except Exception:
+				pass
+			self.event_bus.publish({
+				"type": "persona_switched",
+				"persona": name,
+				"mode": mode,
+			})
+			return {"success": True, "persona": name, "mode": mode}
+		except Exception as e:
+			return {"error": str(e), "success": False}
 	
 	def start(self):
 		"""Start the server."""
@@ -331,6 +375,10 @@ class _SSEHandler(BaseHTTPRequestHandler):
 		if self.path.startswith('/sessions'):
 			self._handle_sessions()
 			return
+
+		if self.path.startswith('/api/personas') or self.path.startswith('/api/persona'):
+			self._handle_personas()
+			return
 		
 		self.send_response(404)
 		self.end_headers()
@@ -354,7 +402,7 @@ class _SSEHandler(BaseHTTPRequestHandler):
 		self.send_response(204)
 		self.send_header('Access-Control-Allow-Origin', '*')
 		self.send_header('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS')
-		self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Project-Path')
+		self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Project-Path, X-Client-Id')
 		self.end_headers()
 	
 	def do_DELETE(self):
@@ -386,8 +434,10 @@ class _SSEHandler(BaseHTTPRequestHandler):
 			self._send_json(400, {'error': 'Invalid JSON'})
 			return
 		
-		if self.path == '/chat':
+		if self.path == '/chat' or self.path.startswith('/chat'):
 			self._handle_chat(data)
+		elif self.path.startswith('/api/persona') or self.path.startswith('/api/personas'):
+			self._handle_persona_switch(data)
 		elif self.path == '/api/files/write':
 			self._handle_file_write(data)
 		elif self.path == '/api/files/append':
@@ -795,6 +845,29 @@ class _SSEHandler(BaseHTTPRequestHandler):
 				
 		except Exception as e:
 			self._log_err("ERROR in _handle_file_read: {}".format(e))
+			self._send_json(500, {"error": str(e)})
+
+	def _handle_personas(self):
+		"""GET /api/personas and /api/persona — list or current persona."""
+		try:
+			result = self.ai_server.list_personas()
+			self._send_json(200, result)
+		except Exception as e:
+			self._log_err("ERROR in _handle_personas: {}".format(e))
+			self._send_json(500, {"error": str(e)})
+
+	def _handle_persona_switch(self, data):
+		"""POST /api/persona — switch persona. Body: {name: str} or {persona: str}."""
+		try:
+			name = data.get('name') or data.get('persona') or data.get('instruct') or ''
+			if not name:
+				self._send_json(400, {"error": "Missing persona name (use {name: ...})"})
+				return
+			result = self.ai_server.switch_persona(name)
+			code = 200 if result.get('success') else 404 if 'not found' in result.get('error','').lower() else 500
+			self._send_json(code, result)
+		except Exception as e:
+			self._log_err("ERROR in _handle_persona_switch: {}".format(e))
 			self._send_json(500, {"error": str(e)})
 
 

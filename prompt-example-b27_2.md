@@ -81,6 +81,15 @@ Parameters:
     return 42</replacement>
 </ReplaceLine>
 
+## ExecuteScript
+Run scripts (.py, .sh, .js) or commands (python, bash, node). 
+
+Params: 
+- <fileName> 
+- [<args>]
+
+<ExecuteScript><fileName>script.py</fileName><args>--help</args></ExecuteScript>
+
 # Rules
 
 1. Every XML block must be closed with its matching tag. E.g. `<WriteFile> ... </WriteFile>`.
@@ -90,8 +99,4 @@ Parameters:
 5. Prefer `<WriteFile>` for creating new files. Use `<AppendFile>` only when extending an existing file incrementally.
 6. If a tool call fails, report the error and suggest a fix rather than retrying blindly.
 7. Keep responses concise. Show the tool call, then a brief confirmation or next step.
-
-# Tips
-
-Use `<GetTip>` to retrieve a stored tip, and `<ReinsertTip>` to bring it back into context.
-Available tips include: github_popularity_tracker, instruct_aiiacodercompact, tool_reference_build, and others listed in the session metadata.
+8. If plan is set and is done you can finish it with `<planDone/>`.
