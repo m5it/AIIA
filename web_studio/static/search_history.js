@@ -1,82 +1,125 @@
-// Function to load and display history with search capability
-function loadHistoryWithSearch() {
-    const input = document.getElementById('history-search');
-    const query = input.value.trim();
 
-    // If no search, show all histories (or recent ones)
-    if (!query) {
-        fetch(`${serverUrl}/history?limit=10`, { headers: { 'X-Client-Id': clientId } })
-            .then(r => r.json())
-            .then(d => {
-                const historyList = document.getElementById('history-list');
-                historyList.innerHTML = '';
-                (d.messages || []).forEach(m => {
-                    addHistoryItem(m, m.timestamp);
-                });
-                updateHistoryDisplay();
-            })
-            .catch(e => alert(`Error loading histories: ${e.message}`));
-        return;
+function loadHistoryWithSearch() {
+    const query = $('history-search').value.trim();
+    const isRegex = $('regex-toggle').checked;
+    const limit = query ? 200 : 200;
+
+    const params = new URLSearchParams({ limit: String(limit) });
+    if (query) {
+        params.set('q', query);
+        params.set('regex', isRegex ? '1' : '0');
     }
 
-    // If search query exists, filter by it
-    fetch(`${serverUrl}/history?query=${encodeURIComponent(query)}&limit=10`, { headers: { 'X-Client-Id': clientId } })
+    fetch(`${serverUrl}/history?${params.toString()}`, { headers: { 'X-Client-Id': clientId } })
         .then(r => r.json())
         .then(d => {
-            const historyList = document.getElementById('history-list');
-            historyList.innerHTML = '';
-            if (d.messages && d.messages.length > 0) {
-                d.messages.forEach(m => {
-                    addHistoryItem(m, m.timestamp);
-                });
+            const messages = d.messages || [];
+            let filtered;
+
+            if (query) {
+                if (isRegex) {
+                    try {
+                        filtered = messages.filter(m => new RegExp(query, 'i').test((m.content || '') + (m.role || '') + (m.timestamp || '')));
+                    } catch (e) {
+                        showEmptyState('Invalid regex: ' + e.message);
+                        setHistoryPanelVisible(true);
+                        displaySearchQuery(query, true);
+                        updateHistoryCount(0, true);
+                        return;
+                    }
+                } else {
+                    const q = query.toLowerCase();
+                    filtered = messages.filter(m => ((m.content || '') + (m.role || '') + (m.timestamp || '')).toLowerCase().indexOf(q) !== -1);
+                }
             } else {
-                alert("No matching histories found.");
+                filtered = messages;
             }
+
+            const list = $('history-list');
+            list.innerHTML = '';
+            filtered.forEach(m => addHistoryItem(m, m.timestamp));
+
+            setHistoryPanelVisible(true);
+            displaySearchQuery(query, isRegex);
+            updateHistoryCount(filtered.length, isRegex);
         })
-        .catch(e => alert(`Error searching histories: ${e.message}`));
+        .catch(e => {
+            showEmptyState('Error loading histories: ' + e.message);
+            setHistoryPanelVisible(true);
+        });
 }
 
-// Helper to create a history list item
+function setHistoryPanelVisible(show) {
+    const panel = $('history-panel');
+    if (panel) {
+        panel.style.display = show ? 'block' : 'none';
+    }
+}
+
+function showEmptyState(message) {
+    const list = $('history-list');
+    list.innerHTML = `<li class="history-empty">${escapeHtml(message || 'No matches found')}</li>`;
+}
+
 function addHistoryItem(messageObj, timestamp) {
-    const historyList = document.getElementById('history-list');
-    
-    // Create clickable li element with load confirmation dialog
+    const preview = messageObj.content
+        ? messageObj.content.slice(0, 120) + (messageObj.content.length > 120 ? '…' : '')
+        : '(empty)';
+
     const li = document.createElement('li');
     li.className = 'history-item';
-    li.innerHTML = `
-        <span class="timestamp">${new Date(timestamp).toLocaleString()}</span>
-        ${messageObj.content ? messageObj.content.slice(0, 120) + (messageObj.content.length > 120 ? "..." : "") : ""}
-    `;
-    
-    // Add click event to confirm load
-    li.addEventListener('click', () => {
-        if (confirm(`Load history "${li.textContent.substring(0, Math.min(li.textContent.length, 50))}"?`)) {
-            const id = messageObj.id; 
+    li.innerHTML = `<span class="item-inner">
+        <span class="item-text">
+            <span class="hist-timestamp">${new Date(timestamp || Date.now()).toLocaleString()}</span>
+            <span class="role-badge">[${messageObj.role || 'msg'}]</span>
+            ${escapeHtml(preview)}
+        </span>
+    </span>`;
 
+    li.addEventListener('click', () => {
+        const label = li.textContent.substring(0, Math.min(li.textContent.length, 60));
+        if (!confirm(`Load history:\n"${label}"`)) return;
+
+        const id = messageObj.id || messageObj._id;
+        if (id) {
             fetch(`${serverUrl}/history?id=${id}`, { headers: { 'X-Client-Id': clientId } })
                 .then(r => r.json())
-                .then(d => {
-                    if (d.messages) {
-                        const chatList = document.getElementById('chat-list');
-                        chatList.innerHTML = '';
-                        d.messages.forEach(m => {
-                            addMsg(m.role === 'user' ? 'user' : m.role === 'ai' || m.role === 'assistant' ? 'ai' : 'system', m.content);
-                        });
-                    }
-                })
-                .catch(e => alert(`Failed to load history: ${e.message}`));
+                .then(d => loadConversation(d.messages || [messageObj]))
+                .catch(() => loadConversation([messageObj]));
+        } else {
+            loadConversation([messageObj]);
         }
     });
 
-    // Add it
-    historyList.appendChild(li);
+    $('history-list').appendChild(li);
 }
 
-// Update the display when new histories are loaded or changed
-function updateHistoryDisplay() {
-    const list = document.getElementById('history-list');
-    if (list && list.children.length > 0) {
-        const container = list.closest('.panel');
-        container.style.display = 'block';
+function loadConversation(messages) {
+    const el = $('chat-list');
+    if (!el) return;
+    el.innerHTML = '';
+    messages.forEach(m => {
+        const role = m.role === 'user' ? 'user' : (m.role === 'ai' || m.role === 'assistant') ? 'ai' : 'system';
+        addMsg(role, m.content || '');
+    });
+}
+
+function displaySearchQuery(query, isRegex) {
+    const el = $('history-query');
+    if (!el) return;
+    if (query) {
+        el.innerHTML = `Search: <span class="search-query">${escapeHtml(query)}</span>${isRegex ? ' <span class="search-regex">[regex]</span>' : ''}`;
+    } else {
+        el.textContent = 'Showing all histories (no filter)';
+    }
+}
+
+function updateHistoryCount(count, isRegex) {
+    const el = $('history-count');
+    if (!el) return;
+    if (count === 0) {
+        el.textContent = 'No matches';
+    } else {
+        el.textContent = `Found ${count} match${count !== 1 ? 'es' : ''}` + (isRegex ? ' (regex)' : '');
     }
 }

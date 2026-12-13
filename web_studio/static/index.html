@@ -37,11 +37,11 @@
         <div class="chat-actions">
             <button class="btn btn-primary" id="btn-send" onclick="sendChat()">Send</button>
             <button class="btn btn-danger" onclick="clearChat()">Clear</button>
-            <input type="text" id="history-search" placeholder="Search histories…" style="flex:1;min-width:180px;padding:7px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.82rem;outline:none;" onkeypress="if(event.key==='Enter'){loadHistoryWithSearch()}">
-            <button class="btn" onclick="loadHistoryWithSearch()">🔍 Search Histories</button>
-            <span class="spacer"></span>
+            <input type="text" id="history-search" class="hist-search" placeholder="Search histories…" onkeypress="if(event.key==='Enter'){loadHistoryWithSearch()}">
+            <label class="regex-label"><input type="checkbox" id="regex-toggle"><span>Regex</span></label>
+            <button class="btn" onclick="loadHistoryWithSearch()">Search</button>
             <span class="hint">Enter to send • Esc to cancel</span>
-            <span class="spacer"></span>
+        </div>
         <div class="msg-list" id="chat-list"></div>
         <div class="chat-status" id="chat-status"><span class="dot"></span><span id="chat-status-text">Processing…</span></div>
     </div>
@@ -49,7 +49,7 @@
     <div class="panel">
         <h3>Files</h3>
         <div class="quick-tools">
-            <input type="text" id="file-path" style="flex:1;min-width:140px;padding:7px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.82rem;font-family:monospace;outline:none;" placeholder="path/to/file…" onkeydown="if(event.key==='Enter')readFile()">
+            <input type="text" id="file-path" placeholder="path/to/file…" onkeydown="if(event.key==='Enter')readFile()">
             <button class="btn" onclick="listFiles()">List</button>
             <button class="btn btn-primary" onclick="readFile()">Read</button>
             <button class="btn" onclick="writeFile()">Write</button>
@@ -66,17 +66,16 @@
 
     <div class="panel">
         <h3>Tool XML</h3>
-        <textarea id="tool-xml" placeholder="Paste tool XML here…" rows="3" style="width:100%;padding:7px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:monospace;font-size:.82rem;resize:vertical;outline:none;"></textarea>
+        <textarea id="tool-xml" placeholder="Paste tool XML here…" rows="3"></textarea>
         <button class="btn" onclick="execTool()">Execute</button>
     </div>
 
     <div class="panel" id="history-panel">
-        <h3><span style="color:#0869b4;">History Search:</span></h3>
-        <div class="search-bar-container" style="display:flex;gap:8px;margin-bottom:12px;">
-        <div class="search-bar-container" style="display:flex;gap:8px;margin-bottom:12px;">
-            <input type="text" id="history-search" placeholder="Search histories…" style="flex:1;padding:7px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.82rem;outline:none;" onkeypress="if(event.key==='Enter'){loadHistoryWithSearch()}">
-            <button class="btn" onclick="loadHistoryWithSearch()" style="cursor:pointer;">🔍</button>
-        </div>
+        <h3><span>History Search:</span></h3>
+        <p class="hint-text">Use the search field in the chat bar above to find and load conversation histories.</p>
+        <div id="history-query"></div>
+        <div id="history-count"></div>
+        <ul class="history-list" id="history-list"></ul>
     </div>
 </div>
 
@@ -92,7 +91,6 @@ let _fetchActive = false;
 let _fetchTokenSeen = false;
 function _isDuplicateToken(text) {
     const now = Date.now();
-    // Same text within 900ms from any source is likely a duplicate via SSE+POST
     if (text === _lastToken && (now - _lastTokenTs) < 900) return true;
     return false;
 }
@@ -121,10 +119,7 @@ function setChatStatus(on, text) {
     }
 }
 function appendThinkingContent(text, source) {
-    // dedup for thinking is same as token dedup — reuse global dedup but thinking tokens are tiny, so we always append
-    // Use same dedup window but allow sequential same words in thinking (e.g. "the the" rare)
     if (source !== 'init' && _isDuplicateToken(text) && _fetchActive && Date.now() - _lastTokenTs < 600) {
-        // if duplicate from other source within 600ms, skip
         const last = document.querySelector('.msg.thinking[data-streaming="true"]');
         if (last && last.querySelector('.content').textContent.endsWith(text)) return;
     }
@@ -152,7 +147,6 @@ function appendThinkingContent(text, source) {
 function finalizeThinking() {
     if (thinkingEl && thinkingEl.dataset.streaming === 'true') {
         thinkingEl.dataset.streaming = 'false';
-        // keep slightly visible but collapsed after done if very long
         if (thinkingEl.querySelector('.content').textContent.length > 400) {
             thinkingEl.classList.add('collapsed');
             const btn = thinkingEl.querySelector('.toggle');
@@ -206,7 +200,6 @@ function handleSSE(raw) {
         case 'text':
         case 'content':
             {
-                // SSE is fallback — if fetch is active (POST streaming), ignore SSE to avoid duplication
                 if (_fetchActive) break;
                 const c = data.text || data.content || data.token || '';
                 if (c) appendAiContent(c, 'sse');
@@ -254,7 +247,6 @@ function handleSSE(raw) {
             });
             break;
         default:
-            // Fallback: if any payload carries text/content, show it as AI
             if (data.text || data.content) {
                 const c = data.text || data.content || '';
                 if (c && data.type !== 'done' && data.type !== 'chat_done') appendAiContent(c);
@@ -287,7 +279,6 @@ function appendAiContent(text, source) {
     }
     _markToken(text);
     if (source === 'fetch') _fetchTokenSeen = true;
-    // Starting answer → collapse thinking
     if (thinkingEl && thinkingEl.dataset.streaming === 'true') finalizeThinking();
     const el = $('chat-list');
     const last = el.lastElementChild;
@@ -349,7 +340,6 @@ function sendChat() {
     _lastTokenTs = 0;
     thinkingEl = null;
     $('btn-send').disabled = true;
-    // Fallback: if fetch delivers nothing within 2.5s, SSE will take over (guard already removed)
     let fallbackTimer = setTimeout(() => {
         if (!_fetchTokenSeen && aiStreaming) {
             console.log('[WS] fetch fallback: no token via POST, relying on SSE');
@@ -363,7 +353,6 @@ function sendChat() {
     })
     .then(response => {
         if (!response.ok) throw new Error('HTTP ' + response.status);
-        // If response is JSON (non-stream), handle gracefully
         const ctype = response.headers.get('Content-Type') || '';
         if (!ctype.includes('text/event-stream') && !response.body) {
             clearTimeout(fallbackTimer);
@@ -378,7 +367,6 @@ function sendChat() {
             while ((idx = buffer.indexOf('\n\n')) !== -1) {
                 const line = buffer.substring(0, idx);
                 buffer = buffer.substring(idx + 2);
-                // handle possibly multiple data: lines per event
                 const datas = line.split('\n').filter(l => l.startsWith('data: '));
                 for (const dl of datas) {
                     const payload = dl.substring(6);
@@ -388,7 +376,6 @@ function sendChat() {
                         handleChatStreamEvent(data);
                     } catch (e) { console.warn('chat parse', e, payload); }
                 }
-                // also handle bare JSON without data: prefix (some proxies)
                 if (datas.length === 0 && line.trim().startsWith('{')) {
                     try { handleChatStreamEvent(JSON.parse(line.trim())); } catch(e){}
                 }
@@ -426,8 +413,6 @@ function sendChat() {
         _fetchActive = false;
         console.warn('fetch chat error', e);
         addMsg('error', `⚠️ Chat error: ${e.message}`);
-        // Don't clear aiStreaming here immediately — let SSE deliver or timeout
-        // But if SSE also fails, we need to recover
         setTimeout(() => { if (aiStreaming) { aiStreaming = false; $('btn-send').disabled = false; } }, 3000);
     });
 }
@@ -471,7 +456,6 @@ function handleChatStreamEvent(data) {
         $('btn-send').disabled = false;
         return;
     }
-    // Fallback: any payload with text/content should be shown as AI
     if (data.content !== undefined && data.content !== '') {
         appendAiContent(data.content, 'fetch');
         return;
@@ -590,16 +574,13 @@ function initServerUrl() {
     const input = $('server-url');
     const isStudio = window.location.port && window.location.port !== '9877' && window.location.hostname !== '';
     const origin = window.location.origin;
-    // When served from studio (8888/8080), default to same-origin proxy to avoid CORS/refused
     if (isStudio) {
         input.value = origin;
         $('proxy-info').textContent = origin + ' (studio proxy → ' + (origin.includes('8888') ? '9877' : 'AIIA') + ')';
     } else {
-        // Direct access (e.g. file:// or 9877) — try direct AIIA
         input.value = 'http://localhost:9877';
         $('proxy-info').textContent = 'direct 9877';
     }
-    // Also handle case where user opened via 9877 but proxy is available — hint
     try {
         if (window.location.port === '9877') {
             $('proxy-info').textContent += ' — tip: use http://localhost:8888 for studio';
@@ -611,38 +592,11 @@ window.addEventListener('load', () => {
     connect();
 });
 window.addEventListener('pageshow', () => {
-    // bfcache may restore old input value — re-init
-    if ($('server-url').value === '' || $('server-url').value.includes('9877') && window.location.port !== '9877') {
+    if ($('server-url').value === '' || ($('server-url').value.includes('9877') && window.location.port !== '9877')) {
         initServerUrl();
     }
 });
-
 </script>
+<script src="/static/search_history.js"></script>
 </body>
 </html>
-
-
-
-<div class="panel" id="history-panel">
-    <h3><span style="color:#0869b4;">History Search:</span></h3>
-    <div class="search-bar-container">
-        <input type="text" id="history-search" placeholder="Search histories..." onkeypress="if(event.key==='Enter'){loadHistoryWithSearch()}" />
-        <button onclick="loadHistoryWithSearch()">🔍</button>
-    </div>
-
-    
-    <ul class="history-list" id="history-list"></ul>
-</div>
-
-
-
-<div class="panel" id="history-panel">
-    <h3><span style="color:#0869b4;">History Search:</span></h3>
-    <div class="search-bar-container">
-        <input type="text" id="history-search" placeholder="Search histories..." onkeypress="if(event.key==='Enter'){loadHistoryWithSearch()}" />
-        <button onclick="loadHistoryWithSearch()">🔍</button>
-    </div>
-
-    
-    <ul class="history-list" id="history-list"></ul>
-</div>
