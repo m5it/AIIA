@@ -270,18 +270,20 @@ def test_normal_mode_description_mentions_three_phase_flow(tmp_path):
 
 
 def test_empty_replacement_returns_error(tmp_path):
+	# Empty is now valid delete — should preview, not error
 	path = _write(tmp_path / 'f.txt', 'a\nb\nc\n')
 	t = ReplaceLine()
 	res = t.run(fileName=str(path), fromLine=str(tool_line(2)), replacement='')
-	assert 'empty' in res.lower()
+	assert 'currently reads' in res
 	assert open(path).read() == 'a\nb\nc\n'
 
 
 def test_whitespace_replacement_returns_error(tmp_path):
+	# Whitespace-only is now treated as intentional delete (same as empty) — preview, not error
 	path = _write(tmp_path / 'f.txt', 'a\nb\nc\n')
 	t = ReplaceLine()
 	res = t.run(fileName=str(path), fromLine=str(tool_line(2)), replacement='   \n\t')
-	assert 'empty' in res.lower()
+	assert 'currently reads' in res
 	assert open(path).read() == 'a\nb\nc\n'
 
 

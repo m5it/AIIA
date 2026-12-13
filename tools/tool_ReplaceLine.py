@@ -320,13 +320,13 @@ class ReplaceLine():
 			return "Error: toLine {} exceeds file length ({} lines, max {} {}).".format(tl, total, max_line, idx_label)
 		#
 		confirmed_val = (confirmed or '').strip().lower()
-		# Empty string means intentional delete of the range. `None` is missing;
-		# whitespace-only is likely truncation — keep old guard for that.
-		if replacement is None or (replacement != '' and replacement.strip() == ''):
+		# Empty / whitespace-only means intentional delete of the range (common when
+		# the model formats <replacement>\n</replacement> with a newline). Only None is an error.
+		if replacement is None:
 			return ("Error: <replacement> content is empty. "
 				"This usually happens when the response is truncated before the content was written. "
 				"For large inserts, use <AppendFile> to insert after a specific line, or split the change into smaller <ReplaceLine> calls.")
-		# Note: replacement == '' is intentional deletion of fromLine..toLine — allowed below.
+		# Note: replacement == '' or whitespace-only is intentional deletion — allowed below.
 		# Large replacement warning: if the replacement is big, the model may hit
 		# its output token limit. Warn but still apply so the model can act.
 		large_replacement_warn = ""
@@ -341,8 +341,8 @@ class ReplaceLine():
 		if self._is_simple_mode():
 			old_lines = lines[arr_fl:arr_tl + 1]
 			old_text = ''.join(old_lines)
-			# Simulate replacement — empty means delete the range
-			if replacement == '':
+			# Simulate replacement — empty/whitespace means delete the range
+			if replacement.strip() == '':
 				repl_lines = []
 			else:
 				repl = replacement
@@ -364,7 +364,7 @@ class ReplaceLine():
 
 		# Simulate the replacement exactly as the apply step would write it,
 		# so the preview diff matches what confirmed=true will actually produce.
-		if replacement == '':
+		if replacement.strip() == '':
 			repl_lines = []
 		else:
 			repl = replacement

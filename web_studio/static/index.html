@@ -46,6 +46,14 @@
         <div class="chat-status" id="chat-status"><span class="dot"></span><span id="chat-status-text">Processing…</span></div>
     </div>
 
+    <div class="panel" id="history-panel">
+        <h3><span>History Search:</span></h3>
+        <p class="hint-text">Use the search field in the chat bar above to find and load conversation histories.</p>
+        <div id="history-query"></div>
+        <div id="history-count"></div>
+        <ul class="history-list" id="history-list"></ul>
+    </div>
+
     <div class="panel">
         <h3>Files</h3>
         <div class="quick-tools">
@@ -70,14 +78,8 @@
         <button class="btn" onclick="execTool()">Execute</button>
     </div>
 
-    <div class="panel" id="history-panel">
-        <h3><span>History Search:</span></h3>
-        <p class="hint-text">Use the search field in the chat bar above to find and load conversation histories.</p>
-        <div id="history-query"></div>
-        <div id="history-count"></div>
-        <ul class="history-list" id="history-list"></ul>
+
     </div>
-</div>
 
 <script>
 const $ = id => document.getElementById(id);
