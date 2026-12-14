@@ -120,6 +120,12 @@ function handleSSE(raw) {
             // Refresh persona selector if available
             if (typeof fetchPersonas === 'function') fetchPersonas();
             break;
+        case 'config_updated':
+        case 'mode_changed':
+            if (typeof handleConfigEvent === 'function') handleConfigEvent(data);
+            else addMsg('system', `⚙️ ${data.key || data.type} → ${data.value || data.mode || ''}`);
+            if (typeof fetchStats === 'function') fetchStats();
+            break;
         case 'history':
             $('chat-list').innerHTML = '';
             data.messages.forEach(m => {

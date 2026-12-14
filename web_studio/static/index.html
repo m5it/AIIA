@@ -28,85 +28,131 @@
         </div>
     </div>
 
-    <div class="panel persona-history-layout">
-        <div class="ph-left" id="persona-panel">
-            <h3>Persona / Instruct</h3>
-            <div class="persona-row">
-                <select id="persona-select" class="persona-select"></select>
-                <button class="btn btn-primary btn-sm" id="btn-switch-persona" onclick="switchPersona()">Switch</button>
-            </div>
-            <div id="persona-current" class="persona-current"></div>
-            <div id="persona-desc" class="persona-desc"></div>
-            <div id="persona-meta" class="persona-meta"></div>
-        </div>
-        <div class="ph-right" id="history-panel">
-            <h3>History Search</h3>
-            <div class="search-bar-container">
-                <input type="text" id="history-search" class="hist-search" placeholder="Search histories…" onkeypress="if(event.key==='Enter'){loadHistoryWithSearch()}">
-                <label class="regex-label"><input type="checkbox" id="regex-toggle"><span>Regex</span></label>
-                <button class="btn btn-sm" onclick="loadHistoryWithSearch()">Search</button>
-            </div>
-            <div id="history-query"></div>
-            <div id="history-count"></div>
-            <ul class="history-list" id="history-list"></ul>
-        </div>
-    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Studio sections">
+        <button class="tab-btn active" data-tab="chat" role="tab" aria-selected="true" onclick="switchTab('chat')">💬 Chat</button>
+        <button class="tab-btn" data-tab="persona" role="tab" aria-selected="false" onclick="switchTab('persona')">👤 Persona</button>
+        <button class="tab-btn" data-tab="stats" role="tab" aria-selected="false" onclick="switchTab('stats')">📊 Stats / Settings</button>
+        <button class="tab-btn" data-tab="history" role="tab" aria-selected="false" onclick="switchTab('history')">🕘 History</button>
+        <button class="tab-btn" data-tab="files" role="tab" aria-selected="false" onclick="switchTab('files')">📁 Files</button>
+        <button class="tab-btn" data-tab="tools" role="tab" aria-selected="false" onclick="switchTab('tools')">🔧 Tool XML</button>
+    </nav>
 
-    <div class="panel">
-        <h3>Chat</h3>
-        <textarea class="chat-input" id="chat-input" placeholder="Type a message or !HELP to see all commands…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
-        <div class="chat-actions">
-            <button class="btn btn-primary" id="btn-send" onclick="sendChat()">Send</button>
-            <button class="btn btn-danger" onclick="clearChat()">Clear</button>
-            <span class="hint">Enter to send • Esc to cancel • type ! for commands</span>
-        </div>
-        <div class="msg-list" id="chat-list"></div>
-        <div class="chat-status" id="chat-status"><span class="dot"></span><span id="chat-status-text">Processing…</span></div>
-    </div>
+    <div class="tab-panels">
 
-
-    <div class="panel files-layout">
-        <div class="files-left">
-            <h3>Files</h3>
-            <div class="quick-tools">
-                <input type="text" id="file-path" placeholder="path/to/file… (empty = root)" onkeydown="if(event.key==='Enter')readFile()">
-                <button class="btn" onclick="listFiles()">List</button>
-                <button class="btn btn-primary" onclick="readFile()">Read</button>
-                <button class="btn btn-danger" onclick="deleteFile()">Delete</button>
+        <!-- Chat -->
+        <section class="tab-panel active" data-panel="chat" role="tabpanel" aria-label="Chat">
+            <div class="panel">
+                <h3>Chat</h3>
+                <textarea class="chat-input" id="chat-input" placeholder="Type a message or !HELP to see all commands…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
+                <div class="chat-actions">
+                    <button class="btn btn-primary" id="btn-send" onclick="sendChat()">Send</button>
+                    <button class="btn btn-danger" onclick="clearChat()">Clear</button>
+                    <span class="hint">Enter to send • Esc to cancel • type ! for commands</span>
+                </div>
+                <div class="msg-list" id="chat-list"></div>
+                <div class="chat-status" id="chat-status"><span class="dot"></span><span id="chat-status-text">Processing…</span></div>
             </div>
-            <div class="file-tree" id="file-tree"></div>
-        </div>
-        <div class="files-center">
-            <div class="editor-header">
-                <span id="editor-filename" class="editor-filename">No file selected</span>
-                <div class="editor-actions">
-                    <div class="preview-radios" id="preview-radios">
-                        <label><input type="radio" name="preview-mode" value="text" checked onchange="updatePreview()"> Text</label>
-                        <label><input type="radio" name="preview-mode" value="preview" onchange="updatePreview()"> Preview</label>
-                        <label><input type="radio" name="preview-mode" value="edit" onchange="updatePreview()"> Edit</label>
+        </section>
+
+        <!-- Persona / Instruct -->
+        <section class="tab-panel" data-panel="persona" role="tabpanel" aria-label="Persona">
+            <div class="panel">
+                <h3>Persona / Instruct</h3>
+                <div class="persona-row">
+                    <select id="persona-select" class="persona-select"></select>
+                    <button class="btn btn-primary btn-sm" id="btn-switch-persona" onclick="switchPersona()">Switch</button>
+                </div>
+                <div id="persona-current" class="persona-current"></div>
+                <div id="persona-desc" class="persona-desc"></div>
+                <div id="persona-meta" class="persona-meta"></div>
+            </div>
+        </section>
+
+        <!-- Stats / Settings -->
+        <section class="tab-panel" data-panel="stats" role="tabpanel" aria-label="Stats">
+            <div class="panel">
+                <h3>Stats / Settings</h3>
+                <div class="stats-toolbar">
+                    <input type="text" id="config-search" placeholder="Filter options… (e.g. AI_MODEL)">
+                    <button class="btn btn-sm" onclick="refreshStats()" title="Refresh stats">↻ Stats</button>
+                    <button class="btn btn-sm" onclick="refreshConfig()" title="Reload config">↻ Config</button>
+                </div>
+                <div id="stats-summary" class="stats-summary">Loading stats…</div>
+                <div class="config-header">
+                    <span>Options</span>
+                    <span id="config-count" class="config-count"></span>
+                </div>
+                <div id="config-list" class="config-list"></div>
+            </div>
+        </section>
+
+        <!-- History Search -->
+        <section class="tab-panel" data-panel="history" role="tabpanel" aria-label="History">
+            <div class="panel">
+                <h3>History Search</h3>
+                <div class="search-bar-container">
+                    <input type="text" id="history-search" class="hist-search" placeholder="Search histories…" onkeypress="if(event.key==='Enter'){loadHistoryWithSearch()}">
+                    <label class="regex-label"><input type="checkbox" id="regex-toggle"><span>Regex</span></label>
+                    <button class="btn btn-sm" onclick="loadHistoryWithSearch()">Search</button>
+                </div>
+                <div id="history-query"></div>
+                <div id="history-count"></div>
+                <ul class="history-list" id="history-list"></ul>
+            </div>
+        </section>
+
+        <!-- Files -->
+        <section class="tab-panel" data-panel="files" role="tabpanel" aria-label="Files">
+            <div class="panel files-layout">
+                <div class="files-left">
+                    <h3>Files</h3>
+                    <div class="quick-tools">
+                        <input type="text" id="file-path" placeholder="path/to/file… (empty = root)" onkeydown="if(event.key==='Enter')readFile()">
+                        <button class="btn" onclick="listFiles()">List</button>
+                        <button class="btn btn-primary" onclick="readFile()">Read</button>
+                        <button class="btn btn-danger" onclick="deleteFile()">Delete</button>
                     </div>
-                    <button class="btn btn-primary btn-sm" id="btn-save" onclick="saveFile()" style="display:none;">Save</button>
+                    <div class="file-tree" id="file-tree"></div>
+                </div>
+                <div class="files-center">
+                    <div class="editor-header">
+                        <span id="editor-filename" class="editor-filename">No file selected</span>
+                        <div class="editor-actions">
+                            <div class="preview-radios" id="preview-radios">
+                                <label><input type="radio" name="preview-mode" value="text" checked onchange="updatePreview()"> Text</label>
+                                <label><input type="radio" name="preview-mode" value="preview" onchange="updatePreview()"> Preview</label>
+                                <label><input type="radio" name="preview-mode" value="edit" onchange="updatePreview()"> Edit</label>
+                            </div>
+                            <button class="btn btn-primary btn-sm" id="btn-save" onclick="saveFile()" style="display:none;">Save</button>
+                        </div>
+                    </div>
+                    <div id="file-preview" class="file-preview">Select a file to preview</div>
+                    <textarea id="file-editor" class="file-editor" style="display:none;" placeholder="File content will appear here for editing..."></textarea>
+                    <iframe id="file-iframe" class="file-iframe" style="display:none;" sandbox="allow-scripts"></iframe>
                 </div>
             </div>
-            <div id="file-preview" class="file-preview">Select a file to preview</div>
-            <textarea id="file-editor" class="file-editor" style="display:none;" placeholder="File content will appear here for editing..."></textarea>
-            <iframe id="file-iframe" class="file-iframe" style="display:none;" sandbox="allow-scripts"></iframe>
-        </div>
+        </section>
+
+        <!-- Tool XML -->
+        <section class="tab-panel" data-panel="tools" role="tabpanel" aria-label="Tools">
+            <div class="panel">
+                <h3>Tool XML</h3>
+                <textarea id="tool-xml" placeholder="Paste tool XML here…" rows="3"></textarea>
+                <button class="btn" onclick="execTool()">Execute</button>
+            </div>
+        </section>
+
     </div>
 
-    <div class="panel">
-        <h3>Tool XML</h3>
-        <textarea id="tool-xml" placeholder="Paste tool XML here…" rows="3"></textarea>
-        <button class="btn" onclick="execTool()">Execute</button>
-    </div>
-
-    </div>
+</div>
 
 <script src="/static/connection.js"></script>
+<script src="/static/tabs.js"></script>
 <script src="/static/chat.js"></script>
 <script src="/static/commands.js"></script>
 <script src="/static/files.js"></script>
 <script src="/static/search_history.js"></script>
 <script src="/static/personas.js"></script>
+<script src="/static/settings.js"></script>
 </body>
 </html>

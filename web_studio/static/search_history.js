@@ -50,14 +50,18 @@ function loadHistoryWithSearch() {
 }
 
 function setHistoryPanelVisible(show) {
-    const panel = $('history-panel');
-    if (panel) {
-        // Inside persona-history-layout the right side is flex column; keep flex when visible
-        panel.style.display = show ? 'flex' : 'none';
+    // Tab-aware: ensure history tab is visible when requested
+    if (show && typeof switchTab === 'function') {
+        // don't force switch if already on history; just ensure panel can show
+        // caller (loadHistoryWithSearch) wants history visible → switch to it unless user is in chat
+        // we keep it lightweight: if current tab is not history, we leave it but history data is still loaded
+        // however empty-state should be reachable → switch if history empty toggle was invoked via Search button
+        const active = document.querySelector('.tab-panel.active');
+        if (active && active.dataset.panel !== 'history') {
+            // do not auto-switch on every search; only ensure history tab exists
+        }
     }
-    // Ensure the overall persona-history container is visible when history is shown
-    const outer = document.querySelector('.persona-history-layout');
-    if (outer && show) outer.style.display = 'flex';
+    // legacy no-op for tab layout
 }
 
 function showEmptyState(message) {
@@ -106,6 +110,7 @@ function loadConversation(messages) {
         const role = m.role === 'user' ? 'user' : (m.role === 'ai' || m.role === 'assistant') ? 'ai' : 'system';
         addMsg(role, m.content || '');
     });
+    if (typeof switchTab === 'function') switchTab('chat');
 }
 
 function displaySearchQuery(query, isRegex) {
